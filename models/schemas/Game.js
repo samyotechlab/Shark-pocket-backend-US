@@ -1,0 +1,16 @@
+var mongoose = require('mongoose');
+
+const GameSchema = mongoose.Schema({
+    title: { type: String, required: false, default: "" },
+    description: { type: String, required: false, default: "" },
+    start_date: { type: Number, required: false, default: "" },
+    end_date: { type: Number, required: false, default: "" },
+    enroll_cost: { type: Number, required: false, default: "" },
+    image: { type: Array, required: false, default: "" },
+    winning_cost: { type: Number, required: false, default: "" },
+    winning_cost: { type: Number, required: false, default: "" },
+    status: { type: Number, required: false },
+
+});
+
+module.exports = mongoose.model('Game', GameSchema);
