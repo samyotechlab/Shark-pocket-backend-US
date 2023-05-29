@@ -7,6 +7,7 @@ const session = require("express-session");
 const cookieParser = require("cookie-parser");
 const MongoStore = require("connect-mongo")(session);
 const moment = require('moment');
+const cors = require('cors');
 
 module.exports = function (mongoose) {
   env("./.env");
@@ -46,6 +47,8 @@ module.exports = function (mongoose) {
     cookie: { expires: new Date(cookieTime), maxAge: cookieTime },
   };
   app.use(session(session_obj));
+
+  app.use(cors());
 
   app.use(function (req, res, next) {
     global.currentLang = (req.headers.lang == undefined || req.headers.lang == '') ? 'en' : req.headers.lang;
