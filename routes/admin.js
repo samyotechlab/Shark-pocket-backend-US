@@ -17,7 +17,7 @@ router.get('/game/byId/:_id', Auth.adminLogin,GamesController.getById);
 
 /* Games */
 const UserController = require('../controllers/admin/UserController.js');
-router.get('/userList',Auth.adminLogin,UserController.list);
+router.post('/userList',Auth.adminLogin,UserController.list);
 router.post('/userDelete',Auth.adminLogin,UserController.delete);
 router.get('/userById/:_id', Auth.adminLogin,UserController.getById);
 
