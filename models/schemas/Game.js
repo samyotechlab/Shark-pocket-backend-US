@@ -8,7 +8,6 @@ const GameSchema = mongoose.Schema({
     enroll_cost: { type: Number, required: false, default: "" },
     image: { type: Array, required: false, default: "" },
     winning_cost: { type: Number, required: false, default: "" },
-    winning_cost: { type: Number, required: false, default: "" },
     status: { type: Number, required: false },
 
 });

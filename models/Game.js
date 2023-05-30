@@ -34,6 +34,8 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
     });
     console.log("sadsadsa",gameData)
+    console.log("sadsadsa",gameData.start_date)
+    console.log("sadsadsa",gameData.end_date)
     if(respUpload.files && respUpload.files.image!==undefined && respUpload.files.image!==''){
         let image = []
         respUpload.files.image.forEach(value => {
