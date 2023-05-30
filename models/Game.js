@@ -25,8 +25,8 @@ module.exports.store = async function (req, res, next) {
     const gameData = new Game({
         title: _body.title,
         description: _body.description,
-        start_date: _body.start_date,
-        end_date: _body.end_date,
+        start_date: moment.utc().valueOf(),
+        end_date: moment.utc().valueOf(),
         enroll_cost: _body.enroll_cost,
         winning_cost: _body.winning_cost,
         status: ConstantJs.successStatus,
