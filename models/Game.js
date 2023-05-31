@@ -124,6 +124,8 @@ module.exports.getById = function (_id,next) {
         "title": "$title",
         "description": "$description",
         "start_date": "$start_date",
+        "enroll_cost": "$enroll_cost",
+        "winning_cost": "$winning_cost",
         "image": "$image",
         "end_date": "$end_date",
         "status": "$status",
