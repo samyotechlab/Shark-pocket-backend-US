@@ -111,7 +111,7 @@ module.exports.getById = function (_id,next) {
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
+                    return next(UtilJs.generateOutput(data[0],err));
                 });
             }
     });
