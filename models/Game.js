@@ -25,8 +25,8 @@ module.exports.store = async function (req, res, next) {
     const gameData = new Game({
         title: _body.title,
         description: _body.description,
-        start_date: moment.utc().valueOf(),
-        end_date: moment.utc().valueOf(),
+        start_date: moment(_body.start_date).valueOf(),
+        end_date: moment(_body.end_date).valueOf(),
         enroll_cost: _body.enroll_cost,
         winning_cost: _body.winning_cost,
         status: ConstantJs.successStatus,
@@ -176,8 +176,8 @@ module.exports.update = async function (req,res, next) {
     const gameData = {
         "title": _body.title,
         "description": _body.description,
-        "start_date": moment.utc().valueOf(),
-        "end_date": moment.utc().valueOf(),
+        "start_date": moment(_body.start_date).valueOf(),
+        "end_date": moment(_body.end_date).valueOf(),
         "enroll_cost": _body.enroll_cost,
         "winning_cost": _body.winning_cost,
         "status": ConstantJs.successStatus,
