@@ -176,8 +176,8 @@ module.exports.update = async function (req,res, next) {
     const gameData = {
         "title": _body.title,
         "description": _body.description,
-        "start_date": _body.start_date,
-        "end_date": _body.end_date,
+        "start_date": moment.utc().valueOf(),
+        "end_date": moment.utc().valueOf(),
         "enroll_cost": _body.enroll_cost,
         "winning_cost": _body.winning_cost,
         "status": ConstantJs.successStatus,
@@ -195,9 +195,12 @@ module.exports.update = async function (req,res, next) {
     Game.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, gameData,async function (err, data) {
 
         if (err) {
+            console.log(err,"err")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if (!data) {
+            console.log(data,"data")
+
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if(data){
