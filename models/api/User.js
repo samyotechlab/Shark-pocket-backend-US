@@ -37,6 +37,15 @@ module.exports.getById = function (id) {
     });
 };
 
+// module.exports.verifyOtp= async function(req, res, next){
+//     const self = this;
+//     const isValid = UserValidator.verifyOtp(req.body);
+//     if (isValid.fails()) {
+//         return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
+//     }
+//     const userData : getById(user_id)
+// }
+
 
 module.exports.signUp = async function (req, res, next) {
     const self = this;

@@ -18,6 +18,12 @@ module.exports.login = function (req, res, next) {
     });
 };
 
+module.exports.verifyOtp = function (req, res, next) {
+    User.verifyOtp(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.profileUpdate = function (req, res, next) {
     User.profileUpdate(req, res, function (data) {
         res.send(data);
