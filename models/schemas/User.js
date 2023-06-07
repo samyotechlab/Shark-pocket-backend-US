@@ -4,6 +4,7 @@ const UserSchema = mongoose.Schema({
     
     name: { type: String, required: false, default: "" },
     age: { type: Number, required: false, default: "" },
+    otp: { type: Number, required: false, default: "" },
     state: { type: String, required: false, trim: true, default: "" },
     city: { type: String, required: false, trim: true, default: "" },
     gender: { type: Number, required: false, default: "" },
@@ -12,6 +13,8 @@ const UserSchema = mongoose.Schema({
     device_id: { type: String, trim: true, required: false },
     pin: { type: String, trim: true, required: false },
     confirm_pin: { type: String, trim: true, required: false },
+    password: { type: String, trim: true, required: false },
+    confirm_password: { type: String, trim: true, required: false },
     salt: { type: String, trim: true, required: false },
     pancard_no: { type: String, required: false, trim: true, default: "" },
     aadhar_no: { type: Number, required: false, default: "" },
