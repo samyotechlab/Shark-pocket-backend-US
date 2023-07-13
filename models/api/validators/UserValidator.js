@@ -36,6 +36,16 @@ module.exports.userUpdateProfile = function (data) {
     return validation;
 };
 
+module.exports.generatePin = function (data) {
+    let rules = {
+        _id:"required",
+        pin: "required",
+    };
+    let validation = new Validator(data, rules, trans.validationLang());
+    validation.setAttributeNames(trans.validationFieldLang());
+    return validation;
+};
+
 module.exports.userResetPin = function (data) {
     let rules = {
         old_pin: "required",

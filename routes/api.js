@@ -12,6 +12,10 @@ router.post('/editProfile', Auth.userLogin,AuthController.profileUpdate);
 router.post('/changePassword', Auth.userLogin,AuthController.changePasswordUpdate);
 router.get('/logout', Auth.userLogin,AuthController.logout);
 
+router.post('/generate_pin',AuthController.generatePin);
+
+
+
 
 
 

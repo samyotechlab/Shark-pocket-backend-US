@@ -41,3 +41,9 @@ module.exports.logout = function (req, res, next) {
         return res.json({message:trans.lang('message.user.success_logout')})
     });
 };
+
+module.exports.generatePin = function (req, res) {
+    User.generatePin(req, res, function (data) {
+        res.send(data);
+    });
+};

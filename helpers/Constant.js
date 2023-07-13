@@ -18,6 +18,9 @@ module.exports.oneToOne = 10001
 
 module.exports.broadcast = 10002
 
+module.exports.notVerified = 3
+
+
 
 
 

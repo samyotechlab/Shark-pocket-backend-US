@@ -20,6 +20,7 @@ module.exports = {
   not_found: "Data not found",
   delete_success: "Successfully Deleted",
   otp_send: "Otp send successfully",
+  not_verified: "Mobile No. not verified",
   user: {
     not_found: "User not found",
     mobile_already_exists: "Mobile number already exists",

@@ -12,7 +12,7 @@ const UserSchema = mongoose.Schema({
     is_mobile_verified: { type: Number, required: false, default: "" },
     address: { type: String, trim: true, required: false },
     device_id: { type: String, trim: true, required: false },
-    pin: { type: String, trim: true, required: false },
+    pin: { type: Number, trim: true, required: false },
     password: { type: String, trim: true, required: false },
     salt: { type: String, trim: true, required: false },
     pancard_no: { type: String, required: false, trim: true, default: "" },

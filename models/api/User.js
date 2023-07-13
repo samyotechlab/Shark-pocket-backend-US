@@ -10,6 +10,7 @@ const ConstantJs = require('../../helpers/Constant');
 const UtilJs = require('../../helpers/Util');
 const jwt = require('jsonwebtoken');
 const { log } = require('node-env-file');
+const { pipeline } = require('nodemailer/lib/xoauth2');
 
 
 module.exports.isMobileExists = function (mobile, _id = false) {
@@ -96,6 +97,7 @@ module.exports.signUp = async function (req, res, next) {
             created_at: moment.utc().valueOf(),
             updated_at: moment.utc().valueOf(),
             status:ConstantJs.successStatus,
+            pin:ConstantJs.failStatus,
             is_mobile_verified:ConstantJs.failStatus,
         });
         console.log("userObjData",userObjData)
@@ -125,6 +127,10 @@ module.exports.userLogin = function (req, res, next) {
         }
         if (!data) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')}))
+        }
+        if(data.is_mobile_verified == 0){
+            // Ill write down the code of OTP
+            return next(UtilJs.returnJson({status:ConstantJs.notVerified, message:trans.lang('message.not_verified'),otp:data.otp,mobile:data.mobile}))
         }
         var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
         var token = jwt.sign({
@@ -168,6 +174,7 @@ module.exports.profileUpdate = async function (req, res, next) {
         pancard_no: req.body.pancard_no,
         updated_at: moment.utc().valueOf(),
         status:ConstantJs.successStatus,
+        pin:ConstantJs.failStatus
         // aadhar_image: req.body.aadhar_image,
         // pancard_image: req.body.pancard_image,
         // image: req.body.image,
@@ -204,7 +211,27 @@ module.exports.changePasswordUpdate = async function (req, res, next) {
     }
 };
 
+module.exports.generatePin = async function (req, res, next) {
+    const isValid = UserValidator.generatePin(req.body);
+    if (isValid.fails()) {
+        return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
+    }
+    const subscriptionData = {
+        pin: req.body.pin,
+    }
 
+    User.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, subscriptionData,async function (err, data) {
+        if (err) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+
+        }
+        if (!data) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+        }
+        const dd = await User.findById(req.body._id);
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success')}))
+    });
+};
 
 
  
