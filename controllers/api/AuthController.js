@@ -18,7 +18,7 @@ module.exports.login = function (req, res, next) {
     });
 };
 
-module.exports.verifyOtp = function (req, res, next) {
+module.exports.verifyOtp = function (req, res) {
     User.verifyOtp(req, res, function (data) {
         res.send(data);
     });

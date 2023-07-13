@@ -5,20 +5,11 @@ let Validator = require('validatorjs');
 module.exports.signUp = function(data) {
     let rules = {
         name: "required",
-        // age: "required|numeric",
         state: "required",
         city: "required",
         gender: "required|numeric",
         mobile: "required|numeric",
-        // address: "required",
         password: "required",
-        confirm_password: "required",
-        // device_id: "required",
-        // aadhar_no: "required|numeric",
-        // pancard_no: "required",
-        // aadhar_image: "required",
-        // pancard_image: "required",
-        // image: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
@@ -59,7 +50,9 @@ module.exports.userResetPin = function (data) {
 module.exports.verifyOtp = function (data) {
     let rules = {
         otp: "required",
-        user_id:"required"
+        user_id:"required",
+        // is_mobile_verified:"required"
+
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());

@@ -62,10 +62,10 @@ module.exports.verifyOtp= async function(req, res, next){
         return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
     }
     let userData = await self.getById(req.body.user_id);
-    console.log(userData.otp,"1234567890")
-    console.log(req.body.otp,"1234567890")
     if(userData.otp == req.body.otp){
-        return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.user.otp_verify_success')}))
+        User.updateOne({_id:req.body.user_id},{is_mobile_verified:1},function(err){
+            return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.user.otp_verify_success')}))
+        });
     }
     else{
         return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong'),data:[]}))
@@ -86,25 +86,17 @@ module.exports.signUp = async function (req, res, next) {
     if (!isExistsUser) {
         const userObjData = new User({
             name: req.body.name,
-            // age: req.body.age,
             state: req.body.state,
             city: req.body.city,
             gender:req.body.gender,
             mobile: req.body.mobile,
-            // address: req.body.address,
             password: salt_pass.hash,
-            confirm_password: salt_pass.hash,
-            // device_id: req.body.device_id,
-            // aadhar_no: req.body.aadhar_no,
-            // pancard_no: req.body.pancard_no,
             salt: salt_pass.salt,
             otp:otp,
             created_at: moment.utc().valueOf(),
             updated_at: moment.utc().valueOf(),
             status:ConstantJs.successStatus,
-            // aadhar_image: req.body.aadhar_image,
-            // pancard_image: req.body.pancard_image,
-            // image: req.body.image,
+            is_mobile_verified:ConstantJs.failStatus,
         });
         console.log("userObjData",userObjData)
         userObjData.save(async function (error, respData) {
@@ -113,7 +105,7 @@ module.exports.signUp = async function (req, res, next) {
 
             } else {
                 console.log("respData",respData)
-                return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:[{user_id:respData._id,mobile:respData.mobile}]}))
+                return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:[{user_id:respData._id,mobile:respData.mobile,otp:respData.otp}]}))
             }
         });
     } else {
