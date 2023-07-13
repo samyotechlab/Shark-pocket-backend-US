@@ -8,7 +8,6 @@ const ConstantJs = require('../helpers/Constant.js');
 const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
-
 module.exports.store = async function (req, res, next) {
     req.body.file_data = [
         { file_name: 'image', file_path: locals.game_image.base_path, max_file: 1 },
@@ -108,7 +107,7 @@ module.exports.list = async function (req,res, next) {
             return next({data:[],message:trans.lang('message.no_data')})   
         }
     });
-}
+};
 
 module.exports.delete = function (req,res, next) {
     Game.updateOne({_id:req.body._id},{status:ConstantJs.deleteStatus},function(err){
