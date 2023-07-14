@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
-const State = require('./schemas/State.js');
-const CommonHelper = require('../helpers/CommonHelper');
-const ConstantJs = require('../helpers/Constant.js')
-const UtilJs = require('../helpers/Util.js');
+const State = require('../schemas/State.js');
+const CommonHelper = require('../../helpers/CommonHelper.js');
+const ConstantJs = require('../../helpers/Constant.js')
+const UtilJs = require('../../helpers/Util.js');
 
 module.exports.list = async function (req,res, next) {
     var s_data = {

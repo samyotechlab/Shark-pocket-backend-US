@@ -11,8 +11,11 @@ router.post('/verifyOtp',AuthController.verifyOtp);
 router.post('/editProfile', Auth.userLogin,AuthController.profileUpdate);
 router.post('/changePassword', Auth.userLogin,AuthController.changePasswordUpdate);
 router.get('/logout', Auth.userLogin,AuthController.logout);
-
 router.post('/generate_pin',AuthController.generatePin);
+
+/* State */
+const StateController = require('../controllers/api/StateController.js');
+router.get('/state/list',  Auth.adminLogin,StateController.list);
 
 
 
