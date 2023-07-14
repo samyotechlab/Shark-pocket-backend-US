@@ -15,7 +15,7 @@ router.post('/game/delete', Auth.adminLogin,GamesController.delete);
 router.post('/game/update', Auth.adminLogin,GamesController.update);
 router.get('/game/byId/:_id', Auth.adminLogin,GamesController.getById);
 
-/* Games */
+/* User */
 const UserController = require('../controllers/admin/UserController.js');
 router.post('/userList',Auth.adminLogin,UserController.list);
 router.post('/userDelete',Auth.adminLogin,UserController.delete);
@@ -28,9 +28,15 @@ router.post('/notification/broadcast',  Auth.adminLogin,NotificationController.b
 router.post('/notification/list',  Auth.adminLogin,NotificationController.list);
 router.post('/notification/getNotificationById',  Auth.adminLogin,NotificationController.getNotificationById);
 
-/* State */
-// const StateController = require('../controllers/admin/StateController.js');
-// router.get('/state/list',  Auth.adminLogin,StateController.list);
+/*Points Category*/
+const PointsCategoryController = require('../controllers/admin/PointsCategoryController.js')
+router.post('/points_category/store',  Auth.adminLogin,PointsCategoryController.store);
+router.get('/points_category/list', Auth.adminLogin, PointsCategoryController.list);
+router.post('/points_category/update', Auth.adminLogin,PointsCategoryController.update);
+router.get('/points_category/byId/:_id', Auth.adminLogin,PointsCategoryController.getById);
+
+const StateController = require('../controllers/admin/StateController.js');
+router.get('/state/list',  Auth.adminLogin,StateController.list);
 
 
 

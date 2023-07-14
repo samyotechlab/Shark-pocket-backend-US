@@ -71,5 +71,13 @@ module.exports = {
     add_success: "Notification added successfully",
     broadcast_success: "Broadcast added successfully",
   },
+  pointsCategory:{
+    add_success: "Points Category added successfully",
+    not_found: "Points Category not found",
+    add_success: "Points Category added successfully",
+    update_success: "Points Category updated successfully",
+    success_active: "Points Category activated successfully",
+    success_deactive: "Points Category deactivated successfully",
+  }
 
 };

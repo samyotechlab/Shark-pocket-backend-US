@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"}],"uuid":"64179f161a094ea592781b8650b5ba17","collectionName":"games","type":"collection"}
