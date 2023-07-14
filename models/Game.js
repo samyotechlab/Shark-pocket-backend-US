@@ -41,7 +41,6 @@ module.exports.store = async function (req, res, next) {
     }
     gameData.save(function (error, data) {
         if (error) {
-            console.log(error,"error")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         } else {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.add_success')}))
@@ -194,12 +193,9 @@ module.exports.update = async function (req,res, next) {
     Game.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, gameData,async function (err, data) {
 
         if (err) {
-            console.log(err,"err")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if (!data) {
-            console.log(data,"data")
-
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if(data){

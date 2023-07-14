@@ -106,7 +106,6 @@ module.exports.signUp = async function (req, res, next) {
                 return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong'),data:[]}))
 
             } else {
-                console.log("respData",respData)
                 return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:[{user_id:respData._id,mobile:respData.mobile,otp:respData.otp}]}))
             }
         });
@@ -143,7 +142,6 @@ module.exports.userLogin = function (req, res, next) {
             CommonHelper.sessionrefresh(req);
             return next(UtilJs.returnJson({status:ConstantJs.successStatus, message:trans.lang('message.success_login'),data:data,token: token}))
         } else {
-            console.log(data)
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')}))
         }
     });

@@ -28,6 +28,11 @@ router.post('/notification/broadcast',  Auth.adminLogin,NotificationController.b
 router.post('/notification/list',  Auth.adminLogin,NotificationController.list);
 router.post('/notification/getNotificationById',  Auth.adminLogin,NotificationController.getNotificationById);
 
+/* State */
+const StateController = require('../controllers/admin/StateController.js');
+router.get('/state/list',  Auth.adminLogin,StateController.list);
+
+
 
 
 
