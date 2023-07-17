@@ -78,6 +78,14 @@ module.exports = {
     update_success: "Points Category updated successfully",
     success_active: "Points Category activated successfully",
     success_deactive: "Points Category deactivated successfully",
+  },
+  bankAccount:{
+    add_success: "Bank Account added successfully",
+    not_found: "Bank Account not found",
+    add_success: "Bank Account added successfully",
+    update_success: "Bank Account updated successfully",
+    success_active: "Bank Account activated successfully",
+    success_deactive: "Bank Account deactivated successfully",
   }
 
 };

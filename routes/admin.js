@@ -35,8 +35,16 @@ router.get('/points_category/list', Auth.adminLogin, PointsCategoryController.li
 router.post('/points_category/update', Auth.adminLogin,PointsCategoryController.update);
 router.get('/points_category/byId/:_id', Auth.adminLogin,PointsCategoryController.getById);
 
+/*State*/
 const StateController = require('../controllers/admin/StateController.js');
 router.get('/state/list',  Auth.adminLogin,StateController.list);
+
+/*Bank Account*/
+const BankAccountController = require('../controllers/admin/BankAccountController.js')
+router.post('/bank_account/store',  Auth.adminLogin,BankAccountController.store);
+router.post('/bank_account/byId', Auth.adminLogin,BankAccountController.getById);
+router.post('/bank_account/update', Auth.adminLogin,BankAccountController.update);
+
 
 
 

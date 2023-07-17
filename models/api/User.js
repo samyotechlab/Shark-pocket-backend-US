@@ -99,6 +99,9 @@ module.exports.signUp = async function (req, res, next) {
             status:ConstantJs.successStatus,
             pin:ConstantJs.failStatus,
             is_mobile_verified:ConstantJs.failStatus,
+            is_verified:ConstantJs.failStatus,
+            total_balance:ConstantJs.failStatus,
+            wallet:ConstantJs.failStatus,
         });
         console.log("userObjData",userObjData)
         userObjData.save(async function (error, respData) {
