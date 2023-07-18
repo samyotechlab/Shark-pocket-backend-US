@@ -21,10 +21,11 @@ app.use('/', admin);
 
 var api = require('./routes/api.js');
 app.use('/api', api);
+app.set('view engine', 'ejs');
 
 const httpServer = http.createServer(app);
 
-httpServer.listen(process.env.PORT, function (err) {
+httpServer.listen(3000, function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   // console.log('listening on *:' + process.env.PORT);
 });

@@ -17,9 +17,9 @@ module.exports = function (mongoose) {
   app.use(bodyParser.json());
 
   app.use('/public', express.static('public'));
-  app.get("/layouts/", function (req, res) {
-    res.render("view", { extractScripts: true });
-  });
+  // app.get("/layouts/", function (req, res) {
+  //   res.render("view", { extractScripts: true });
+  // });
 
   var expressLayouts = require("express-ejs-layouts");
   app.set("views", path.join(__dirname, "views"));
@@ -30,7 +30,7 @@ module.exports = function (mongoose) {
   app.locals = main_config;
   global.base_url = process.env.BASE_URL;
   global.auth_base_url = process.env.BASE_URL+'';
-  global.admin_base_url = process.env.BASE_URL+'admin/';
+  global.admin_base_url = process.env.BASE_URL+'/';
   global.locals = main_config;
   global.moment = moment;
   global.__dirname = __dirname;

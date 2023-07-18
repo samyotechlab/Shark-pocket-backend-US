@@ -45,6 +45,20 @@ router.post('/bank_account/store',  Auth.adminLogin,BankAccountController.store)
 router.post('/bank_account/byId', Auth.adminLogin,BankAccountController.getById);
 router.post('/bank_account/update', Auth.adminLogin,BankAccountController.update);
 
+/*Contact*/
+const ContactController = require('../controllers/admin/ContactController.js');
+router.get('/contactUs', ContactController.index);
+
+/*TermsAndCondition*/
+const TermsAndConditionController = require('../controllers/admin/TermsAndConditionController.js');
+router.get('/termsAndCondition', TermsAndConditionController.index);
+
+/*HelpAndSupport*/
+const HelpAndSupportController = require('../controllers/admin/HelpAndSupportController.js');
+router.get('/helpAndSupport', HelpAndSupportController.index);
+
+
+
 
 
 

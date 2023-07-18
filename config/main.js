@@ -6,6 +6,8 @@ module.exports = (port) => {
         isLive: env.live,
         tokenExpDays: '1D',
         EmployeeValidDays: '365',
+        layout: 'views/contact/index',
+        web_page_layout: 'contact/layout',
         websiteName: env.WEBSITE_NAME,
         assetsImage: env.BASE_URL + 'public/assets/images/',
         adminAssetsJs: env.BASE_URL + 'public/assets/js/custom/',
