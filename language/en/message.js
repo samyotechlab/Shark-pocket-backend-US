@@ -86,6 +86,14 @@ module.exports = {
     update_success: "Bank Account updated successfully",
     success_active: "Bank Account activated successfully",
     success_deactive: "Bank Account deactivated successfully",
-  }
+  },
+  documents:{
+    add_success: "Documents added successfully",
+    not_found: "Documents not found",
+    add_success: "Documents added successfully",
+    update_success: "Documents updated successfully",
+    success_active: "Documents activated successfully",
+    success_deactive: "Documents deactivated successfully",
+  },
 
 };

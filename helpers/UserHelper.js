@@ -19,4 +19,14 @@ module.exports.gameImage = function (images) {
     });
 }
 
+module.exports.documentImage = function (images) {
+    return new Promise(function (resolve, reject) {
+        if (images != "") {
+            resolve(locals.documents_image.path + images);
+        } else {
+            resolve(locals.documents_image.default_path);
+        }
+    });
+}
+
 
