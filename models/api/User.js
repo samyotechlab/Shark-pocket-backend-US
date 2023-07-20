@@ -102,7 +102,6 @@ module.exports.signUp = async function (req, res, next) {
             total_balance:ConstantJs.failStatus,
             wallet:ConstantJs.failStatus,
         });
-        console.log("userObjData",userObjData)
         userObjData.save(async function (error, respData) {
             if (error) {
                 return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong'),data:[]}))

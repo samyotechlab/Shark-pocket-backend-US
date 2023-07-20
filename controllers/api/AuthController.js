@@ -7,7 +7,6 @@ exports.sendOtp = function(req, res, next) {
 };
 
 module.exports.signUp = function (req, res) {
-    console.log(req.body)
     User.signUp(req, res, function (data) {
         res.send(data);
     });
