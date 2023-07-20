@@ -14,6 +14,8 @@ router.post('/game/list', Auth.adminLogin, GamesController.list);
 router.post('/game/delete', Auth.adminLogin,GamesController.delete);
 router.post('/game/update', Auth.adminLogin,GamesController.update);
 router.get('/game/byId/:_id', Auth.adminLogin,GamesController.getById);
+router.post('/game/status', Auth.adminLogin,GamesController.status);
+
 
 /* User */
 const UserController = require('../controllers/admin/UserController.js');

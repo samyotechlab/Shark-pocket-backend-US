@@ -205,3 +205,11 @@ module.exports.update = async function (req,res, next) {
         // return next(UtilJs.generateOutput(dd,err))
     });
 };
+
+module.exports.status = async function(req, next) {
+    const data  = await Game.findById({_id:req.body._id});
+   Game.updateOne({_id:req.body._id},{status:data.status==1 ? 0 : 1},function(err){
+       return next(UtilJs.changeStatus(err));
+   }
+   );
+};

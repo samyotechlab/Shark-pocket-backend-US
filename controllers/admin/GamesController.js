@@ -25,3 +25,9 @@ module.exports.getById = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.status = function (req, res) {
+    Game.status(req, function (data) {
+        res.send(data);
+    });
+};
