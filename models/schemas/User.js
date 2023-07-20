@@ -6,7 +6,6 @@ const UserSchema = mongoose.Schema({
     age: { type: Number, required: false, default: "" },
     otp: { type: Number, required: false, default: "" },
     state: { type: String, required: false, trim: true, default: "" },
-    city: { type: String, required: false, trim: true, default: "" },
     gender: { type: Number, required: false, default: "" },
     mobile: { type: Number, required: false, default: "" },
     is_mobile_verified: { type: Number, required: false, default: "" },

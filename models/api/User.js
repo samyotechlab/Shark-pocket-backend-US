@@ -88,7 +88,6 @@ module.exports.signUp = async function (req, res, next) {
         const userObjData = new User({
             name: req.body.name,
             state: req.body.state,
-            city: req.body.city,
             gender:req.body.gender,
             mobile: req.body.mobile,
             password: salt_pass.hash,
@@ -166,7 +165,6 @@ module.exports.profileUpdate = async function (req, res, next) {
         name: req.body.name,
         age: req.body.age,
         state: req.body.state,
-        city: req.body.city,
         gender: req.body.gender,
         mobile: req.body.mobile,
         address: req.body.address,
