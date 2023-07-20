@@ -196,3 +196,15 @@ module.exports.inArrayCounter = function (array, value) {
         resolve(j); return;
     });
 }
+
+
+// var alphabet = [
+//     'ABCDEFGHIJKLMNOQRSTUVWXYZ',
+//     '0123456789',
+//   ];
+//   password = '';
+//   for (var i = 0; i < 14; i++) {
+//      var subset = alphabet[i%2];
+//      password += subset[Math.floor(Math.random() * subset.length)]
+//   }
+//   console.log(password);

@@ -23,6 +23,11 @@ router.post('/documents/store',  Auth.userLogin,DocumentsController.store);
 router.post('/documents/update', Auth.userLogin,DocumentsController.update);
 router.get('/documents/byId/:_id', Auth.adminLogin,DocumentsController.getById);
 
+/*Wallet*/
+const WalletController = require('../controllers/api/WalletController.js');
+router.post('/wallet/add',  Auth.userLogin,WalletController.store);
+// router.post('/wallet/winnings',  Auth.userLogin,WalletController.winningStore);
+
 
 
 

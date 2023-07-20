@@ -95,5 +95,13 @@ module.exports = {
     success_active: "Documents activated successfully",
     success_deactive: "Documents deactivated successfully",
   },
+  wallet:{
+    add_success: "Amount added successfully",
+    not_found: "Amount not found",
+    add_success: "Amount added successfully",
+    update_success: "Amount updated successfully",
+    success_active: "Amount activated successfully",
+    success_deactive: "Amount deactivated successfully",
+  },
 
 };

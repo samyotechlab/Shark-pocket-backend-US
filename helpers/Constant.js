@@ -18,10 +18,11 @@ module.exports.oneToOne = 10001
 
 module.exports.broadcast = 10002
 
-module.exports.notVerified = 3
+module.exports.notVerified = 3;
 
+module.exports.addBalance = 1;
 
-
+module.exports.transaction_note = "Amount added in wallet";
 
 
 
