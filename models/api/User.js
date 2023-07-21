@@ -64,7 +64,9 @@ module.exports.verifyOtp= async function(req, res, next){
     }
     let userData = await self.getById(req.body.user_id);
     if(userData.otp == req.body.otp){
-        User.updateOne({_id:req.body.user_id},{is_mobile_verified:1},function(data,err){
+        User.updateOne({_id:req.body.user_id},{is_mobile_verified:1},async function(err){
+            let userData = await self.getById(req.body.user_id);
+            console.log(userData,"sdsa")
             return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.user.otp_verify_success'),data:userData}))
         });
     }
@@ -168,14 +170,9 @@ module.exports.profileUpdate = async function (req, res, next) {
         mobile: req.body.mobile,
         address: req.body.address,
         device_id: req.body.device_id,
-        aadhar_no: req.body.aadhar_no,
-        pancard_no: req.body.pancard_no,
         updated_at: moment.utc().valueOf(),
         status:ConstantJs.successStatus,
-        pin:ConstantJs.failStatus
-        // aadhar_image: req.body.aadhar_image,
-        // pancard_image: req.body.pancard_image,
-        // image: req.body.image,
+        pin:ConstantJs.failStatus,
 
     }
     await User.updateOne({ _id: user_id }, user_data);
