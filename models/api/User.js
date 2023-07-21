@@ -64,8 +64,8 @@ module.exports.verifyOtp= async function(req, res, next){
     }
     let userData = await self.getById(req.body.user_id);
     if(userData.otp == req.body.otp){
-        User.updateOne({_id:req.body.user_id},{is_mobile_verified:1},function(err){
-            return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.user.otp_verify_success')}))
+        User.updateOne({_id:req.body.user_id},{is_mobile_verified:1},function(data,err){
+            return next(UtilJs.returnJson({status:ConstantJs.successStatus,message:trans.lang('message.user.otp_verify_success'),data:userData}))
         });
     }
     else{

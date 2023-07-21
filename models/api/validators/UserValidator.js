@@ -6,7 +6,6 @@ module.exports.signUp = function(data) {
     let rules = {
         name: "required",
         state: "required",
-        city: "required",
         gender: "required|numeric",
         mobile: "required|numeric",
         password: "required",
@@ -20,9 +19,8 @@ module.exports.userUpdateProfile = function (data) {
     let rules = {
         name: "required",
         // age: "required|numeric",
-        // state: "required",
-        // city: "required",
-        // gender: "required|numeric",
+        state: "required",
+        gender: "required|numeric",
         mobile: "required|numeric",
         // address: "required",
         // aadhar_no: "required|numeric",
