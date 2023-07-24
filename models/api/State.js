@@ -13,6 +13,7 @@ module.exports.list = async function (req,res, next) {
         "name": "$name",
         "longitude": "$longitude",
         "latitude": "$latitude",
+        "status": "$status",
     };
     State.aggregate([
         { $match: s_data },
