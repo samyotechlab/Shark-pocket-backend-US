@@ -15,7 +15,7 @@ router.post('/generate_pin',AuthController.generatePin);
 
 /* State */
 const StateController = require('../controllers/api/StateController.js');
-router.get('/state/list',  Auth.userLogin,StateController.list);
+router.get('/state/list',StateController.list);
 
 /*Documents*/
 const DocumentsController = require('../controllers/api/DocumentsController.js');
