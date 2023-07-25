@@ -103,5 +103,12 @@ module.exports = {
     success_active: "Amount activated successfully",
     success_deactive: "Amount deactivated successfully",
   },
+  ticket: {
+    not_found: "Ticket not found",
+    add_success: "Ticket added successfully",
+    update_success: "Ticket updated successfully",
+    success_active: "Ticket activated successfully",
+    success_deactive: "Ticket deactivated successfully",
+  },
 
 };

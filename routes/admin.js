@@ -59,6 +59,14 @@ router.get('/termsAndCondition', TermsAndConditionController.index);
 const HelpAndSupportController = require('../controllers/admin/HelpAndSupportController.js');
 router.get('/helpAndSupport', HelpAndSupportController.index);
 
+/* Ticket */
+const TicketController = require('../controllers/admin/TicketController.js');
+router.post('/ticket/store', Auth.adminLogin,TicketController.store);
+router.post('/ticket/list', Auth.adminLogin, TicketController.list);
+router.post('/ticket/delete', Auth.adminLogin,TicketController.delete);
+router.post('/ticket/update', Auth.adminLogin,TicketController.update);
+router.get('/ticket/byId/:_id', Auth.adminLogin,TicketController.getById);
+
 
 
 

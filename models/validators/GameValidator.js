@@ -7,7 +7,6 @@ module.exports.store = function (req) {
         description: "required",
         start_date: "required",
         end_date: "required",
-        enroll_cost: "required|numeric",
         winning_cost: "required|numeric",
     };
     let validation = new Validator(data, rules, trans.validationLang());
@@ -23,7 +22,6 @@ module.exports.update = function (req) {
         description: "required",
         start_date: "required",
         end_date: "required",
-        enroll_cost: "required|numeric",
         winning_cost: "required|numeric",
 
     };
