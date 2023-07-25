@@ -21,6 +21,11 @@ module.exports = (port) => {
             path: baseURL + 'public/uploads/documents/',
             default_path: baseURL + 'public/assets/images/blank-img.png'
         },
+        game_image:{
+            base_path: './public/uploads/documents/',
+            path: baseURL + 'public/uploads/documents/',
+            default_path: baseURL + 'public/assets/images/blank-img.png'
+        },
     };
     return config;
 }
