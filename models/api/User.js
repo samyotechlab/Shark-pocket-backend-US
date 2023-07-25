@@ -134,7 +134,7 @@ module.exports.userLogin = function (req, res, next) {
         }
         if(data.is_mobile_verified == 0){
             // Ill write down the code of OTP
-            return next(UtilJs.returnJson({status:ConstantJs.notVerified, message:trans.lang('message.not_verified'),otp:data.otp,user_id:data._id}))
+            return next(UtilJs.returnJson({status:ConstantJs.notVerified, message:trans.lang('message.not_verified'),otp:data.otp,user_id:data._id,mobile:data.mobile}))
         }
         var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
         var token = jwt.sign({
