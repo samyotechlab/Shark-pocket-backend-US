@@ -37,8 +37,9 @@ module.exports.list = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
+
     var s_data = {
-        status: {$ne:2}
+        status: {$ne:2},game_id: mongoose.Types.ObjectId(req.body.game_id)
     };
     var project = {
         "_id": "$_id",
@@ -76,6 +77,9 @@ module.exports.list = async function (req,res, next) {
             Promise.resolve(null)).then(function (arrayOfResults) {
                 return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
             });
+        }
+        else{
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
     });
 }
@@ -115,6 +119,9 @@ module.exports.getById = function (_id,next) {
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
                     return next(UtilJs.generateOutput(data[0],err));
                 });
+            }
+            else{
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             }
     });
 };

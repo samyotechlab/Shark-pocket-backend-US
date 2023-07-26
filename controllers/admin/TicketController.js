@@ -6,7 +6,6 @@ module.exports.store = async function (req, res, next) {
     });
 };
 module.exports.list = async function (req, res, next) {
-    console.log(req,"sdfdsddfds")
     Ticket.list(req,res, function (data) {
         res.send(data);
     });

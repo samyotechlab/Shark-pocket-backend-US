@@ -4,6 +4,7 @@ const TitleSchema = mongoose.Schema({
     title: { type: String, required: false, default: "" },
     price: { type: Number, required: false, default: "" },
     entries: { type: Number, required: false, default: "" },
+    game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     status: { type: Number, required: false },
     created_at: { type: Number, required: true, default: 0 },
     updated_at: { type: Number, required: false, default: 0 },
