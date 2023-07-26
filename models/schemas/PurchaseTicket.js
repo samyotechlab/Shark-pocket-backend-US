@@ -1,0 +1,16 @@
+var mongoose = require('mongoose');
+
+const PurchaseTicketsSchema = mongoose.Schema({
+    user_id: { type: mongoose.Schema.Types.ObjectId, required: false },
+    ticket_id: { type: mongoose.Schema.Types.ObjectId, required: false },
+    game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
+    ticket_price: { type: Number, required: false },
+    entries: { type: Number, required: false },
+    transactionId: { type: Number, required: false },
+    status: { type: Number, required: false },
+    created_at: { type: Number, required: false },
+    updated_at: { type: Number, required: false },
+
+});
+
+module.exports = mongoose.model('PurchaseTickets', PurchaseTicketsSchema);
