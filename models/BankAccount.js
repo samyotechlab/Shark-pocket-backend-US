@@ -48,6 +48,8 @@ module.exports.getById = function (req,res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
+        console.log(data,"data-------")
+        console.log(err,"err-------")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
