@@ -61,6 +61,9 @@ module.exports.getById = function (req,res, next) {
                     return next(UtilJs.generateOutput(data[0],err));
                 });
             }
+            else{
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            }
     });
 };
 
