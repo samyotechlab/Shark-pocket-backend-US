@@ -4,6 +4,37 @@ const PurchaseTicketValidator = require('./validators/PurchaseTicketValidator');
 const CommonHelper = require('../../helpers/CommonHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+
+module.exports.getById = (user_id,ticket_id) => {
+    return new Promise(function (resolve, reject) {
+        PurchaseTicket.findOne().where({ user_id: user_id, ticket_id:ticket_id}).sort({created_at: -1}).then(async function (data, err) {
+            return resolve(data ? data : '');
+        });
+    }
+    );
+};
+
+module.exports.getSumOfPurchaseTicketEntries = (user_id,ticket_id) => {
+    return new Promise(function (resolve, reject) {
+        PurchaseTicket.aggregate([
+        {
+            $match: {user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id)},
+        },
+        {
+            $group: {
+                _id: '$user_id',
+                totalEntries: { $sum: '$entries' }
+            }
+        }]
+        ,async function (err, data) {
+            console.log("err---",err)
+            console.log("data---",data)
+            return resolve(data && data.length > 0 ? data[0].totalEntries : 0);
+        });
+    }
+    );
+};
+
 module.exports.store = async function (req, res, next) {
     const isValid = PurchaseTicketValidator.store(req.body);
     if (isValid.fails()) {

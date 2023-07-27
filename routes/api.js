@@ -36,6 +36,14 @@ router.post('/purchase_ticket/store', Auth.userLogin,PurchaseController.store);
 // router.post('/purchase_ticket/update', Auth.userLogin,PurchaseController.update);
 // router.get('/purchase_ticket/byId/:_id', Auth.userLogin,PurchaseController.getById);
 
+/* Purchase Ticket */
+const TicketController = require('../controllers/api/TicketController.js');
+// router.post('/purchase_ticket/store', Auth.userLogin,TicketController.store);
+router.post('/ticket/list', Auth.userLogin, TicketController.list);
+// router.post('/purchase_ticket/delete', Auth.userLogin,TicketController.delete);
+// router.post('/purchase_ticket/update', Auth.userLogin,TicketController.update);
+// router.get('/purchase_ticket/byId/:_id', Auth.userLogin,TicketController.getById);
+
 
 
 

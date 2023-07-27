@@ -14,6 +14,7 @@ module.exports.store = async function (req, res, next) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
     const bankAccountData = new BankAccount({
+        user_id: req.body.user_id,
         bank_name: req.body.bank_name,
         account_no : req.body.account_no,
         ifsc_code : req.body.ifsc_code,
@@ -35,6 +36,7 @@ module.exports.getById = function (req,res, next) {
     var s_data = {_id: mongoose.Types.ObjectId(req.body._id)};
     var project = {
         "_id": "$_id",
+        "user_id": "$user_id",
         "bank_name": "$bank_name",
         "account_no": "$account_no",
         "ifsc_code": "$ifsc_code",
@@ -69,6 +71,7 @@ module.exports.update = async function (req,res, next) {
         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
     }
     const bankAccountData = {
+        // "user_id": req.body.user_id,
         "bank_name": req.body.bank_name,
         "account_no": req.body.account_no,
         "ifsc_code": req.body.ifsc_code,

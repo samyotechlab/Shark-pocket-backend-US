@@ -6,6 +6,7 @@ module.exports.store = function (req) {
         bank_name: "required",
         ifsc_code: "required",
         account_no: "required",
+        user_id: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
@@ -19,6 +20,8 @@ module.exports.update = function (req) {
         bank_name: "required",
         ifsc_code: "required",
         account_no: "required",
+        // user_id: "required",
+
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
