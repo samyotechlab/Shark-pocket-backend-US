@@ -33,7 +33,7 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.getById = function (req,res, next) {
-    var s_data = {_id: mongoose.Types.ObjectId(req.body._id)};
+    var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
