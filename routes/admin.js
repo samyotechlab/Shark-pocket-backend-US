@@ -63,7 +63,7 @@ router.get('/ticket/byId/:_id', Auth.adminLogin,TicketController.getById);
 
 /* Purchase Ticket/ History of tickets  */
 const PurchaseController = require('../controllers/admin/PurchaseController.js');
-router.post('/purchase_ticket/list', Auth.userLogin,PurchaseController.getByTicketId);
+router.post('/purchase_ticket/list', Auth.userLogin,PurchaseController.getById);
 
 /* Used Ticket / Played by user*/
 const GameScoreController = require('../controllers/admin/GameScoreController.js');

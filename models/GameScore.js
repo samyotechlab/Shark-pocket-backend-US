@@ -5,7 +5,7 @@ const ConstantJs = require('../helpers/Constant.js')
 const UtilJs = require('../helpers/Util.js');
 
 module.exports.getById = function (req,res, next) {
-    var s_data = {ticket_id: mongoose.Types.ObjectId(req.body.ticket_id)};
+    var s_data = {game_id: mongoose.Types.ObjectId(req.body.game_id)};
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",

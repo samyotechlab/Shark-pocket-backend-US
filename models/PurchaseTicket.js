@@ -6,7 +6,7 @@ const UtilJs = require('../helpers/Util.js');
 const { use } = require('../routes/api');
 
 
-module.exports.getByTicketId = function (req,res, next) {
+module.exports.getById = function (req,res, next) {
     var s_data = {game_id: mongoose.Types.ObjectId(req.body.game_id)};
     var project = {
         "_id": "$_id",
