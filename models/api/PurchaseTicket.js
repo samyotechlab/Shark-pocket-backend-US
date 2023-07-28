@@ -4,26 +4,19 @@ const PurchaseTicketValidator = require('./validators/PurchaseTicketValidator');
 const CommonHelper = require('../../helpers/CommonHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+const Ticket = require('../Ticket');
 
-module.exports.getById = (user_id,ticket_id) => {
-    return new Promise(function (resolve, reject) {
-        PurchaseTicket.findOne().where({ user_id: user_id, ticket_id:ticket_id}).sort({created_at: -1}).then(async function (data, err) {
-            return resolve(data ? data : '');
-        });
-    }
-    );
-};
 
 module.exports.getSumOfPurchaseTicketEntries = (user_id,ticket_id) => {
     return new Promise(function (resolve, reject) {
         PurchaseTicket.aggregate([
-        {
-            $match: {user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id)},
-        },
-        {
-            $group: {
-                _id: '$user_id',
-                totalEntries: { $sum: '$entries' }
+            {
+                $match: {user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id)},
+            },
+            {
+                $group: {
+                    _id: '$user_id',
+                    totalEntries: { $sum: '$entries' }
             }
         }]
         ,async function (err, data) {
@@ -44,12 +37,18 @@ module.exports.store = async function (req, res, next) {
         user_id: req.body.user_id,
         ticket_id: req.body.ticket_id,
         game_id: req.body.game_id,
-        ticket_price: req.body.ticket_price,
-        entries: req.body.entries,
+        transaction_id: req.body.transaction_id,
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
         status:ConstantJs.activeStatus
     });
+    
+    const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
+    PurchaseTicketData.ticket_price=ticketData.price ,
+    PurchaseTicketData.entries=ticketData.entries
+
+    console.log("PurchaseTicketData",PurchaseTicketData)
+
     PurchaseTicketData.save(function (error, data) {
         if (error) {
             console.log(error,"ds")
@@ -58,6 +57,42 @@ module.exports.store = async function (req, res, next) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.purchaseTicket.add_success')}))
 
         }
+    });
+};
+
+module.exports.getById = function (req,res, next) {
+    var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
+    var project = {
+        "_id": "$_id",
+        "user_id": "$user_id",
+        "game_id": "$game_id",
+        "ticket_id": "$ticket_id",
+        "ticket_price": "$ticket_price",
+        "entries": "$entries",
+        "status": "$status",
+        "created_at": "$created_at",
+        "updated_at": "$updated_at",
+    };
+    PurchaseTicket.aggregate([
+        { $match: s_data },
+        { $project: project },
+    ], async function (err, data) {
+            if(data && data.length > 0){
+                await data.reduce(function (promiesRes, row, index) {
+                    return promiesRes.then(function (data_d) {
+                        return new Promise(async function (resolve, reject) {
+                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            resolve(row);
+                        });
+                    });
+                }, Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next(UtilJs.generateOutput(data,err));
+                });
+            }
+            else{
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            }
     });
 };
 
@@ -166,3 +201,4 @@ module.exports.store = async function (req, res, next) {
 //         // return next(UtilJs.generateOutput(dd,err))
 //     });
 // };
+        

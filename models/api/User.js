@@ -141,7 +141,6 @@ module.exports.userLogin = function (req, res, next) {
             user_id: data._id,
         }, "secret", { expiresIn: "365D" });
 
-        console.log(token.user_id,"token.user_id")
         if (is_correct) {
             var id = (data._id);
             // data.image = await UserHelper.userAvatar(data.image);

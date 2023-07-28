@@ -7,12 +7,11 @@ const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
 const { use } = require('passport');
 
-module.exports.list = async function (req,res, next) {
+module.exports.getByGameId = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
     const userId = mongoose.Types.ObjectId(req.body.user_id)
-
     var s_data = {
         status: {$ne:2},game_id: mongoose.Types.ObjectId(req.body.game_id)
     };
@@ -47,6 +46,7 @@ module.exports.list = async function (req,res, next) {
                     return new Promise(async function (resolve, reject) {
                         const ticketId = row._id
                         const purchaseData = await PurchaseTicket.getById(userId, ticketId)
+                        console.log("purchaseData---",purchaseData)
                         if(purchaseData){
                             let remainingEntries = 0;
                             let isBought = 0;

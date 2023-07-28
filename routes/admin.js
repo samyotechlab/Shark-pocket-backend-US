@@ -41,12 +41,6 @@ router.get('/points_category/byId/:_id', Auth.adminLogin,PointsCategoryControlle
 const StateController = require('../controllers/admin/StateController.js');
 router.get('/state/list',  Auth.adminLogin,StateController.list);
 
-/*Bank Account*/
-const BankAccountController = require('../controllers/admin/BankAccountController.js')
-router.post('/bank_account/store',  Auth.adminLogin,BankAccountController.store);
-router.post('/bank_account/byId', Auth.adminLogin,BankAccountController.getById);
-router.post('/bank_account/update', Auth.adminLogin,BankAccountController.update);
-
 /*Contact*/
 const ContactController = require('../controllers/admin/ContactController.js');
 router.get('/contactUs', ContactController.index);
@@ -66,6 +60,14 @@ router.post('/ticket/list', Auth.adminLogin, TicketController.list);
 router.post('/ticket/delete', Auth.adminLogin,TicketController.delete);
 router.post('/ticket/update', Auth.adminLogin,TicketController.update);
 router.get('/ticket/byId/:_id', Auth.adminLogin,TicketController.getById);
+
+/* Purchase Ticket/ History of tickets  */
+const PurchaseController = require('../controllers/admin/PurchaseController.js');
+router.post('/purchase_ticket/list', Auth.userLogin,PurchaseController.getById);
+
+/* Used Ticket / Played by user*/
+const GameScoreController = require('../controllers/admin/GameScoreController.js');
+router.post('/game_score/list', Auth.userLogin,GameScoreController.getById);
 
 
 

@@ -4,7 +4,7 @@ const GameScoreSchema = mongoose.Schema({
     game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     user_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     ticket_id: { type: mongoose.Schema.Types.ObjectId, required: false },
-    time_lapse: { type: Number, required: false },
+    time_lapse: { type: String, required: false },
     score: { type: Number, required: false },
     status: { type: Number, required: false },
     is_played: { type: Number, required: false, default:0 },

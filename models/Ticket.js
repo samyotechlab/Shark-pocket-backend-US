@@ -8,6 +8,15 @@ const ConstantJs = require('../helpers/Constant.js');
 const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
+module.exports.getDataById = (ticket_id) => {
+    return new Promise( function (resolve, reject) {
+        Ticket.findOne().where({_id:ticket_id}).then(async function (data, err) {
+            return resolve(data);
+        });
+    }
+    );
+};
+
 module.exports.store = async function (req, res, next) {
 
     const isValid = TicketValidator.store(req.body);
@@ -63,6 +72,7 @@ module.exports.list = async function (req,res, next) {
             { $project: project },
         ]);       
         total = total ? total.length : 0;
+        console.log("daataa-----",data)
         if(data && data.length > 0){
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {

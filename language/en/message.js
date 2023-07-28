@@ -117,5 +117,11 @@ module.exports = {
     success_active: "Ticket activated successfully",
     success_deactive: "Ticket deactivated successfully",
   },
+  gameScore: {
+    not_found: "Game Score not found",
+    add_success: "Game Score updated successfully",
+    success_active: "Game Score activated successfully",
+    success_deactive: "Game Score deactivated successfully",
+  },
 
 };

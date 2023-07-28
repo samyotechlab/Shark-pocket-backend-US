@@ -6,7 +6,7 @@ const PurchaseTicketsSchema = mongoose.Schema({
     game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     ticket_price: { type: Number, required: false },
     entries: { type: Number, required: false },
-    transactionId: { type: Number, required: false },
+    transaction_id: { type: String, required: false },
     status: { type: Number, required: false },
     created_at: { type: Number, required: false },
     updated_at: { type: Number, required: false },

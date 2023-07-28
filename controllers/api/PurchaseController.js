@@ -17,8 +17,9 @@ module.exports.update = async function (req, res, next) {
         res.send(data);
     });
 };
+
 module.exports.getById = function (req, res, next) {
-    PurchaseTicket.getById(req.params._id, function (data) {
+    PurchaseTicket.getById(req, res, function (data) {
         res.send(data);
     });
 };
