@@ -35,7 +35,7 @@ module.exports.getById = function (req,res, next) {
                 });
             }
             else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
             }
     });
 };
