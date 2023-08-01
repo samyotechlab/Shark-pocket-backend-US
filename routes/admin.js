@@ -71,6 +71,10 @@ const GameScoreController = require('../controllers/admin/GameScoreController.js
 router.post('/game_score/list', Auth.userLogin,GameScoreController.getById);
 router.post('/game_score/byUser', Auth.adminLogin,GameScoreController.getByUserId);
 
+/*Wallet*/
+const WalletController = require('../controllers/admin/WalletController.js');
+router.post('/wallet/transactionList', Auth.userLogin, WalletController.list);
+
 
 
 
