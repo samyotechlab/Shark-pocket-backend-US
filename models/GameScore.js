@@ -44,6 +44,7 @@ module.exports.getByUserId = function (req,res, next) {
         "_id": "$_id",
         "ticket_id": "$ticket_id",
         "ticketTitle": "$_ticket.title",
+        "ticketPrice": "$_ticket.price",
         "ticketPurchase": "$_ticket.created_at",
         "gameTitle": "$_game.title",
         "game_id": "$game_id",
@@ -67,6 +68,7 @@ module.exports.getByUserId = function (req,res, next) {
                         return new Promise(async function (resolve, reject) {
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            row.ticketPurchase = moment(row.ticketPurchase).format('DD-MM-YYYY');
                             resolve(row);
                         });
                     });
