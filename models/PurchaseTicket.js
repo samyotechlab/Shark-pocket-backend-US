@@ -49,6 +49,8 @@ module.exports.getByUserId = function (req,res, next) {
         "game_id": "$game_id",
         "ticket_id": "$ticket_id",
         "ticketTitle": "$_ticket.title",
+        "ticketPurchase": "$_ticket.created_at",
+        "gameTitle": "$_game.title",
         "ticket_price": "$ticket_price",
         "entries": "$entries",
         "status": "$status",
@@ -58,6 +60,8 @@ module.exports.getByUserId = function (req,res, next) {
     PurchaseTicket.aggregate([
         { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
         { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
@@ -68,6 +72,7 @@ module.exports.getByUserId = function (req,res, next) {
                         return new Promise(async function (resolve, reject) {
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            row.ticketPurchase = moment(row.ticketPurchase).format('DD-MM-YYYY');
                             resolve(row);
                         });
                     });
