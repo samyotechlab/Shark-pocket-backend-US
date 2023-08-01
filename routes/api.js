@@ -26,6 +26,7 @@ router.get('/documents/byId/:_id', Auth.userLogin,DocumentsController.getById);
 /*Wallet*/
 const WalletController = require('../controllers/api/WalletController.js');
 router.post('/wallet/add',  Auth.userLogin,WalletController.store);
+router.post('/wallet/transactionList', Auth.userLogin, WalletController.list);
 // router.post('/wallet/winnings',  Auth.userLogin,WalletController.winningStore);
 
 /*Bank Account*/
