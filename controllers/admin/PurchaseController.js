@@ -5,3 +5,8 @@ module.exports.getById = async function (req, res, next) {
         res.send(data);
     });
 };
+module.exports.getByUserId = async function (req, res, next) {
+    PurchaseTicket.getByUserId(req,res, function (data) {
+        res.send(data);
+    });
+};
