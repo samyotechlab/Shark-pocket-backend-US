@@ -54,12 +54,12 @@ module.exports.getByUserId = function (req,res, next) {
         "updated_at": "$updated_at",
     };
     GameScore.aggregate([
-        { $match: s_data },
-        { $project: project },
         { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
         { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
+        { $match: s_data },
+        { $project: project },
     ], async function (err, data) {
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
