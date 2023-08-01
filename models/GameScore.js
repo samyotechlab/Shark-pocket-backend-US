@@ -43,6 +43,7 @@ module.exports.getByUserId = function (req,res, next) {
     var project = {
         "_id": "$_id",
         "ticket_id": "$ticket_id",
+        "game_id": "$game_id",
         "score": "$score",
         "time_lapse": "$time_lapse",
         "status": "$status",
