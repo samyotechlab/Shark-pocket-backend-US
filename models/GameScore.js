@@ -43,6 +43,9 @@ module.exports.getByUserId = function (req,res, next) {
     var project = {
         "_id": "$_id",
         "ticket_id": "$ticket_id",
+        "ticketTitle": "$_ticket.title",
+        "ticketPurchase": "$_ticket.created_at",
+        "gameTitle": "$_game.title",
         "game_id": "$game_id",
         "score": "$score",
         "time_lapse": "$time_lapse",
@@ -53,6 +56,10 @@ module.exports.getByUserId = function (req,res, next) {
     GameScore.aggregate([
         { $match: s_data },
         { $project: project },
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
     ], async function (err, data) {
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
