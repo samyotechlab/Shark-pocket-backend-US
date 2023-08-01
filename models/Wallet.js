@@ -23,6 +23,8 @@ module.exports.list = async function (req,res, next) {
     var s_data = {
         user_id: mongoose.Types.ObjectId(req.body.user_id)
     };
+
+    const amount = await this.getById(req.body.user_id);
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -55,13 +57,12 @@ module.exports.list = async function (req,res, next) {
                     return new Promise(async function (resolve, reject) {
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        
                         resolve(row);
                     });
                 });
             }, 
             Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
+                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total,totalAmount:amount.total_balance });
             });
         }
         else{
