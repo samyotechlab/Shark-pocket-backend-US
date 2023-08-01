@@ -48,6 +48,7 @@ module.exports.getByUserId = function (req,res, next) {
         "_id": "$_id",
         "game_id": "$game_id",
         "ticket_id": "$ticket_id",
+        "ticketTitle": "$_ticket.title",
         "ticket_price": "$ticket_price",
         "entries": "$entries",
         "status": "$status",
@@ -55,9 +56,12 @@ module.exports.getByUserId = function (req,res, next) {
         "updated_at": "$updated_at",
     };
     PurchaseTicket.aggregate([
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
+        console.log(data,"data...")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
