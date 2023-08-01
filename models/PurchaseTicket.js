@@ -53,6 +53,7 @@ module.exports.getByUserId = function (req,res, next) {
         "gameTitle": "$_game.title",
         "ticket_price": "$ticket_price",
         "entries": "$entries",
+        "transaction_id": "$transaction_id",
         "status": "$status",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
