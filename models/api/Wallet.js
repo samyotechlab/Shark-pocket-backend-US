@@ -30,7 +30,7 @@ module.exports.credit = async function (req, res, next) {
         transaction_amount : req.body.transaction_amount,
         type : 1,
         transaction_note : ConstantJs.credit_transaction_note,
-        transaction_id : CommonHelper.generateCode(),
+        transaction_id : req.body.transaction_id,
         status: ConstantJs.activeStatus,
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
