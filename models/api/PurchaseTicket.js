@@ -48,6 +48,10 @@ module.exports.store = async function (req, res, next) {
         status:ConstantJs.activeStatus
     });
 
+    const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
+    PurchaseTicketData.ticket_price=ticketData.price ,
+    PurchaseTicketData.entries=ticketData.entries
+    
     const walletData = new WalletSchema({
         user_id: PurchaseTicketData.user_id,
         transaction_amount : PurchaseTicketData.ticket_price,
@@ -60,11 +64,11 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
     });
     
+    console.log(walletData.transaction_amount,"walletData.transaction_amount")
+    
     const userData = await UserModel.getById(PurchaseTicketData.user_id)
 
-    const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
-    PurchaseTicketData.ticket_price=ticketData.price ,
-    PurchaseTicketData.entries=ticketData.entries
+    
 
     if( userData.total_balance >=  PurchaseTicketData.ticket_price ){
 
