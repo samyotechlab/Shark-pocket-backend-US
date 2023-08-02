@@ -19,18 +19,18 @@ module.exports.list = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
+    var s_data = {
+        user_id: mongoose.Types.ObjectId(req.body.user_id)
+    };
     if (req.query.search.value) {
         var regex = new RegExp(req.query.search.value, "i")
         s_data = {
             $or: [
-                { 'type': regex }
+                { 'employee_id': regex }, { 'name': regex },
             ]
         };
     }
 
-    var s_data = {
-        user_id: mongoose.Types.ObjectId(req.body.user_id)
-    };
 
     const amount = await this.getById(req.body.user_id);
     var project = {
@@ -48,10 +48,10 @@ module.exports.list = async function (req,res, next) {
         "updated_at": "$updated_at",
     };
     Wallet.aggregate([
-        { $match: s_data },
         { $sort: { _id: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
+        { $match: s_data },
         { $project: project },
     ], async function (err, data) {
         let total = await Wallet.aggregate([
