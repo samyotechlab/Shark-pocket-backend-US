@@ -96,8 +96,9 @@ module.exports = {
     success_deactive: "Documents deactivated successfully",
   },
   wallet:{
-    add_success: "Amount added successfully",
-    not_found: "Amount not found",
+    credit: "Amount credit successfully",
+    debit: "Amount debit successfully",
+    insufficient: "Wallet has insufficient balance",
     add_success: "Amount added successfully",
     update_success: "Amount updated successfully",
     success_active: "Amount activated successfully",

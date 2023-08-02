@@ -1,6 +1,10 @@
 const mongoose = require('mongoose');
 const PurchaseTicket = require('../schemas/PurchaseTicket');
+const WalletSchema = require('../schemas/Wallet');
+const User = require('../schemas/User');
 const PurchaseTicketValidator = require('./validators/PurchaseTicketValidator');
+const UserModel = require('./User')
+// const Wallet = require('./Wallet')
 const CommonHelper = require('../../helpers/CommonHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
@@ -33,6 +37,7 @@ module.exports.store = async function (req, res, next) {
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
+    
     const PurchaseTicketData = new PurchaseTicket({
         user_id: req.body.user_id,
         ticket_id: req.body.ticket_id,
@@ -42,22 +47,56 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
         status:ConstantJs.activeStatus
     });
+
+    const walletData = new WalletSchema({
+        user_id: PurchaseTicketData.user_id,
+        transaction_amount : PurchaseTicketData.ticket_price,
+        ticket_id :PurchaseTicketData.ticket_id,
+        type : 0,
+        transaction_note : ConstantJs.debit_transaction_note,
+        transaction_id : PurchaseTicketData.transaction_id,
+        status: ConstantJs.activeStatus,
+        created_at: moment.utc().valueOf(),
+        updated_at: moment.utc().valueOf(),
+    });
     
+    const userData = await UserModel.getById(PurchaseTicketData.user_id)
+
     const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
     PurchaseTicketData.ticket_price=ticketData.price ,
     PurchaseTicketData.entries=ticketData.entries
 
-    console.log("PurchaseTicketData",PurchaseTicketData)
+    if( userData.total_balance >=  PurchaseTicketData.ticket_price ){
 
-    PurchaseTicketData.save(function (error, data) {
-        if (error) {
-            console.log(error,"ds")
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-        } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.purchaseTicket.add_success')}))
+        console.log(userData.total_balance,"userData.amount")
+        console.log(PurchaseTicketData.ticket_price,"PurchaseTicketData.ticket_price")
+        PurchaseTicketData.save(function (error, data) {
+            if (error) {
+                console.log(error,"ds")
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            } else {
+                 
+                walletData.save(async (error, data)=> {
+                    
+                    if (error) {
+                        console.log(error,"error==--")
+                        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+                    } else {
+                        console.log(data,"data==--")
+                        await User.updateOne(
+                            { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
+                            { $inc: { total_balance:  -Number(PurchaseTicketData.ticket_price) } }
+                         )
+                    }
+                    return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.purchaseTicket.add_success')}))
+                });
 
-        }
-    });
+            }
+        });
+    }
+    else{
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.wallet.insufficient')}))
+    }
 };
 
 module.exports.getById = function (req,res, next) {

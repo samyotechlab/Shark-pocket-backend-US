@@ -22,7 +22,9 @@ module.exports.notVerified = 3;
 
 module.exports.addBalance = 1;
 
-module.exports.transaction_note = "Amount added in wallet";
+module.exports.credit_transaction_note = "Amount credit in wallet";
+
+module.exports.debit_transaction_note = "Amount debit in wallet";
 
 
 
