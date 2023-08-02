@@ -19,6 +19,14 @@ module.exports.list = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
+    if (req.query.search.value) {
+        var regex = new RegExp(req.query.search.value, "i")
+        s_data = {
+            $or: [
+                { 'type': regex }
+            ]
+        };
+    }
 
     var s_data = {
         user_id: mongoose.Types.ObjectId(req.body.user_id)
