@@ -44,7 +44,7 @@ module.exports.list = async function (req,res, next) {
     };
     Wallet.aggregate([
         { $match: s_data },
-        { $sort: { _id: -1 } },
+        { $sort: { created_at: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
         { $project: project },
