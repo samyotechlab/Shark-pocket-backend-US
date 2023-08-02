@@ -22,11 +22,7 @@ module.exports.list = async function (req,res, next) {
 
     var s_data = {
         user_id: mongoose.Types.ObjectId(req.body.user_id),
-        type: Number(req.body.type),
     };
-    
-    console.log(s_data,"data===s")
-
     const amount = await this.getById(req.body.user_id);
     var project = {
         "_id": "$_id",
