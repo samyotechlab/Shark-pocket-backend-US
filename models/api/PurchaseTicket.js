@@ -51,7 +51,7 @@ module.exports.store = async function (req, res, next) {
     const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
     PurchaseTicketData.ticket_price=ticketData.price ,
     PurchaseTicketData.entries=ticketData.entries
-    
+
     const walletData = new WalletSchema({
         user_id: PurchaseTicketData.user_id,
         transaction_amount : PurchaseTicketData.ticket_price,
@@ -63,30 +63,18 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
     });
-    
-    console.log(walletData.transaction_amount,"walletData.transaction_amount")
-    
     const userData = await UserModel.getById(PurchaseTicketData.user_id)
-
-    
-
     if( userData.total_balance >=  PurchaseTicketData.ticket_price ){
 
-        console.log(userData.total_balance,"userData.amount")
-        console.log(PurchaseTicketData.ticket_price,"PurchaseTicketData.ticket_price")
         PurchaseTicketData.save(function (error, data) {
             if (error) {
                 console.log(error,"ds")
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             } else {
-                 
                 walletData.save(async (error, data)=> {
-                    
                     if (error) {
-                        console.log(error,"error==--")
                         return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
                     } else {
-                        console.log(data,"data==--")
                         await User.updateOne(
                             { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
                             { $inc: { total_balance:  -Number(PurchaseTicketData.ticket_price) } }
