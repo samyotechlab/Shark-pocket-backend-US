@@ -66,7 +66,6 @@ module.exports.getByUserId = function (req,res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
-        console.log(data,"data...")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {

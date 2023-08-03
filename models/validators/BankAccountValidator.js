@@ -20,7 +20,7 @@ module.exports.update = function (req) {
         bank_name: "required",
         ifsc_code: "required",
         account_no: "required",
-        // user_id: "required",
+        user_id: "required",
 
     };
     let validation = new Validator(data, rules, trans.validationLang());
