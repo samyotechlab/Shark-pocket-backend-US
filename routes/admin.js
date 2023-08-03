@@ -68,23 +68,17 @@ router.post('/purchase_ticket/byUser', Auth.adminLogin,PurchaseController.getByU
 
 /* Used Ticket / Played by user*/
 const GameScoreController = require('../controllers/admin/GameScoreController.js');
-router.post('/game_score/list', Auth.userLogin,GameScoreController.getById);
+router.post('/game_score/list', Auth.adminLogin,GameScoreController.getById);
 router.post('/game_score/byUser', Auth.adminLogin,GameScoreController.getByUserId);
 
 /*Wallet*/
 const WalletController = require('../controllers/admin/WalletController.js');
-router.post('/wallet/transactionList', Auth.userLogin, WalletController.list);
+router.post('/wallet/transactionList', Auth.adminLogin, WalletController.list);
 
-
-
-
-
-
-
-
-
-
-
-
+/*Bank*/
+const BankAccountController = require('../controllers/admin/BankAccountController.js');
+router.post('/bank_account/byId', Auth.adminLogin, BankAccountController.getById);
+router.post('/bank_account/store',  Auth.adminLogin,BankAccountController.store);
+router.post('/bank_account/update', Auth.adminLogin,BankAccountController.update);
 
 module.exports = router;
