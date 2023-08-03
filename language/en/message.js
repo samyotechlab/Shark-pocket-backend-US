@@ -98,6 +98,7 @@ module.exports = {
   wallet:{
     credit: "Amount credit successfully",
     debit: "Amount debit successfully",
+    not_found: "Transaction not found",    
     insufficient: "Wallet has insufficient balance",
     add_success: "Amount added successfully",
     update_success: "Amount updated successfully",

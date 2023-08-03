@@ -23,6 +23,9 @@ module.exports.list = async function (req,res, next) {
     var s_data = {
         user_id: mongoose.Types.ObjectId(req.body.user_id),
     };
+    if(req.body.type !== undefined){
+        s_data = Object.assign(s_data,{type:Number(req.body.type)})
+    }
     const amount = await this.getById(req.body.user_id);
     var project = {
         "_id": "$_id",
@@ -65,7 +68,7 @@ module.exports.list = async function (req,res, next) {
             });
         }
         else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.wallet.not_found')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.wallet.not_found'), totalRecords: 0}))
         }
     });
 }

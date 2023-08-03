@@ -82,7 +82,7 @@ module.exports.getByUserId = function (req,res, next) {
                 });
             }
             else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.not_found')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.not_found'),totalRecords: 0}))
             }
     });
 };
