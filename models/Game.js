@@ -10,16 +10,6 @@ const env = process.env;
 
 module.exports.store = async function (req, res, next) {
 
-    if(req.body.image && req.body.image_name)
-    gameData.logo = await CommonHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
-    // req.body.file_data = [
-    //     { file_name: 'image', file_path: locals.game_image.base_path, max_file: 1 },
-    // ];
-    // var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    // if (respUpload.error != undefined) {
-    //     return next({ status: 0, message: respUpload.message })
-    // }
-    // const _body = respUpload.body;
     const isValid = GameValidator.store(req.body);
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
@@ -35,14 +25,8 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
     });
-    console.log(gameData,"gameData=====")
-    // if(respUpload.files && respUpload.files.image[0] && respUpload.files.image[0].filename!==undefined && respUpload.files.image!==''){
-    //     gameData.image=respUpload.files.image[0].filename;
-    //     console.log(respUpload.files,"respUpload.files")
-    //  }
-    // else{
-    //     gameData.image = 'userImg.jpg';
-    // }
+     if(req.body.image && req.body.image_name)
+    gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
     gameData.save(function (error, data) {
         if (error) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))

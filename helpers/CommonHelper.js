@@ -197,17 +197,7 @@ module.exports.inArrayCounter = function (array, value) {
     });
 }
 
-module.exports.uploadImageUsingFS = function (base_path,imageBase64 = '', imageName = '') {
-    return new Promise(async function (resolve, reject) {
-        let timeStamp = (new Date()).valueOf().toString();
-        let base64Data = imageBase64.split("base64,")[1];
-        mkdirp.sync(base_path);
-        fs.writeFileSync(base_path+timeStamp+'-'+imageName, base64Data, 'base64', function(err) {
-            console.log(err);
-        });
-        resolve(`${timeStamp}-${imageName}`); return;
-    });
-}
+
 
 
 // var alphabet = [
