@@ -32,8 +32,10 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
         updated_by: req.session.user_id
     });
+    console.log(documentsData,"documentsData")
     if(respUpload.files && respUpload.files.aadhar_front[0] && respUpload.files.aadhar_front[0].filename!==undefined && respUpload.files.aadhar_front!==''){
         documentsData.aadhar_front=respUpload.files.aadhar_front[0].filename;
+        console.log(respUpload.files,"respUpload.files")
      }
     else{
         documentsData.aadhar_front = 'userImg.jpg';
@@ -112,8 +114,8 @@ module.exports.update = async function (req,res, next) {
     });
 };
 
-module.exports.getById = function (_id,next) {
-    var s_data = {_id: mongoose.Types.ObjectId(_id)};
+module.exports.getById = function (req,res,next) {
+    var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
     var project = {
         "_id": "$_id",
         "aadhar_front": "$aadhar_front",
@@ -146,7 +148,7 @@ module.exports.getById = function (_id,next) {
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
+                    return next(UtilJs.generateOutput(data[0],err));
                 });
             }
     });

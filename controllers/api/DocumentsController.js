@@ -13,7 +13,7 @@ module.exports.update = function (req, res) {
 };
 
 module.exports.getById = function (req, res, next) {
-    Documents.getById(req.params._id, function (data) {
+    Documents.getById(req, res, function (data) {
         res.send(data);
     });
 };

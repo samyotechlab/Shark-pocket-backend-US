@@ -6,6 +6,7 @@ const GameSchema = mongoose.Schema({
     start_date: { type: Number, required: false, default: "" },
     end_date: { type: Number, required: false, default: "" },
     image: { type: Array, required: false, default: "" },
+    image_name: { type: String, required: false, default: "" },
     winning_cost: { type: Number, required: false, default: "" },
     status: { type: Number, required: false },
 

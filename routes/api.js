@@ -21,7 +21,7 @@ router.get('/state/list',StateController.list);
 const DocumentsController = require('../controllers/api/DocumentsController.js');
 router.post('/documents/store',  Auth.userLogin,DocumentsController.store);
 router.post('/documents/update', Auth.userLogin,DocumentsController.update);
-router.get('/documents/byId/:_id', Auth.userLogin,DocumentsController.getById);
+router.post('/documents/byId', Auth.userLogin,DocumentsController.getById);
 
 /*Wallet*/
 const WalletController = require('../controllers/api/WalletController.js');

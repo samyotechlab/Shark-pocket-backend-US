@@ -12,9 +12,9 @@ const cors = require('cors');
 module.exports = function (mongoose) {
   env("./.env");
 
-  app.use(bodyParser.urlencoded({ extended: true }));
+  app.use(bodyParser.urlencoded({ extended: true , limit: '50mb'}));
   app.use(cookieParser());
-  app.use(bodyParser.json());
+  app.use(bodyParser.json({limit: '50mb'}));
 
   app.use('/public', express.static('public'));
   // app.get("/layouts/", function (req, res) {
