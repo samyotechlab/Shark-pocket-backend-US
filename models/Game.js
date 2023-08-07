@@ -8,6 +8,17 @@ const ConstantJs = require('../helpers/Constant.js');
 const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
+module.exports.getAllById = function (id) {
+    return new Promise(function (resolve, reject) {
+        Game.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
+            if (!data) {
+                resolve(data); return;
+            }
+            resolve(data);
+        });
+    });
+};
+
 module.exports.store = async function (req, res, next) {
 
     const isValid = GameValidator.store(req.body);
@@ -25,8 +36,11 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
     });
-     if(req.body.image && req.body.image_name)
-    gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
+     if(req.body.image && req.body.image_name){
+         gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
+     }else{
+        gameData.image ='';
+     }
     gameData.save(function (error, data) {
         if (error) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
@@ -145,36 +159,31 @@ module.exports.getById = function (_id,next) {
 };
 
 module.exports.update = async function (req,res, next) {
-    req.body.file_data = [
-        { file_name: 'image', file_path: locals.game_image.base_path, max_file: 1 },
-    ];
-    var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    if (respUpload.error != undefined) {
-        return next({ status: 0, message: respUpload.message })
-    }
-    const _body = respUpload.body;
     const isValid = GameValidator.update(req.body);
     if (isValid.fails()) {
         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
     }
     const gameData = {
-        "title": _body.title,
-        "description": _body.description,
-        "start_date": moment(_body.start_date).valueOf(),
-        "end_date": moment(_body.end_date).valueOf(),
-        "winning_cost": _body.winning_cost,
+        "title": req.body.title,
+        "description": req.body.description,
+        "image_name": req.body.image_name,
+
+        "start_date": moment(req.body.start_date).valueOf(),
+        "end_date": moment(req.body.end_date).valueOf(),
+        "winning_cost": req.body.winning_cost,
         "status": ConstantJs.successStatus,
         "updated_at": moment.utc().valueOf(),
     }
 
-    if(respUpload.files && respUpload.files.image!==undefined && respUpload.files.image!==''){
-        let image = []
-        respUpload.files.image.forEach(value => {
-            image.push(value.filename)
-        });
-        gameData.image=image;
+    const data = await this.getAllById(req.body._id)
 
+    if(req.body.image && req.body.image_name){
+    gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
     }
+    else{
+        gameData.image = data.image[0];
+    }
+    
     Game.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, gameData,async function (err, data) {
 
         if (err) {

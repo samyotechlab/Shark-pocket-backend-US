@@ -161,7 +161,6 @@ module.exports.profileUpdate = async function (req, res, next) {
     }
     const user_id = req.session.user._id;
     let userData = await self.getById(user_id);
-    console.log(userData,"userData===")
     if (!userData) {
         return next({ status: 0, message: trans.lang('message.user.not_found') });
     }
@@ -193,7 +192,6 @@ module.exports.changePasswordUpdate = async function (req, res, next) {
         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
     }
     const user_id = req.tokendata.user_id;
-    console.log(user_id,"123456")
     let userData = await self.getById(user_id);
     if (!userData) {
         return next({ status: 0, message: trans.lang('message.user.not_found'), user_id });

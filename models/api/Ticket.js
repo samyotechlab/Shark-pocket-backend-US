@@ -46,12 +46,10 @@ module.exports.getByGameId = async function (req,res, next) {
                     return new Promise(async function (resolve, reject) {
                         const ticketId = row._id
                         const purchaseData = await PurchaseTicket.getById(userId, ticketId)
-                        console.log("purchaseData---",purchaseData)
                         if(purchaseData){
                             let remainingEntries = 0;
                             let isBought = 0;
                             const scoreCount = await GameScore.getCountByUserIdAndTicketId(userId, ticketId);
-                            console.log("scoreCount---",scoreCount)
                             if(scoreCount){
                                 if(purchaseData.entries > scoreCount){
                                     remainingEntries = purchaseData.entries - scoreCount;

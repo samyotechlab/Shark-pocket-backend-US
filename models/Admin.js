@@ -18,12 +18,10 @@ module.exports.login = function (req, res, next) {
         mobile: req.body.mobile,
     };
     Admin.findOne().where(where).then(async function (data, err) {
-        console.log(data,"data------")
         if (err) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if (!data) {
-            console.log(data,"data------")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')}))
         }
         var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);

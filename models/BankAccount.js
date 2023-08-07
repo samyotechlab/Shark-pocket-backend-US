@@ -83,7 +83,6 @@ module.exports.update = async function (req,res, next) {
     }
     BankAccount.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, bankAccountData,async function (err, data) {
 
-        console.log(req.body._id    ,"_id----- ")
         if (err) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
@@ -91,7 +90,6 @@ module.exports.update = async function (req,res, next) {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if(data){
-            console.log(data,"data----- ")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.update_success')}))
         }
     });

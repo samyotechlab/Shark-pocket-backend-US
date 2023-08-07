@@ -7,8 +7,6 @@ const UtilJs = require('../../helpers/Util.js');
 
 module.exports.getById = (user_id,ticket_id) => {
     return new Promise(function (resolve, reject) {
-        console.log(user_id,"user_id")
-        console.log(ticket_id,"ticket_id")
         GameScore.findOne({ user_id: mongoose.Types.ObjectId(user_id), ticket_id:mongoose.Types.ObjectId(ticket_id)}, async function (err, data) {
             if(data){
                 return resolve({
@@ -71,7 +69,6 @@ module.exports.store = async function (req, res, next) {
 
     GameScoreData.save(function (error, data) {
         if (error) {
-            console.log(error,"error====")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         } else {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.gameScore.add_success')}))
@@ -107,7 +104,6 @@ module.exports.getAllScoreOfUser = function (req,res, next) {
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    console.log(data,"data----")
                     return next(UtilJs.generateOutput(data,err));
                 });
             }

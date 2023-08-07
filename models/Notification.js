@@ -44,7 +44,6 @@ module.exports.broadcast = async function (req, res, next) {
     });
     notificationData.save(function (error, data) {
         if (error) {
-            console.log(error,"error=====-----")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         } else {
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.notification.broadcast_success')}))
@@ -111,7 +110,6 @@ module.exports.getNotificationById = function (req, next) {
     var s_data = {
         $or:[{'user_id': mongoose.Types.ObjectId(req.body.user_id)},{'type':ConstantJs.broadcast},{'type':ConstantJs.oneToOne}]
     };
-    console.log(s_data,"s_data")
     var project = {
         "_id": "$_id",
         "title": "$title",
@@ -129,7 +127,6 @@ module.exports.getNotificationById = function (req, next) {
         { $limit: Number(perPage) },
         { $project: project },
     ], async function (err, data) {
-        console.log(data,"adadadadada")
         if (data.length > 0) {
         let total = await Notification.aggregate([
             { $match: s_data },

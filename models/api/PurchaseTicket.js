@@ -24,8 +24,6 @@ module.exports.getSumOfPurchaseTicketEntries = (user_id,ticket_id) => {
             }
         }]
         ,async function (err, data) {
-            console.log("err---",err)
-            console.log("data---",data)
             return resolve(data && data.length > 0 ? data[0].totalEntries : 0);
         });
     }
@@ -68,7 +66,6 @@ module.exports.store = async function (req, res, next) {
 
         PurchaseTicketData.save(function (error, data) {
             if (error) {
-                console.log(error,"ds")
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             } else {
                 walletData.save(async (error, data)=> {
