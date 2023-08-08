@@ -10,9 +10,10 @@ module.exports.list = async function (req,res, next) {
     };
     var project = {
         "_id": "$_id",
-        "state": "$state",
         "longitude": "$longitude",
         "latitude": "$latitude",
+        "status": "$status",
+        "name": "$name",
     };
     State.aggregate([
         { $match: s_data },

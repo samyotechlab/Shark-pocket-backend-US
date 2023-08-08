@@ -45,7 +45,7 @@ router.post('/purchase_ticket/list', Auth.userLogin,PurchaseController.getById);
 
 /*Ticket */
 const TicketController = require('../controllers/api/TicketController.js');
-router.post('/ticket/by_game_id', Auth.userLogin, TicketController.getByGameId);
+router.post('/ticket/by_game_id', Auth.userLogin, TicketController.getTicketsByGameIdAndUserId);
 // router.post('/purchase_ticket/store', Auth.userLogin,TicketController.store);
 // router.post('/purchase_ticket/delete', Auth.userLogin,TicketController.delete);
 // router.post('/purchase_ticket/update', Auth.userLogin,TicketController.update);
