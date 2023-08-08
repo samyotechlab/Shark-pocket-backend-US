@@ -40,6 +40,8 @@ router.get('/points_category/byId/:_id', Auth.adminLogin,PointsCategoryControlle
 /*State*/
 const StateController = require('../controllers/admin/StateController.js');
 router.get('/state/list',  Auth.adminLogin,StateController.list);
+router.post('/state/status', Auth.adminLogin,StateController.status);
+
 
 /*Contact*/
 const ContactController = require('../controllers/admin/ContactController.js');

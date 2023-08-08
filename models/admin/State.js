@@ -45,3 +45,10 @@ module.exports.list = async function (req,res, next) {
         }
     });
 }
+
+module.exports.status = async function(req, next) {
+    State.updateOne({_id:req.body._id},{status:req.body.status},function(err,data){
+        return next(UtilJs.changeStatus(err));
+    }
+    );
+ };
