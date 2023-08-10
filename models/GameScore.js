@@ -4,6 +4,71 @@ const CommonHelper = require('../helpers/CommonHelper.js');
 const ConstantJs = require('../helpers/Constant.js')
 const UtilJs = require('../helpers/Util.js');
 
+module.exports.list = async function (req,res, next) {
+    let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
+    let perPage = locals.pages;
+    let start = parseInt(page * perPage) - perPage;
+    var s_data = {
+        status: {$ne:2}
+    };
+    var project = {
+        "_id": "$_id",
+        "ticket_id": "$ticket_id",
+        "ticketTitle": "$_ticket.title",
+        "ticketPrice": "$_ticket.price",
+        "ticketPurchase": "$_ticket.created_at",
+        "gameTitle": "$_game.title",
+        "gameDate": "$_game.created_at",
+        "game_id": "$game_id",
+        "userName": "$_user.name",
+        "score": "$score",
+        "time_lapse": "$time_lapse",
+        "status": "$status",
+        "created_at": "$created_at",
+        "updated_at": "$updated_at",
+    };
+    GameScore.aggregate([
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+        { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
+        { $match: s_data },
+        { $sort: { _id: -1 } },
+        { $skip: Number(start) },
+        { $limit: Number(perPage) },
+        { $project: project },
+    ], async function (err, data) {
+        let total = await GameScore.aggregate([
+            { $match: s_data },
+            { $project: project },
+        ]);       
+         total = total ? total.length : 0;
+        if(data && data.length > 0){
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        if (row.images && row.images.length > 0) {
+                            row.images = await userHelper.gameImage(row.images[0]);
+                        }
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        row.gameDate = moment(row.gameDate).format('DD-MM-YYYY');
+                        resolve(row);
+                    });
+                });
+            }, 
+            Promise.resolve(null)).then(function (arrayOfResults) {
+                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
+            });
+        }
+        else{
+            return next({data:[],message:trans.lang('message.no_data')})   
+        }
+    });
+};
+
 module.exports.getById = function (req,res, next) {
     var s_data = {game_id: mongoose.Types.ObjectId(req.body.game_id)};
     var project = {
@@ -144,6 +209,7 @@ module.exports.getByDate = function (req,res, next) {
         "ticketPurchase": "$_ticket.created_at",
         "gameTitle": "$_game.title",
         "game_id": "$game_id",
+        "userName": "$_user.name",
         "score": "$score",
         "time_lapse": "$time_lapse",
         "status": "$status",
@@ -155,6 +221,8 @@ module.exports.getByDate = function (req,res, next) {
         { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+        { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
         { $sort: { "score": -1} },
