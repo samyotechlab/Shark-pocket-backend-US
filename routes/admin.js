@@ -66,12 +66,12 @@ router.get('/ticket/byId/:_id', Auth.adminLogin,TicketController.getById);
 /* Purchase Ticket/ History of tickets  */
 const PurchaseController = require('../controllers/admin/PurchaseController.js');
 router.post('/purchase_ticket/list', Auth.adminLogin,PurchaseController.getById);
-router.post('/purchase_ticket/byUser', Auth.adminLogin,PurchaseController.getByUserId);
+router.post('/purchase_ticket/by_user_id', Auth.adminLogin,PurchaseController.getByUserId);
 
 /* Used Ticket / Played by user*/
 const GameScoreController = require('../controllers/admin/GameScoreController.js');
 router.post('/game_score/list', Auth.adminLogin,GameScoreController.list);
-router.post('/game_score/byUser', Auth.adminLogin,GameScoreController.getByUserId);
+router.post('/game_score/by_user_id', Auth.adminLogin,GameScoreController.getByUserId);
 router.post('/game_score/byGame', Auth.adminLogin,GameScoreController.getByGameId);
 router.post('/game_score/byDate', Auth.adminLogin,GameScoreController.getByDate);
 

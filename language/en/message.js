@@ -113,11 +113,11 @@ module.exports = {
     success_deactive: "Ticket deactivated successfully",
   },
   purchaseTicket: {
-    not_found: "Ticket not found",
-    add_success: "Ticket purchased successfully",
-    update_success: "Ticket updated successfully",
-    success_active: "Ticket activated successfully",
-    success_deactive: "Ticket deactivated successfully",
+    not_found: "PurchTicket not found",
+    add_success: "PurchTicket purchased successfully",
+    update_success: "PurchTicket updated successfully",
+    success_active: "PurchTicket activated successfully",
+    success_deactive: "PurchTicket deactivated successfully",
   },
   gameScore: {
     not_found: "Game Score not found",

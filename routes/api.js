@@ -38,25 +38,20 @@ router.post('/bank_account/update', Auth.userLogin,BankAccountController.update)
 /* Purchase Ticket */
 const PurchaseController = require('../controllers/api/PurchaseController.js');
 router.post('/purchase_ticket/store', Auth.userLogin,PurchaseController.store);
-// router.post('/purchase_ticket/list', Auth.userLogin, PurchaseController.list);
 // router.post('/purchase_ticket/delete', Auth.userLogin,PurchaseController.delete);
 // router.post('/purchase_ticket/update', Auth.userLogin,PurchaseController.update);
-router.post('/purchase_ticket/list', Auth.userLogin,PurchaseController.getById);
+router.post('/purchase_ticket/by_user_id', Auth.userLogin,PurchaseController.getById);
 
 /*Ticket */
 const TicketController = require('../controllers/api/TicketController.js');
 router.post('/ticket/list', Auth.userLogin, TicketController.list);
 
 router.post('/ticket/by_game_id', Auth.userLogin, TicketController.getTicketsByGameIdAndUserId);
-// router.post('/purchase_ticket/store', Auth.userLogin,TicketController.store);
-// router.post('/purchase_ticket/delete', Auth.userLogin,TicketController.delete);
-// router.post('/purchase_ticket/update', Auth.userLogin,TicketController.update);
-// router.get('/purchase_ticket/byId/:_id', Auth.userLogin,TicketController.getById);
 
 /*Ticket */
 const GameScoreController = require('../controllers/api/GameScoreController.js');
 router.post('/game_score/store', Auth.userLogin, GameScoreController.store);
-router.post('/game_score/list', Auth.userLogin,GameScoreController.getAllScoreOfUser);
+router.post('/game_score/by_user_id', Auth.userLogin,GameScoreController.getAllScoreOfUser);
 
 
 

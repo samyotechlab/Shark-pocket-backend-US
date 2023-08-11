@@ -96,7 +96,7 @@ module.exports.getTicketsByGameIdAndUserId = async function (req,res, next) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
                         const ticketId = row._id
-                        const purchaseData = await PurchaseTicket.getById(userId, ticketId)
+                        const purchaseData = await PurchaseTicket.getSumOfPurchaseTicketEntries(userId, ticketId)
                         if(purchaseData){
                             let remainingEntries = 0;
                             let isBought = 0;
