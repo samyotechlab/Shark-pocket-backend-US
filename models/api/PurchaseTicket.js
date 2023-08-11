@@ -92,9 +92,13 @@ module.exports.getById = function (req,res, next) {
     var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
     var project = {
         "_id": "$_id",
-        "user_id": "$user_id",
-        "game_id": "$game_id",
         "ticket_id": "$ticket_id",
+        "ticketTitle": "$_ticket.title",
+        "ticketPrice": "$_ticket.price",
+        "ticketPurchase": "$_ticket.created_at",
+        "gameTitle": "$_game.title",
+        "gameDate": "$_game.created_at",
+        "game_id": "$game_id",
         "ticket_price": "$ticket_price",
         "entries": "$entries",
         "status": "$status",
@@ -102,6 +106,10 @@ module.exports.getById = function (req,res, next) {
         "updated_at": "$updated_at",
     };
     PurchaseTicket.aggregate([
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
