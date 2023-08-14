@@ -59,3 +59,10 @@ module.exports.generatePin = function (req, res) {
         res.send(data);
     });
 };
+
+
+module.exports.getDetails = function (req, res, next) {
+    User.getDetails(req, res, function (data) {
+        res.send(data);
+    });
+};

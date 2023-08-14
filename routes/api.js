@@ -14,6 +14,7 @@ router.post('/changePassword', Auth.userLogin,AuthController.changePasswordUpdat
 router.post('/forgetPassword', AuthController.forgetPasswordUpdate);
 router.get('/logout', Auth.userLogin,AuthController.logout);
 router.post('/generate_pin',AuthController.generatePin);
+router.post('/get_details', Auth.userLogin,AuthController.getDetails);
 
 /* State */
 const StateController = require('../controllers/api/StateController.js');

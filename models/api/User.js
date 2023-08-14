@@ -296,5 +296,45 @@ module.exports.generatePin = async function (req, res, next) {
 };
 
 
-
- 
+module.exports.getDetails = function (req, res,next) {
+    var s_data = {_id: mongoose.Types.ObjectId(req.body.user_id)};
+    var project = {
+        "_id": "$_id",
+        "name": "$name",
+        "age": "$age",
+        "state": "$state",
+        "gender": "$gender",
+        "mobile": "$mobile",
+        "is_mobile_verified": "$is_mobile_verified",
+        "total_balance": "$total_balance",
+        "wallet": "$wallet",
+        "status": "$status",
+        "created_at": "$created_at",
+        "created_by": "$created_by",
+        "updated_at": "$updated_at",
+    };
+    User.aggregate([
+        { $match: s_data },
+        { $project: project },
+    ], async function (err, data) {
+            if(data && data.length > 0){
+                // await data.reduce(function (promiesRes, row, index) {
+                //     return promiesRes.then(function (data_d) {
+                //         return new Promise(async function (resolve, reject) {
+                //             if (row.images && row.images.length > 0) {
+                //                 row.images = await userHelper.productImage(row.images[0]);
+                //             }
+                //             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                //             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                //             resolve(row);
+                //         });
+                //     });
+                // }, Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next(UtilJs.generateOutput(data[0],err));
+                // });
+            }
+            else{
+                return next({ status: 0, message: trans.lang('message.something_went_wrong') });
+            }
+    });
+}; 
