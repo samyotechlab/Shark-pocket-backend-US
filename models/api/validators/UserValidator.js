@@ -67,3 +67,23 @@ module.exports.verifyOtp = function (data) {
     return validation;
 };
 
+module.exports.verifyPasswordOtp = function (data) {
+    let rules = {
+        otp: "required",
+        // is_mobile_verified:"required"
+
+    };
+    let validation = new Validator(data, rules, trans.validationLang());
+    validation.setAttributeNames(trans.validationFieldLang());
+    return validation;
+};
+
+module.exports.sendOtp = function (data) {
+    let rules = {
+        mobile:"required",
+    };
+    let validation = new Validator(data, rules, trans.validationLang());
+    validation.setAttributeNames(trans.validationFieldLang());
+    return validation;
+};
+

@@ -8,8 +8,10 @@ router.post('/signUp',AuthController.signUp);
 router.post('/login',AuthController.login);
 router.post('/sendOtp',AuthController.sendOtp);
 router.post('/verifyOtp',AuthController.verifyOtp);
+router.post('/verifyPasswordOtp',AuthController.verifyPasswordOtp);
 router.post('/editProfile', Auth.userLogin,AuthController.profileUpdate);
 router.post('/changePassword', Auth.userLogin,AuthController.changePasswordUpdate);
+router.post('/forgetPassword', AuthController.forgetPasswordUpdate);
 router.get('/logout', Auth.userLogin,AuthController.logout);
 router.post('/generate_pin',AuthController.generatePin);
 

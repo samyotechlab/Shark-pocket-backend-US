@@ -24,6 +24,7 @@ module.exports = {
   user: {
     not_found: "User not found",
     mobile_already_exists: "Mobile number already exists",
+    mobile_not_exists: "Mobile number not exists",
     success_change_password: "Password changed successfully",
     invalid_pin: "Invalid Pin",
     required_otp: "Verification otp is required",

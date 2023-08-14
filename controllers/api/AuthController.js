@@ -24,6 +24,12 @@ module.exports.verifyOtp = function (req, res) {
     });
 };
 
+module.exports.verifyPasswordOtp = function (req, res) {
+    User.verifyPasswordOtp(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.profileUpdate = function (req, res, next) {
     User.profileUpdate(req, res, function (data) {
         res.send(data);
@@ -32,6 +38,12 @@ module.exports.profileUpdate = function (req, res, next) {
 
 module.exports.changePasswordUpdate = async function (req, res, next) {
     User.changePasswordUpdate(req, res, function (data) {
+        res.send(data);
+    });
+};
+
+module.exports.forgetPasswordUpdate = async function (req, res, next) {
+    User.forgetPasswordUpdate(req, res, function (data) {
         res.send(data);
     });
 };

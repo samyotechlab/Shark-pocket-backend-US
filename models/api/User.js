@@ -12,7 +12,6 @@ const jwt = require('jsonwebtoken');
 const { log } = require('node-env-file');
 const { pipeline } = require('nodemailer/lib/xoauth2');
 
-
 module.exports.isMobileExists = function (mobile, _id = false) {
     return new Promise(function (resolve, reject) {
         var where = { mobile: mobile };
@@ -27,6 +26,74 @@ module.exports.isMobileExists = function (mobile, _id = false) {
     });
 };
 
+module.exports.sendOtp = async function (req, res, next) {
+    const self = this;
+    const isValid = UserValidator.sendOtp(req.body);
+    if (isValid.fails()) {
+        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
+    }
+    const mobile = (req.body.mobile)
+   
+    const isExistsUser = await self.isMobileExists(mobile);
+    if (isExistsUser) {
+        var otp = CommonHelper.generateOTP()
+        const userObjData =({
+            otp:otp,
+        });
+        User.findOneAndUpdate({mobile:(mobile)},userObjData, function (err, data) {
+
+            if (err) {
+                console.log(err,"err")
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            }
+            if (!data) {
+                console.log(data,"data")
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            }
+            if(data){
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.update_success'), data:data.otp}))
+            }
+        });
+    } else {
+        return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.user.mobile_not_exists'),data: []}))
+
+    }
+};
+
+module.exports.verifyPasswordOtp= async function(req, res, next){
+    const self = this;
+    const isValid = UserValidator.verifyPasswordOtp(req.body);
+    if (isValid.fails()) {
+        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
+    }
+    let userData = await self.getByMobile(req.body.mobile);
+    var salt_pass = CommonHelper.hashPassword(req.body.password);
+
+    if(userData.otp == req.body.otp){
+        const passwordData = {
+            password : salt_pass.hash,
+            salt: salt_pass.salt,
+        }   
+        User.updateOne({_id:mongoose.Types.ObjectId(userData._id)},passwordData,async function (err, data){
+            
+        if (err) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+        }
+        if (!data) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+        }
+        if(data){
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.user.success_change_password')}))
+        }
+        });
+    }
+    else{
+        return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong'),data:[]}))
+    }
+}
+
+
+
 module.exports.getById = function (id) {
     return new Promise(function (resolve, reject) {
         User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
@@ -40,7 +107,7 @@ module.exports.getById = function (id) {
 
 module.exports.getByMobile = function (mobile_number) {
     return new Promise(function (resolve, reject) {
-        User.findOne().where({ mobile_number }).then(async function (data, err) {
+        User.findOne().where({ mobile : mobile_number }).then(async function (data, err) {
             resolve(data);
             return;
         });
@@ -76,7 +143,6 @@ module.exports.verifyOtp= async function(req, res, next){
         return next(UtilJs.returnJson({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong'),data:[]}))
     }
 }
-
 
 module.exports.signUp = async function (req, res, next) {
     const self = this;
@@ -228,6 +294,7 @@ module.exports.generatePin = async function (req, res, next) {
         return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success')}))
     });
 };
+
 
 
  
