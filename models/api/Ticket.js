@@ -97,18 +97,20 @@ module.exports.getTicketsByGameIdAndUserId = async function (req,res, next) {
                     return new Promise(async function (resolve, reject) {
                         const ticketId = row._id
                         const purchaseData = await PurchaseTicket.getSumOfPurchaseTicketEntries(userId, ticketId)
+
                         if(purchaseData){
                             let remainingEntries = 0;
                             let isBought = 0;
                             const scoreCount = await GameScore.getCountByUserIdAndTicketId(userId, ticketId);
+
                             if(scoreCount){
-                                if(purchaseData.entries > scoreCount){
-                                    remainingEntries = purchaseData.entries - scoreCount;
+                                if(purchaseData > scoreCount){
+                                    remainingEntries = purchaseData - scoreCount;
                                     isBought = 1;
                                 }
-                                if(purchaseData.entries === scoreCount){
+                                if(purchaseData === scoreCount){
                                     await GameScore.updateScoreByUserIdAndTicketId(userId, ticketId);
-                                    remainingEntries = purchaseData.entries - scoreCount;
+                                    remainingEntries = purchaseData - scoreCount;
                                     isBought = 0;
                                 }
                                 row.remaining_entries = remainingEntries;
@@ -121,7 +123,7 @@ module.exports.getTicketsByGameIdAndUserId = async function (req,res, next) {
                                     row.remaining_entries = 0;
                                     row.is_bought = 0; // 0- false/ 1 - true
                                 }else{
-                                    row.remaining_entries = purchaseData.entries;
+                                    row.remaining_entries = purchaseData;
                                     row.is_bought = 1; // 0- false/ 1 - true
                                 }
                             }
