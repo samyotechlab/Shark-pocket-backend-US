@@ -10,6 +10,19 @@ const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
 const Ticket = require('../Ticket');
 
+module.exports.checkTicketsById = (user_id,ticket_id) => {
+    return new Promise( function (resolve, reject) {
+        PurchaseTicket.findOne({user_id:user_id,ticket_id:ticket_id}).then(async function (data, err) {
+            if (err) {
+                console.error('Error finding documents:', err);
+              } else {
+                return resolve(data);
+            }
+        });
+    }
+    );
+};
+
 
 module.exports.getSumOfPurchaseTicketEntries = (user_id,ticket_id) => {
     return new Promise(function (resolve, reject) {
@@ -35,7 +48,10 @@ module.exports.store = async function (req, res, next) {
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
-    
+    const purchasedTickets =await this.checkTicketsById(req.body.user_id,req.body.ticket_id);
+    if(purchasedTickets){
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.already_purchase')}))
+    }
     const PurchaseTicketData = new PurchaseTicket({
         user_id: req.body.user_id,
         ticket_id: req.body.ticket_id,
@@ -61,9 +77,9 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
     });
+
     const userData = await UserModel.getById(PurchaseTicketData.user_id)
     if( userData.total_balance >=  PurchaseTicketData.ticket_price ){
-
         PurchaseTicketData.save(function (error, data) {
             if (error) {
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
@@ -75,7 +91,7 @@ module.exports.store = async function (req, res, next) {
                         await User.updateOne(
                             { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
                             { $inc: { total_balance:  -Number(PurchaseTicketData.ticket_price) } }
-                         )
+                        )
                     }
                     return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.purchaseTicket.add_success')}))
                 });
