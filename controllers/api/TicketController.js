@@ -6,8 +6,8 @@ module.exports.list = async function (req, res, next) {
     });
 };
 
-module.exports.getTicketsByGameIdAndUserId = async function (req, res, next) {
-    Ticket.getTicketsByGameIdAndUserId(req,res, function (data) {
+module.exports.getUserTickets = async function (req, res, next) {
+    Ticket.getUserTickets(req,res, function (data) {
         res.send(data);
     });
 };

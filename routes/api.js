@@ -49,7 +49,7 @@ router.post('/purchase_ticket/by_user_id', Auth.userLogin,PurchaseController.get
 const TicketController = require('../controllers/api/TicketController.js');
 router.post('/ticket/list', Auth.userLogin, TicketController.list);
 
-router.post('/ticket/by_game_id', Auth.userLogin, TicketController.getTicketsByGameIdAndUserId);
+router.post('/ticket/getUserTicket', Auth.userLogin, TicketController.getUserTickets);
 
 /*Ticket */
 const GameScoreController = require('../controllers/api/GameScoreController.js');

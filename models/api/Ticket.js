@@ -58,7 +58,7 @@ module.exports.list = async function (req,res, next) {
     });
 }
 
-module.exports.getTicketsByGameIdAndUserId = async function (req,res, next) {
+module.exports.getUserTickets = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
