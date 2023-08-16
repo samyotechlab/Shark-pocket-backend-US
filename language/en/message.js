@@ -127,5 +127,12 @@ module.exports = {
     success_active: "Game Score activated successfully",
     success_deactive: "Game Score deactivated successfully",
   },
+  pointsCalculation: {
+    not_found: "Points Calculation not found",
+    add_success: "Points Calculation updated successfully",
+    update_success: "Points Calculation updated successfully",
+    success_active: "Points Calculation activated successfully",
+    success_deactive: "Points Calculation deactivated successfully",
+  },
 
 };

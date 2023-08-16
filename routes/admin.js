@@ -85,4 +85,12 @@ router.post('/bank_account/byId', Auth.adminLogin, BankAccountController.getById
 router.post('/bank_account/store',  Auth.adminLogin,BankAccountController.store);
 router.post('/bank_account/update', Auth.adminLogin,BankAccountController.update);
 
+/*Points Calculation*/
+const PointsCalculationController = require('../controllers/admin/PointsCalculationController.js');
+router.post('/points_calculation/store',  Auth.adminLogin,PointsCalculationController.store);
+router.post('/points_calculation/update', Auth.adminLogin,PointsCalculationController.update);
+router.post('/points_calculation/list', Auth.adminLogin, PointsCalculationController.list);
+router.post('/points_calculation/getDataById', Auth.adminLogin, PointsCalculationController.getDataById);
+
+
 module.exports = router;
