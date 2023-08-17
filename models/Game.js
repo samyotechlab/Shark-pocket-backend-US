@@ -138,16 +138,16 @@ module.exports.getById = function (_id,next) {
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
                         return new Promise(async function (resolve, reject) {
-                            if (row.images && row.images.length > 0) {
-                                row.images = await userHelper.gameImage(row.images[0]);
+                            if (row.image && row.image.length > 0) {
+                                row.image = await userHelper.gameImage(row.image[0]);
                             }
                             row.start_date = moment(row.start_date).format('DD-MM-YYYY');
                             row.end_date = moment(row.end_date).format('DD-MM-YYYY');
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            if (row.image && row.image.length > 0) {
-                                row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
-                            }
+                            // if (row.image && row.image.length > 0) {
+                            //     row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
+                            // }
                             resolve(row);
                         });
                     });

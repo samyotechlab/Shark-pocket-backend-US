@@ -80,7 +80,7 @@ module.exports.list = async function (req,res, next) {
                 });
             }, 
             Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
+                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data[0], totalRecords: total });
             });
         }
     });
