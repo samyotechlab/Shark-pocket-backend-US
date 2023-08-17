@@ -5,14 +5,14 @@ const CommonHelper = require('../helpers/CommonHelper');
 const ConstantJs = require('../helpers/Constant.js')
 const UtilJs = require('../helpers/Util.js');
 
-module.exports.getDataById = (req, res, next) => {
-    return new Promise( function (resolve, reject) {
-        PointsCalculation.findOne().where({_id:req.body.points_calculation_id}).then(async function (data, err) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:data}))
-        });
-    }
-    );
-};
+// module.exports.getDataById = (req, res, next) => {
+//     return new Promise( function (resolve, reject) {
+//         PointsCalculation.findOne().where({_id:req.body.points_calculation_id}).then(async function (data, err) {
+//             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:data}))
+//         });
+//     }
+//     );
+// };
 
 module.exports.store = async function (req, res, next) {
     const isValid = PointsCalculationValidator.store(req.body);
@@ -51,8 +51,8 @@ module.exports.list = async function (req,res, next) {
         double_odd_digit: '$double_odd_digit',
         triple_odd_digit: '$triple_odd_digit',
         prime_number: '$prime_number',
-        pair_first_number: '$pair_single_number',
-        pair_second_number: '$pair_double_number',
+        pair_first_number: '$pair_first_number',
+        pair_second_number: '$pair_second_number',
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
     };
@@ -69,6 +69,7 @@ module.exports.list = async function (req,res, next) {
         ]);       
         total = total ? total.length : 0;
         if(data && data.length > 0){
+            console.log(data,"data------")
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
