@@ -52,9 +52,9 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.list = async function (req,res, next) {
-    let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    let perPage = locals.pages;
-    let start = parseInt(page * perPage) - perPage;
+    // let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
+    // let perPage = locals.pages;
+    // let start = parseInt(page * perPage) - perPage;
     var s_data = {
         status: {$ne:2}
     };
@@ -73,8 +73,8 @@ module.exports.list = async function (req,res, next) {
     Game.aggregate([
         { $match: s_data },
         { $sort: { _id: -1 } },
-        { $skip: Number(start) },
-        { $limit: Number(perPage) },
+        // { $skip: Number(start) },
+        // { $limit: Number(perPage) },
         { $project: project },
     ], async function (err, data) {
         let total = await Game.aggregate([
