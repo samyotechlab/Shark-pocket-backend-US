@@ -56,6 +56,11 @@ const GameScoreController = require('../controllers/api/GameScoreController.js')
 router.post('/game_score/store', Auth.userLogin, GameScoreController.store);
 router.post('/game_score/by_user_id', Auth.userLogin,GameScoreController.getAllScoreOfUser);
 
+/*Points Calculation*/
+const PointsCalculationController = require('../controllers/admin/PointsCalculationController.js');
+router.post('/points_calculation/list', Auth.userLogin, PointsCalculationController.list);
+
+
 
 
 
