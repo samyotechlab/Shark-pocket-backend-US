@@ -72,6 +72,7 @@ module.exports.getUserTickets = async function (req,res, next) {
         "price": "$price",
         "entries": "$entries",
         "game_id": "$game_id",
+        "game_status": "$_game.status",
         "status": "$status",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
@@ -79,17 +80,21 @@ module.exports.getUserTickets = async function (req,res, next) {
         "is_bought": ""
     };
     Ticket.aggregate([
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
         { $sort: { _id: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
         { $project: project },
     ], async function (err, data) {
+        console.log(data,"datda======")
         let total = await Ticket.aggregate([
             { $match: s_data },
             { $project: project },
         ]);       
         total = total ? total.length : 0;
+
         if(data && data.length > 0){
 
             await data.reduce(function (promiesRes, row, index) {
