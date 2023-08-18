@@ -40,11 +40,15 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.list = async function (req,res, next) {
+    // const isValid = PointsCalculationValidator.getPoints(req.body);
+    // if (isValid.fails()) {
+    //    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
+    // }
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
     var s_data = {
-        status: {$ne:2}
+        status: {game_id: mongoose.Types.ObjectId(req.body.game_id)}
     };
     var project = {
         single_odd_digit: '$single_odd_digit',
@@ -57,7 +61,7 @@ module.exports.list = async function (req,res, next) {
         updated_at: moment.utc().valueOf(),
     };
     PointsCalculation.aggregate([
-        { $match: s_data },
+        // { $match: s_data },
         { $sort: { _id: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
@@ -69,7 +73,6 @@ module.exports.list = async function (req,res, next) {
         ]);       
         total = total ? total.length : 0;
         if(data && data.length > 0){
-            console.log(data,"data------")
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
