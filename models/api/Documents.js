@@ -21,36 +21,44 @@ module.exports.getAllById = function (id) {
 };
 
 module.exports.store = async function (req, res, next) {
-    const isValid = DocumentValidator.store(req.body);
+
+    req.body.file_data = [
+        { file_name: 'aadhar_front', file_path: locals.documents_image.base_path, max_file: 1 },
+        { file_name: 'aadhar_back', file_path: locals.documents_image.base_path, max_file: 1 },
+        { file_name: 'pancard', file_path: locals.documents_image.base_path, max_file: 1 },
+    ];
+    var respUpload = await UploadHelper.uploadMultiFile(req, res);
+    if (respUpload.error != undefined) {
+        return next({ status: 0, message: respUpload.message })
+    }
+    const _body = respUpload.body;
+    const isValid = DocumentValidator.store(_body);
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
     const documentsData = new Documents({
-        user_id: req.body.user_id,
-        aadhar_front_name: req.body.aadhar_front_name,
-        aadhar_back_name: req.body.aadhar_back_name,
-        pancard_name: req.body.pancard_name,
+        user_id: _body.user_id,
         status: ConstantJs.successStatus,
         created_at: moment.utc().valueOf(),
         created_by: req.session.user_id,
         updated_at: moment.utc().valueOf(),
         updated_by: req.session.user_id
     });
-    if(req.body.aadhar_front && req.body.aadhar_front_name){
-        documentsData.aadhar_front = await UploadHelper.uploadImageUsingFS(locals.documents_image.base_path,req.body.aadhar_front,req.body.aadhar_front_name);
-    }
+    if(respUpload.files && respUpload.files.aadhar_front && respUpload.files.aadhar_front[0].filename!==undefined && respUpload.files.aadhar_front!==''){
+        documentsData.aadhar_front=respUpload.files.aadhar_front[0].filename;
+     }
     else{
         documentsData.aadhar_front = '';
     }
-    if(req.body.aadhar_back && req.body.aadhar_back_name){
-        documentsData.aadhar_back = await UploadHelper.uploadImageUsingFS(locals.documents_image.base_path,req.body.aadhar_back,req.body.aadhar_back_name);
-    }
+    if(respUpload.files && respUpload.files.aadhar_back && respUpload.files.aadhar_back[0].filename!==undefined && respUpload.files.aadhar_back!==''){
+        documentsData.aadhar_back=respUpload.files.aadhar_back[0].filename;
+     }
     else{
         documentsData.aadhar_back = '';
     }
-    if(req.body.pancard && req.body.pancard_name){
-        documentsData.pancard = await UploadHelper.uploadImageUsingFS(locals.documents_image.base_path,req.body.pancard,req.body.pancard_name);
-    }
+    if(respUpload.files && respUpload.files.pancard && respUpload.files.pancard[0].filename!==undefined && respUpload.files.pancard!==''){
+        documentsData.pancard=respUpload.files.pancard[0].filename;
+     }
     else{
         documentsData.pancard = '';
     }
