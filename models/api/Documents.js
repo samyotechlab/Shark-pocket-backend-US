@@ -27,11 +27,15 @@ module.exports.store = async function (req, res, next) {
         { file_name: 'aadhar_back', file_path: locals.documents_image.base_path, max_file: 1 },
         { file_name: 'pancard', file_path: locals.documents_image.base_path, max_file: 1 },
     ];
+    console.log(req.body.file_data,"req.body.file_data")
+
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
     if (respUpload.error != undefined) {
         return next({ status: 0, message: respUpload.message })
     }
     const _body = respUpload.body;
+    console.log(_body,"_body")
+
     const isValid = DocumentValidator.store(_body);
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
@@ -44,6 +48,7 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
         updated_by: req.session.user_id
     });
+    console.log(documentsData,"documentsData")
     if(respUpload.files && respUpload.files.aadhar_front && respUpload.files.aadhar_front[0].filename!==undefined && respUpload.files.aadhar_front!==''){
         documentsData.aadhar_front=respUpload.files.aadhar_front[0].filename;
      }
@@ -64,8 +69,10 @@ module.exports.store = async function (req, res, next) {
     }
     documentsData.save(async function (error, data) {
         if (error) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-        } else {
+        console.log(error,"error")
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+    } else {
+            console.log(data,"data")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.documents.add_success')}))
 
         }
