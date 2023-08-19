@@ -28,10 +28,12 @@ module.exports.store = async function (req, res, next) {
         { file_name: 'pancard', file_path: locals.documents_image.base_path, max_file: 1 },
     ];
     console.log(req.body.file_data,"req.body.file_data")
-
+    
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
+    console.log(respUpload,"respUpload")
     if (respUpload.error != undefined) {
-        return next({ status: 0, message: respUpload.message })
+        // return next({ status: 0, message: respUpload.message })
+        return next({ status: 0, message: "checkingg------" })
     }
     const _body = respUpload.body;
     console.log(_body,"_body")
