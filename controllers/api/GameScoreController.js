@@ -12,3 +12,9 @@ module.exports.getAllScoreOfUser = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.getByDate = async function (req, res, next) {
+    GameScore.getByDate(req,res, function (data) {
+        res.send(data);
+    });
+};

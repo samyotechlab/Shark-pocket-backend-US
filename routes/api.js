@@ -51,10 +51,12 @@ router.post('/ticket/list', Auth.userLogin, TicketController.list);
 
 router.post('/ticket/getUserTicket', Auth.userLogin, TicketController.getUserTickets);
 
-/*Ticket */
+/*Game Score */
 const GameScoreController = require('../controllers/api/GameScoreController.js');
 router.post('/game_score/store', Auth.userLogin, GameScoreController.store);
 router.post('/game_score/by_user_id', Auth.userLogin,GameScoreController.getAllScoreOfUser);
+router.post('/game_score/byDate', Auth.userLogin,GameScoreController.getByDate);
+
 
 /*Points Calculation*/
 const PointsCalculationController = require('../controllers/admin/PointsCalculationController.js');

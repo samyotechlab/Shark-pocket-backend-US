@@ -195,11 +195,17 @@ module.exports.getByGameId = function (req,res, next) {
 
 module.exports.getByDate = function (req,res, next) {
     let s_data = {};
+    console.log(req.body.start_date,"startDate")
+    console.log(req.body.end_date,"endDate")
+
     if (req.body.start_date && req.body.start_date != '' && req.body.end_date && req.body.end_date != '') {
         var start_date = moment(req.body.start_date, 'DD-MM-YYYY').startOf('day').format('x');
         var end_date = moment(req.body.end_date, 'DD-MM-YYYY').endOf('day').format('x');
         let obj = { $and: [{ created_at: { $gte: parseInt(start_date) } }, { created_at: { $lte: parseInt(end_date) } }]};
+        console.log(obj,"obj")
+        
         s_data = Object.assign(s_data,obj)
+        console.log(s_data,"s_data")
     }
     var project = {
         "_id": "$_id",
@@ -229,9 +235,9 @@ module.exports.getByDate = function (req,res, next) {
     ], async function (err, data) {
         if (data.length > 0) {
             let total = await GameScore.aggregate([
-                { $match: s_data },
                 { $sort: { "_id": -1 } },
                 { $project: project },
+                { $match: s_data },
             ]);
             total = total ? total.length : 0;
             await data.reduce(function (promiesRes, row, index) {
@@ -247,6 +253,8 @@ module.exports.getByDate = function (req,res, next) {
                     });
             return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
         } else{
+            console.log(err,"err")
+
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
             }
     });
