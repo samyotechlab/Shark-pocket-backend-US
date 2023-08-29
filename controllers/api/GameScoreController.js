@@ -18,3 +18,9 @@ module.exports.getByDate = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.getByGameId = async function (req, res, next) {
+    GameScore.getByGameId(req,res, function (data) {
+        res.send(data);
+    });
+};
