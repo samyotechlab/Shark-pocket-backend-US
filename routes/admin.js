@@ -22,6 +22,8 @@ const UserController = require('../controllers/admin/UserController.js');
 router.post('/userList',Auth.adminLogin,UserController.list);
 router.post('/userDelete',Auth.adminLogin,UserController.delete);
 router.get('/userById/:_id', Auth.adminLogin,UserController.getById);
+router.post('/user/isVerified', Auth.adminLogin,UserController.isVerified);
+
 
 /* Notification */
 const NotificationController = require('../controllers/admin/NotificationController.js')

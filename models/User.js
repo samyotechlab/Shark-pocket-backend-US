@@ -75,13 +75,11 @@ module.exports.getById = function (_id,next) {
         "name": "$name",
         "age": "$age",
         "state": "$state",
-        "city": "$city",
         "gender": "$gender",
         "mobile": "$mobile",
-        "address": "$address",
-        "device_id": "$device_id",
-        "aadhar_no": "$aadhar_no",
-        "pancard_no": "$pancard_no",
+        "avatar": "$avatar",
+        "is_mobile_verified": "$is_mobile_verified",
+        "is_verified": "$is_verified",
         "status": "$status",
         "created_at": "$created_at",
         "created_by": "$created_by",
@@ -95,8 +93,8 @@ module.exports.getById = function (_id,next) {
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
                         return new Promise(async function (resolve, reject) {
-                            if (row.images && row.images.length > 0) {
-                                row.images = await userHelper.productImage(row.images[0]);
+                            if (row.avatar && row.avatar.length > 0) {
+                                row.avatar = await UserHelper.userAvatar(row.avatar[0]);
                             }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
@@ -111,6 +109,14 @@ module.exports.getById = function (_id,next) {
                 });
             }
     });
+};
+
+
+module.exports.isVerified = async function(req, next) {
+    User.updateOne({_id:req.body._id},{is_verified:1.},function(err){
+        return next(UtilJs.changeStatus(err));
+    }
+    );
 };
 
 

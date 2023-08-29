@@ -17,3 +17,9 @@ module.exports.getById = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.isVerified = function (req, res) {
+    User.isVerified(req, function (data) {
+        res.send(data);
+    });
+};
