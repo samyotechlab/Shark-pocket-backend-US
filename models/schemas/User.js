@@ -8,6 +8,7 @@ const UserSchema = mongoose.Schema({
     state: { type: String, required: false, trim: true, default: "" },
     gender: { type: Number, required: false, default: "" },
     mobile: { type: Number, required: false, default: "" },
+    avatar: { type: [String], required: false, default: "" },
     is_mobile_verified: { type: Number, required: false, default: "" },
     is_verified: { type: Number, required: false, default: "" },
     total_balance: { type: Number, required: false, default: 0 },

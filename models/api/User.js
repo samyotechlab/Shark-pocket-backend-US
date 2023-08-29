@@ -163,6 +163,7 @@ module.exports.signUp = async function (req, res, next) {
             password: salt_pass.hash,
             salt: salt_pass.salt,
             otp:otp,
+            avatar:'',
             created_at: moment.utc().valueOf(),
             updated_at: moment.utc().valueOf(),
             status:ConstantJs.successStatus,
@@ -220,28 +221,30 @@ module.exports.userLogin = function (req, res, next) {
 };
 
 module.exports.profileUpdate = async function (req, res, next) {
-    const self = this;
-    const isValid = UserValidator.userUpdateProfile(req.body);
-    if (isValid.fails()) {
-        return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
+
+    req.body.file_data = [
+        { file_name: 'avatar', file_path: locals.user_avatar.base_path, max_file: 1 },
+    ];
+    var respUpload = await UploadHelper.uploadMultiFile(req, res);
+    console.log(respUpload,"respUpload")
+    if (respUpload.error != undefined) {
+        return next({ status: 0, message: "Something went wrong" })
     }
+    const self = this;
     const user_id = req.session.user._id;
     let userData = await self.getById(user_id);
     if (!userData) {
         return next({ status: 0, message: trans.lang('message.user.not_found') });
     }
     let user_data = {
-        name: req.body.name,
-        age: req.body.age,
-        state: req.body.state,
-        gender: req.body.gender,
-        mobile: req.body.mobile,
-        address: req.body.address,
-        device_id: req.body.device_id,
         updated_at: moment.utc().valueOf(),
         status:ConstantJs.successStatus,
-        pin:ConstantJs.failStatus,
-
+    }
+    if(respUpload.files && respUpload.files.avatar && respUpload.files.avatar[0].filename!==undefined && respUpload.files.avatar!==''){
+        user_data.avatar=respUpload.files.avatar[0].filename;
+     }
+    else{
+        user_data.avatar = '';
     }
     await User.updateOne({ _id: user_id }, user_data);
 
@@ -309,6 +312,7 @@ module.exports.getDetails = function (req, res,next) {
         "total_balance": "$total_balance",
         "wallet": "$wallet",
         "status": "$status",
+        "avatar": "$avatar",
         "created_at": "$created_at",
         "created_by": "$created_by",
         "updated_at": "$updated_at",
@@ -318,20 +322,20 @@ module.exports.getDetails = function (req, res,next) {
         { $project: project },
     ], async function (err, data) {
             if(data && data.length > 0){
-                // await data.reduce(function (promiesRes, row, index) {
-                //     return promiesRes.then(function (data_d) {
-                //         return new Promise(async function (resolve, reject) {
-                //             if (row.images && row.images.length > 0) {
-                //                 row.images = await userHelper.productImage(row.images[0]);
-                //             }
-                //             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                //             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                //             resolve(row);
-                //         });
-                //     });
-                // }, Promise.resolve(null)).then(function (arrayOfResults) {
+                await data.reduce(function (promiesRes, row, index) {
+                    return promiesRes.then(function (data_d) {
+                        return new Promise(async function (resolve, reject) {
+                            if (row.avatar && row.avatar.length > 0) {
+                                row.avatar = await UserHelper.userAvatar(row.avatar[0]);
+                            }
+                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            resolve(row);
+                        });
+                    });
+                }, Promise.resolve(null)).then(function (arrayOfResults) {
                     return next(UtilJs.generateOutput(data[0],err));
-                // });
+                });
             }
             else{
                 return next({ status: 0, message: trans.lang('message.something_went_wrong') });

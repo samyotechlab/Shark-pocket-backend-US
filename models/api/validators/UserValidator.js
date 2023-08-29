@@ -17,17 +17,7 @@ module.exports.signUp = function(data) {
 
 module.exports.userUpdateProfile = function (data) {
     let rules = {
-        name: "required",
-        // age: "required|numeric",
-        state: "required",
-        gender: "required|numeric",
-        mobile: "required|numeric",
-        // address: "required",
-        // aadhar_no: "required|numeric",
-        // pancard_no: "required",
-        // aadhar_image: "required",
-        // pancard_image: "required",
-        // image: "required"
+        user_id:"required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
