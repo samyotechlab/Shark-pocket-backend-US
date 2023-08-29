@@ -113,7 +113,7 @@ module.exports.getById = function (_id,next) {
 
 
 module.exports.isVerified = async function(req, next) {
-    User.updateOne({_id:req.body._id},{is_verified:1.},function(err){
+    User.updateOne({_id:req.body._id},{is_verified: is_verified == 1 ? 0 : 1},function(err){
         return next(UtilJs.changeStatus(err));
     }
     );
