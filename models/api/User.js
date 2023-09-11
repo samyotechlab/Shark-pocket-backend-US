@@ -43,11 +43,9 @@ module.exports.sendOtp = async function (req, res, next) {
         User.findOneAndUpdate({mobile:(mobile)},userObjData, function (err, data) {
 
             if (err) {
-                console.log(err,"err")
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             }
             if (!data) {
-                console.log(data,"data")
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             }
             if(data){
@@ -226,7 +224,6 @@ module.exports.profileUpdate = async function (req, res, next) {
         { file_name: 'avatar', file_path: locals.user_avatar.base_path, max_file: 1 },
     ];
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    console.log(respUpload,"respUpload")
     if (respUpload.error != undefined) {
         return next({ status: 0, message: "Something went wrong" })
     }
@@ -247,11 +244,12 @@ module.exports.profileUpdate = async function (req, res, next) {
         user_data.avatar = '';
     }
     await User.updateOne({ _id: user_id }, user_data);
-
     userData = await self.getById(user_id);
     req.session.user = userData;
+    avatar = await UserHelper.userAvatar(userData.avatar) ;
+
     CommonHelper.sessionrefresh(req);
-    return next({ status: 1, message: trans.lang('message.user.success_update_profile') });
+    return next({ status: 1, message: trans.lang('message.user.success_update_profile'), data:avatar});
 };
 
 module.exports.changePasswordUpdate = async function (req, res, next) {
