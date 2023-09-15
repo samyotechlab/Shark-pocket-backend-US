@@ -110,7 +110,7 @@ module.exports.getAllScoreOfUser = function (req,res, next) {
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
+                    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
                 });
             }
             else{
@@ -180,7 +180,7 @@ module.exports.getByDate = function (req,res, next) {
                             });
                         });
                     }, Promise.resolve(null)).then(function (arrayOfResults) {
-                        return next(UtilJs.generateOutput(data,err));
+                        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
                     });
             return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
         } else{
@@ -212,8 +212,6 @@ module.exports.getByGameId = function (req,res, next) {
         { $project: project },
         { $sort : {score:-1} }
     ], async function (err, data) {
-        console.log(data,"data")
-        console.log(err,"err")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
@@ -227,11 +225,11 @@ module.exports.getByGameId = function (req,res, next) {
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
+                    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
                 });
             }
             else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
             }
     });
 };
