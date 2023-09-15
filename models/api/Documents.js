@@ -30,10 +30,8 @@ module.exports.store = async function (req, res, next) {
     console.log(req.body.file_data,"req.body.file_data")
     
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    console.log(respUpload,"respUpload")
     if (respUpload.error != undefined) {
-        // return next({ status: 0, message: respUpload.message })
-        return next({ status: 0, message: "checkingg------" })
+        return next({ status: 0, message: "Something went wrong" })
     }
     const _body = respUpload.body;
     console.log(_body,"_body")
