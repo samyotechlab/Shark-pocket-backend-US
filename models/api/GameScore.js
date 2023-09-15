@@ -142,6 +142,7 @@ module.exports.getByDate = function (req,res, next) {
         "gameTitle": "$_game.title",
         "game_id": "$game_id",
         "userName": "$_user.name",
+        "user_avatar": "$_user.avatar",
         "score": "$score",
         "time_lapse": "$time_lapse",
         "status": "$status",
@@ -169,6 +170,9 @@ module.exports.getByDate = function (req,res, next) {
             await data.reduce(function (promiesRes, row, index) {
                         return promiesRes.then(function (data_d) {
                             return new Promise(async function (resolve, reject) {
+                                if (row.user_avatar && row.user_avatar.length > 0) {
+                                    row.user_avatar = await UserHelper.userAvatar(row.user_avatar[0]);
+                                }
                                 row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                                 row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                                 resolve(row);
@@ -179,8 +183,6 @@ module.exports.getByDate = function (req,res, next) {
                     });
             return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
         } else{
-            console.log(err,"err")
-
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
             }
     });
