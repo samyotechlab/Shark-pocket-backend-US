@@ -176,6 +176,8 @@ module.exports.getByDate = function (req,res, next) {
                                 row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                                 row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                                 resolve(row);
+                            console.log(row,"row--------")
+
                             });
                         });
                     }, Promise.resolve(null)).then(function (arrayOfResults) {
@@ -223,6 +225,7 @@ module.exports.getByGameId = function (req,res, next) {
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                             resolve(row);
+                            console.log(row,"row--------")
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
