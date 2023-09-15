@@ -11,15 +11,24 @@ module.exports.getById = function (req,res, next) {
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
+        "user_name": "$_user.name",
         "game_id": "$game_id",
+        "game_title": "$_game.title",
         "ticket_id": "$ticket_id",
-        "ticket_price": "$ticket_price",
+        "ticket_title": "$_ticket.title",
+        "ticket_price": "$_ticket.price",
         "entries": "$entries",
         "status": "$status",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
     };
     PurchaseTicket.aggregate([
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+        { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
