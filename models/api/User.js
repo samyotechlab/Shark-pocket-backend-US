@@ -232,12 +232,22 @@ module.exports.profileUpdate = async function (req, res, next) {
         return next({ status: 0, message: "Something went wrong" })
     }
     const self = this;
-    const user_id = req.session.user._id;
-    let userData = await self.getById(user_id);
-    if (!userData) {
-        return next({ status: 0, message: trans.lang('message.user.not_found') });
+    // const user_id = req.session.user._id;
+    // let userData = await self.getById(user_id);
+    // if (!userData) {
+    //     return next({ status: 0, message: trans.lang('message.user.not_found') });
+    // }
+
+    const _body = respUpload.body;
+    console.log(_body,"_body")
+    const isValid = UserValidator.userUpdateProfile(_body);
+    if (isValid.fails()) {
+       return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
+
+
     let user_data = {
+        user_id: _body.user_id,
         updated_at: moment.utc().valueOf(),
     }
     console.log(user_data,"user_data-----3-----Vardan")
@@ -250,9 +260,9 @@ module.exports.profileUpdate = async function (req, res, next) {
     else{
         user_data.avatar = '';
     }
-    await User.updateOne({ _id: user_id }, user_data);
-    userData = await self.getById(user_id);
-    req.session.user = userData;
+    await User.updateOne({ _id: _body.user_id }, user_data);
+    userData = await self.getById(_body.user_id);
+    // req.session.user = userData;
     avatar = await UserHelper.userAvatar(userData.avatar) ;
     console.log(avatar,"avatar-----5-----Vardan")
 
