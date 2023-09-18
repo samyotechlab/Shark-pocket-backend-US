@@ -225,21 +225,12 @@ module.exports.profileUpdate = async function (req, res, next) {
     ];
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
 
-    console.log(respUpload,"respUpload-----2-----Vardan")
-
-
     if (respUpload.error != undefined) {
         return next({ status: 0, message: "Something went wrong" })
     }
     const self = this;
-    // const user_id = req.session.user._id;
-    // let userData = await self.getById(user_id);
-    // if (!userData) {
-    //     return next({ status: 0, message: trans.lang('message.user.not_found') });
-    // }
 
     const _body = respUpload.body;
-    console.log(_body,"_body")
     const isValid = UserValidator.userUpdateProfile(_body);
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
@@ -250,11 +241,9 @@ module.exports.profileUpdate = async function (req, res, next) {
         user_id: _body.user_id,
         updated_at: moment.utc().valueOf(),
     }
-    console.log(user_data,"user_data-----3-----Vardan")
 
     if(respUpload.files && respUpload.files.avatar && respUpload.files.avatar[0].filename!==undefined && respUpload.files.avatar!==''){
         user_data.avatar=respUpload.files.avatar[0].filename;
-    console.log(user_data.avatar,"user_data.avatar-----4-----Vardan")
 
      }
     else{
@@ -262,9 +251,7 @@ module.exports.profileUpdate = async function (req, res, next) {
     }
     await User.updateOne({ _id: _body.user_id }, user_data);
     userData = await self.getById(_body.user_id);
-    // req.session.user = userData;
     avatar = await UserHelper.userAvatar(userData.avatar) ;
-    console.log(avatar,"avatar-----5-----Vardan")
 
     CommonHelper.sessionrefresh(req);
     return next({ status: 1, message: trans.lang('message.user.success_update_profile'), data:avatar});

@@ -3,7 +3,7 @@ module.exports.userAvatar = function (avatar) {
         if (avatar != "") {
             resolve(locals.user_avatar.path + avatar);
         } else {
-            resolve(locals.user_avatar.default_path);
+            resolve("");
         }
     });
 }

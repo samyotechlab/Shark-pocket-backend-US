@@ -142,7 +142,7 @@ module.exports.getByDate = function (req,res, next) {
         "gameTitle": "$_game.title",
         "game_id": "$game_id",
         "userName": "$_user.name",
-        "user_avatar": "$_user.avatar",
+        "userAvatar": "$_user.avatar",
         "score": "$score",
         "time_lapse": "$time_lapse",
         "status": "$status",
@@ -160,6 +160,7 @@ module.exports.getByDate = function (req,res, next) {
         { $project: project },
         { $sort: { "score": -1} },
     ], async function (err, data) {
+        console.log(data,"data-----")
         if (data.length > 0) {
             let total = await GameScore.aggregate([
                 { $sort: { "_id": -1 } },
@@ -170,22 +171,25 @@ module.exports.getByDate = function (req,res, next) {
             await data.reduce(function (promiesRes, row, index) {
                         return promiesRes.then(function (data_d) {
                             return new Promise(async function (resolve, reject) {
-                                if (row.user_avatar && row.user_avatar.length > 0) {
-                                    row.user_avatar = await UserHelper.userAvatar(row.user_avatar[0]);
+                                console.log(row,"row---------")
+                                if (row.userAvatar && row.userAvatar.length > 0) {
+                                    row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                                }
+                                if( row.userAvatar && row.userAvatar == ''){
+                                    row.userAvatar = ""
                                 }
                                 row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                                 row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                                 resolve(row);
-
                             });
                         });
+                        
                     }, Promise.resolve(null)).then(function (arrayOfResults) {
-                        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
+                        return next(UtilJs.generateOutput(data,err,total));
+
                     });
-            return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
-        } else{
-                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
-            }
+            // return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
+        }
     });
 };
 
@@ -212,6 +216,7 @@ module.exports.getByGameId = function (req,res, next) {
         { $project: project },
         { $sort : {score:-1} }
     ], async function (err, data) {
+        console.log(data,"data-------")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
@@ -219,6 +224,9 @@ module.exports.getByGameId = function (req,res, next) {
                             if (row.user_avatar && row.user_avatar.length > 0) {
                                 row.user_avatar = await UserHelper.userAvatar(row.user_avatar[0]);
                             }
+                            // else{
+                            //     row.user_avatar = '';
+                            // }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                             resolve(row);
