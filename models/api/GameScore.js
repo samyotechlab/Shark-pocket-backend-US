@@ -224,16 +224,13 @@ module.exports.getByGameId = function (req,res, next) {
                             if (row.user_avatar && row.user_avatar.length > 0) {
                                 row.user_avatar = await UserHelper.userAvatar(row.user_avatar[0]);
                             }
-                            // else{
-                            //     row.user_avatar = '';
-                            // }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                             resolve(row);
                         });
                     });
                 }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
+                    return next(UtilJs.generateOutput(data,err));
                 });
             }
             else{
