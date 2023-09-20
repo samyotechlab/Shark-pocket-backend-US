@@ -313,6 +313,7 @@ module.exports.getDetails = function (req, res,next) {
         "mobile": "$mobile",
         "is_mobile_verified": "$is_mobile_verified",
         "total_balance": "$total_balance",
+        "total_earning": "$total_balance",
         "wallet": "$wallet",
         "status": "$status",
         "avatar": "$avatar",
@@ -333,6 +334,7 @@ module.exports.getDetails = function (req, res,next) {
                             }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            row.total_earning = 46000
                             resolve(row);
                         });
                     });
