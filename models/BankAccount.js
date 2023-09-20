@@ -8,6 +8,17 @@ const ConstantJs = require('../helpers/Constant.js');
 const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
+module.exports.getAllById = function (user_id) {
+    return new Promise(function (resolve, reject) {
+        BankAccount.findOne().where({ user_id: mongoose.Types.ObjectId(user_id) }).then(async function (data, err) {
+            if (!data) {
+                resolve(data); return;
+            }
+            resolve(data);
+        });
+    });
+};
+
 module.exports.store = async function (req, res, next) {
     const isValid = BankAccountValidator.store(req.body);
     if (isValid.fails()) {
