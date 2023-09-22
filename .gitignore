@@ -7,8 +7,6 @@
 node_modules/
 # dist/
 public/uploads/
-.env
-.env
 .log
 
 # Compiled Java class files
