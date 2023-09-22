@@ -31,7 +31,6 @@ module.exports.verifyPasswordOtp = function (req, res) {
 };
 
 module.exports.profileUpdate = function (req, res, next) {
-    console.log(req,"req-----1-----Vardan")
     User.profileUpdate(req, res, function (data) {
         res.send(data);
     });

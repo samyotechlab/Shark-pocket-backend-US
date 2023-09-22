@@ -153,11 +153,9 @@ module.exports.update = async function (req,res, next) {
     Ticket.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, ticketData,async function (err, data) {
 
         if (err) {
-            console.log(err,"err")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if (!data) {
-            console.log(data,"DATA1111")
             return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
         }
         if(data){

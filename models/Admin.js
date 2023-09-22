@@ -31,7 +31,6 @@ module.exports.login = function (req, res, next) {
         if (is_correct) {
             var id = (data._id);
             req.session.admin = data;
-            console.log(req.session.admin,"req.session.admin====");
             CommonHelper.sessionrefresh(req);
             return next(UtilJs.returnJson({status:ConstantJs.successStatus, message:trans.lang('message.success_login'),token: token,data:data}))
         } else {

@@ -121,17 +121,13 @@ module.exports.getAllScoreOfUser = function (req,res, next) {
 
 module.exports.getByDate = function (req,res, next) {
     let s_data = {};
-    console.log(req.body.start_date,"startDate")
-    console.log(req.body.end_date,"endDate")
 
     if (req.body.start_date && req.body.start_date != '' && req.body.end_date && req.body.end_date != '') {
         var start_date = moment(req.body.start_date, 'DD-MM-YYYY').startOf('day').format('x');
         var end_date = moment(req.body.end_date, 'DD-MM-YYYY').endOf('day').format('x');
         let obj = { $and: [{ created_at: { $gte: parseInt(start_date) } }, { created_at: { $lte: parseInt(end_date) } }]};
-        console.log(obj,"obj")
         
         s_data = Object.assign(s_data,obj)
-        console.log(s_data,"s_data")
     }
     var project = {
         "_id": "$_id",
@@ -160,7 +156,6 @@ module.exports.getByDate = function (req,res, next) {
         { $project: project },
         { $sort: { "score": -1} },
     ], async function (err, data) {
-        console.log(data,"data-----")
         if (data.length > 0) {
             let total = await GameScore.aggregate([
                 { $sort: { "_id": -1 } },
@@ -171,7 +166,6 @@ module.exports.getByDate = function (req,res, next) {
             await data.reduce(function (promiesRes, row, index) {
                         return promiesRes.then(function (data_d) {
                             return new Promise(async function (resolve, reject) {
-                                console.log(row,"row---------")
                                 if (row.userAvatar && row.userAvatar.length > 0) {
                                     row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
                                 }
@@ -216,7 +210,6 @@ module.exports.getByGameId = function (req,res, next) {
         { $project: project },
         { $sort : {score:-1} }
     ], async function (err, data) {
-        console.log(data,"data-------")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {

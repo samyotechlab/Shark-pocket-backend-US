@@ -312,6 +312,7 @@ module.exports.getDetails = function (req, res,next) {
         "gender": "$gender",
         "mobile": "$mobile",
         "is_mobile_verified": "$is_mobile_verified",
+        "is_verified": "$is_verified",
         "total_balance": "$total_balance",
         "total_earning": "$total_balance",
         "wallet": "$wallet",
@@ -325,6 +326,8 @@ module.exports.getDetails = function (req, res,next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
+        console.log(err,"err-------")
+        console.log(data,"data-------")
             if(data && data.length > 0){
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {

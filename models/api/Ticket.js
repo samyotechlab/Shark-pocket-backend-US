@@ -88,7 +88,6 @@ module.exports.getUserTickets = async function (req,res, next) {
         { $limit: Number(perPage) },
         { $project: project },
     ], async function (err, data) {
-        console.log(data,"datda======")
         let total = await Ticket.aggregate([
             { $match: s_data },
             { $project: project },
