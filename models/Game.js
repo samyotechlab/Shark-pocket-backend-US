@@ -25,30 +25,38 @@ module.exports.store = async function (req, res, next) {
     if (isValid.fails()) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
+    const today = moment().utc().valueOf()
+    // console.log(today,"today--------",new Date(req.body.start_date.split('/')[2],req.body.start_date.split('/')[1],req.body.start_date.split('/')[0]).valueOf(),new Date(req.body.end_date.split('/')[2],req.body.end_date.split('/')[1],req.body.end_date.split('/')[0]).valueOf())
     const gameData = new Game({
         title: req.body.title,
         description: req.body.description,
         image_name: req.body.image_name,
-        start_date: moment(req.body.start_date).valueOf(),
-        end_date: moment(req.body.end_date).valueOf(),
+        start_date: new Date(req.body.start_date.split('/')[2],req.body.start_date.split('/')[1],req.body.start_date.split('/')[0]).valueOf(),
+        end_date: new Date(req.body.end_date.split('/')[2],req.body.end_date.split('/')[1],req.body.end_date.split('/')[0]).valueOf(),
         winning_cost: req.body.winning_cost,
         status: ConstantJs.successStatus,
-        created_at: moment.utc().valueOf(),
-        updated_at: moment.utc().valueOf(),
+        created_at: moment().valueOf(),
+        updated_at: moment().valueOf(),
     });
-     if(req.body.image && req.body.image_name){
-         gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
-     }else{
-        gameData.image ='';
-     }
-    gameData.save(function (error, data) {
-        if (error) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-        } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.add_success')}))
+    console.log(gameData,"gameData--------")
 
+    if(gameData.start_date > today && gameData.end_date > today && gameData.start_date < gameData.end_date){
+        if(req.body.image && req.body.image_name){
+            gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
+        }else{
+            gameData.image ='';
         }
-    });
+        gameData.save(function (error, data) {
+            if (error) {
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            } else {
+                return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.add_success')}))
+
+            }
+        });
+    }else{
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.date_invalid')}))
+    }
 };
 
 module.exports.list = async function (req,res, next) {
