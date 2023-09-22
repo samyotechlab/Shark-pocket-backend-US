@@ -72,6 +72,9 @@ module.exports.store = async function (req, res, next) {
 
         }
     });
+    Documents.updateOne({_id:req.body._id},{status:req.body.status},function(err,data){
+    return next(UtilJs.changeStatus(err));
+})
 };
 
 module.exports.update = async function (req,res, next) {
