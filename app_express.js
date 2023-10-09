@@ -51,7 +51,7 @@ module.exports = function (mongoose) {
   app.use(cors());
 
   app.use(function (req, res, next) {
-    const allowedOrigins = ['*'];
+    const allowedOrigins = ['*', 'http://54.152.32.54:3000'];
     req.headers.lng_code = (req.headers.lang == undefined || req.headers.lang == '') ? 'en' : req.headers.lang;
     if (typeof req.session.user != "undefined" && req.session.user._id) {
       res.locals.user = req.session.user;
