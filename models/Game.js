@@ -179,7 +179,6 @@ module.exports.update = async function (req,res, next) {
         "start_date": moment(req.body.start_date).valueOf(),
         "end_date": moment(req.body.end_date).valueOf(),
         "winning_cost": req.body.winning_cost,
-        "status": ConstantJs.successStatus,
         "updated_at": moment.utc().valueOf(),
     }
 
