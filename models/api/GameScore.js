@@ -192,7 +192,7 @@ module.exports.getByGameId = function (req,res, next) {
         "_id": "$_id",
         "user_id": "$user_id",
         "user_name": "$_user.name",
-        "user_avatar": "$_user.avatar",
+        "userAvatar": "$_user.avatar",
         "game_id": "$game_id",
         "ticket_id": "$ticket_id",
         "ticket_price": "$ticket_price",
