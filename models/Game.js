@@ -40,12 +40,12 @@ module.exports.store = async function (req, res, next) {
     });
     console.log(gameData,"gameData--------")
 
-    if(gameData.start_date > today && gameData.end_date > today && gameData.start_date < gameData.end_date){
-        if(req.body.image && req.body.image_name){
-            gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
-        }else{
-            gameData.image ='';
-        }
+    // if(gameData.start_date > today && gameData.end_date > today && gameData.start_date < gameData.end_date){
+    //     if(req.body.image && req.body.image_name){
+    //         gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
+    //     }else{
+    //         gameData.image ='';
+    //     }
         gameData.save(function (error, data) {
             if (error) {
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
@@ -54,9 +54,10 @@ module.exports.store = async function (req, res, next) {
 
             }
         });
-    }else{
-        return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.date_invalid')}))
-    }
+    // }
+    // else{
+    //     return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.date_invalid')}))
+    // }
 };
 
 module.exports.list = async function (req,res, next) {
