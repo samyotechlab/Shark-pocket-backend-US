@@ -61,7 +61,6 @@ module.exports.store = async function (req, res, next) {
         ticket_id: req.body.ticket_id,
         game_id: req.body.game_id,
         score: req.body.score,
-        time_lapse: req.body.time_lapse,
         wrong_selection: req.body.wrong_selection,
         right_selection: req.body.right_selection,
         prime_number: req.body.prime_number,
