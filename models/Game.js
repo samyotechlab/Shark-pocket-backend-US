@@ -31,9 +31,10 @@ module.exports.store = async function (req, res, next) {
         title: req.body.title,
         description: req.body.description,
         image_name: req.body.image_name,
-        start_date: new Date(req.body.start_date.split('/')[2],req.body.start_date.split('/')[1],req.body.start_date.split('/')[0]).valueOf(),
-        end_date: new Date(req.body.end_date.split('/')[2],req.body.end_date.split('/')[1],req.body.end_date.split('/')[0]).valueOf(),
+        start_date: new Date(req.body.start_date.split('-')[0],req.body.start_date.split('-')[1]-1,req.body.start_date.split('-')[2]).valueOf(),
+        end_date: new Date(req.body.end_date.split('-')[0],req.body.end_date.split('-')[1]-1,req.body.end_date.split('-')[2]).valueOf(),
         winning_cost: req.body.winning_cost,
+        enroll_cost: req.body.enroll_cost,
         status: ConstantJs.successStatus,
         created_at: moment().valueOf(),
         updated_at: moment().valueOf(),
@@ -47,6 +48,8 @@ module.exports.store = async function (req, res, next) {
     //         gameData.image ='';
     //     }
         gameData.save(function (error, data) {
+    console.log(error,"error--------")
+
             if (error) {
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             } else {
@@ -96,7 +99,7 @@ module.exports.list = async function (req,res, next) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
                         if (row.image && row.image.length > 0) {
-                            row.image = await userHelper.gameImage(row.image[0]);
+                            row.image[0] = await userHelper.gameImage(row.image[0]);
                         }
                         row.start_date = moment(row.start_date).format('DD-MM-YYYY');
                         row.end_date = moment(row.end_date).format('DD-MM-YYYY');
