@@ -76,6 +76,7 @@ module.exports.list = async function (req,res, next) {
         "description": "$description",
         "start_date": "$start_date",
         "winning_cost": "$winning_cost",
+        "enroll_cost": "$enroll_cost",
         "image": "$image",
         "end_date": "$end_date",
         "status": "$status",
