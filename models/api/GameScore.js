@@ -105,6 +105,7 @@ module.exports.getAllScoreOfUser = function (req,res, next) {
                         return new Promise(async function (resolve, reject) {
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            row.ranking = 1
                             resolve(row);
                         });
                     });
@@ -173,6 +174,7 @@ module.exports.getByDate = function (req,res, next) {
                                 }
                                 row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                                 row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+
                                 resolve(row);
                             });
                         });
@@ -218,6 +220,8 @@ module.exports.getByGameId = function (req,res, next) {
                             }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                            row.ranking = 1
+
                             resolve(row);
                         });
                     });

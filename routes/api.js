@@ -63,6 +63,11 @@ router.post('/game_score/byGameId', Auth.userLogin,GameScoreController.getByGame
 const PointsCalculationController = require('../controllers/admin/PointsCalculationController.js');
 router.post('/points_calculation/list', Auth.userLogin, PointsCalculationController.list);
 
+/*Wallet Request */ 
+const WalletRequestController = require('../controllers/admin/WalletRequestController.js');
+router.post('/wallet_request/store', Auth.userLogin, WalletRequestController.store);
+router.post('/wallet_request/list', Auth.userLogin, WalletRequestController.list);
+
 
 
 
