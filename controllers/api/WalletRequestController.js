@@ -1,4 +1,4 @@
-const WalletRequest = require('../../models/WalletRequest.js');
+const WalletRequest = require('../../models/api/WalletRequest.js');
 
 module.exports.store = async function (req, res, next) {
     WalletRequest.store(req, res, function (data) {
