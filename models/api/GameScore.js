@@ -215,8 +215,11 @@ module.exports.getByGameId = function (req,res, next) {
                 await data.reduce(function (promiesRes, row, index) {
                     return promiesRes.then(function (data_d) {
                         return new Promise(async function (resolve, reject) {
-                            if (row.user_avatar && row.user_avatar.length > 0) {
-                                row.user_avatar = await UserHelper.userAvatar(row.user_avatar[0]);
+                            if (row.userAvatar && row.userAvatar.length > 0) {
+                                row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                            }
+                            if( row.userAvatar && row.userAvatar == ''){
+                                row.userAvatar = ""
                             }
                             row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                             row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
