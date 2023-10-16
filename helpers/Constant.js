@@ -10,7 +10,7 @@ module.exports.successStatus = 1
 
 module.exports.errorStatus = 2
 
-module.exports.pendingStatus = 0
+module.exports.requestedStatus = 0
 
 module.exports.completeStatus = 1
 

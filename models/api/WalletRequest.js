@@ -27,7 +27,7 @@ module.exports.store = async function (req, res, next) {
     const WalletRequestData = new WalletRequest({
         user_id: req.body.user_id,
         amount: req.body.amount,
-        status: ConstantJs.successStatus,
+        status: ConstantJs.requestedStatus,
         created_at: moment.utc().valueOf(),
     });
     const user = await this.getById(req.body.user_id);
