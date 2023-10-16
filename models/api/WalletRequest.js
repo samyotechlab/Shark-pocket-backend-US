@@ -31,7 +31,6 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
     });
     const user = await this.getById(req.body.user_id);
-    console.log(user,"user-----")
     if(user){
        if(user.total_balance >= WalletRequestData.amount){
         WalletRequestData.save(function (error, data) {

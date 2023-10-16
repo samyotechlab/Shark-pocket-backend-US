@@ -93,6 +93,10 @@ router.post('/points_calculation/store',  Auth.adminLogin,PointsCalculationContr
 router.post('/points_calculation/update', Auth.adminLogin,PointsCalculationController.update);
 router.post('/points_calculation/list', Auth.adminLogin, PointsCalculationController.list);
 
+/*Withdraw request*/
+const WithdrawRequestController = require('../controllers/admin/WithdrawRequestController.js');
+router.get('/withdraw_request/list',  Auth.adminLogin,WithdrawRequestController.list);
+
 
 
 
