@@ -51,7 +51,7 @@ module.exports.credit = async function (req, res, next) {
             }
         });
     }else{
-        return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.bankAccount.not_found')}))
+        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.bankAccount.not_found')}))
     }
     
 };
