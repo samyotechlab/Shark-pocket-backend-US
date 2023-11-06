@@ -5,3 +5,9 @@ module.exports.list = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.getById = function (req, res, next) {
+    WalletRequest.getById(req.params._id, function (data) {
+        res.send(data);
+    });
+}

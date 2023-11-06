@@ -26,7 +26,6 @@ module.exports.store = async function (req, res, next) {
        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     }
     const today = moment().utc().valueOf()
-    // console.log(today,"today--------",new Date(req.body.start_date.split('/')[2],req.body.start_date.split('/')[1],req.body.start_date.split('/')[0]).valueOf(),new Date(req.body.end_date.split('/')[2],req.body.end_date.split('/')[1],req.body.end_date.split('/')[0]).valueOf())
     const gameData = new Game({
         title: req.body.title,
         description: req.body.description,
@@ -39,17 +38,7 @@ module.exports.store = async function (req, res, next) {
         created_at: moment().valueOf(),
         updated_at: moment().valueOf(),
     });
-    console.log(gameData,"gameData--------")
-
-    // if(gameData.start_date > today && gameData.end_date > today && gameData.start_date < gameData.end_date){
-    //     if(req.body.image && req.body.image_name){
-    //         gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path,req.body.image,req.body.image_name);
-    //     }else{
-    //         gameData.image ='';
-    //     }
         gameData.save(function (error, data) {
-    console.log(error,"error--------")
-
             if (error) {
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             } else {
@@ -57,16 +46,9 @@ module.exports.store = async function (req, res, next) {
 
             }
         });
-    // }
-    // else{
-    //     return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.game.date_invalid')}))
-    // }
 };
 
 module.exports.list = async function (req,res, next) {
-    // let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    // let perPage = locals.pages;
-    // let start = parseInt(page * perPage) - perPage;
     var s_data = {
         status: {$ne:2}
     };
@@ -86,8 +68,6 @@ module.exports.list = async function (req,res, next) {
     Game.aggregate([
         { $match: s_data },
         { $sort: { _id: -1 } },
-        // { $skip: Number(start) },
-        // { $limit: Number(perPage) },
         { $project: project },
     ], async function (err, data) {
         let total = await Game.aggregate([
@@ -106,8 +86,6 @@ module.exports.list = async function (req,res, next) {
                         row.end_date = moment(row.end_date).format('DD-MM-YYYY');
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-
-                        // row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
                         resolve(row);
                     });
                 });

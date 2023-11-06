@@ -54,3 +54,33 @@ module.exports.list = async function (req,res, next) {
         }
     });
 }
+
+module.exports.getById = function (_id,next) {
+    var s_data = {_id: mongoose.Types.ObjectId(_id)};
+    var project = {
+        "_id": "$_id",
+        "user_id": "$user_id",
+        "userName": "$_user.name",
+        "amount": "$amount",
+        "created_at": "$created_at",
+    };
+    WalletRequest.aggregate([
+        { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+        { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
+        { $match: s_data },
+        { $project: project },
+    ], async function (err, data) {
+            if(data && data.length > 0){
+                await data.reduce(function (promiesRes, row, index) {
+                    return promiesRes.then(function (data_d) {
+                        return new Promise(async function (resolve, reject) {
+                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                            resolve(row);
+                        });
+                    });
+                }, Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next(UtilJs.generateOutput(data[0],err));
+                });
+            }
+    });
+};

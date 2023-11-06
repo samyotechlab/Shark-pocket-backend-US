@@ -81,6 +81,7 @@ router.post('/game_score/byDate', Auth.adminLogin,GameScoreController.getByDate)
 const WalletController = require('../controllers/admin/WalletController.js');
 router.post('/wallet/transactionList', Auth.adminLogin, WalletController.list);
 
+
 /*Bank*/
 const BankAccountController = require('../controllers/admin/BankAccountController.js');
 router.post('/bank_account/byId', Auth.adminLogin, BankAccountController.getById);
@@ -96,6 +97,8 @@ router.post('/points_calculation/list', Auth.adminLogin, PointsCalculationContro
 /*Withdraw request*/
 const WithdrawRequestController = require('../controllers/admin/WithdrawRequestController.js');
 router.get('/withdraw_request/list',  Auth.adminLogin,WithdrawRequestController.list);
+router.get('/withdraw_request/byId/:_id', WithdrawRequestController.getById);
+
 
 
 
