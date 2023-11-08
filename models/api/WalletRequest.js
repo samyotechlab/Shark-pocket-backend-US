@@ -33,10 +33,14 @@ module.exports.store = async function (req, res, next) {
     const user = await this.getById(req.body.user_id);
     if(user){
        if(user.total_balance >= WalletRequestData.amount){
-        WalletRequestData.save(function (error, data) {
+        WalletRequestData.save(async function (error, data) {
             if (error) {
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
             } else {
+                await User.updateOne(
+                    { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+                    { $inc: { total_balance:  -Number(WalletRequestData.amount) } }
+                )
                 return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.walletRequest.success')}))
             }
         });
