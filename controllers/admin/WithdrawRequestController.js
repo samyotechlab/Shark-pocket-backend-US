@@ -11,3 +11,9 @@ module.exports.getById = function (req, res, next) {
         res.send(data);
     });
 }
+
+module.exports.reject = async function (req, res, next) {
+    WalletRequest.reject(req, res, function (data) {
+        res.send(data);
+    });
+};

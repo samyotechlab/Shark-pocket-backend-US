@@ -138,5 +138,7 @@ module.exports = {
   walletRequest:{
     success: "Wallet Request generate successfully",
     no_amount: "Wallet hasn't much balance",
+    reject: "Wallet Request cancelled successfully",
+
   },
 };

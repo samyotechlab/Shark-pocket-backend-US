@@ -97,7 +97,9 @@ router.post('/points_calculation/list', Auth.adminLogin, PointsCalculationContro
 /*Withdraw request*/
 const WithdrawRequestController = require('../controllers/admin/WithdrawRequestController.js');
 router.get('/withdraw_request/list',  Auth.adminLogin,WithdrawRequestController.list);
-router.get('/withdraw_request/byId/:_id', WithdrawRequestController.getById);
+router.get('/withdraw_request/byId/:_id', Auth.adminLogin,WithdrawRequestController.getById);
+router.post('/withdraw_request/reject', WithdrawRequestController.reject);
+
 
 
 

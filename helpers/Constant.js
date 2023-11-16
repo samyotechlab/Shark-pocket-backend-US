@@ -10,7 +10,11 @@ module.exports.successStatus = 1
 
 module.exports.errorStatus = 2
 
-module.exports.requestedStatus = 0
+module.exports.walletRequestedPending = 0
+
+module.exports.walletRequestedComplete = 1
+
+module.exports.walletRequestedReject = 2
 
 module.exports.completeStatus = 1
 

@@ -84,3 +84,30 @@ module.exports.getById = function (_id,next) {
             }
     });
 };
+
+module.exports.reject = async function (req,res, next) {
+   
+    const WalletRequestData = {
+        _id :req.body._id,
+        user_id :req.body.user_id,
+        amount:req.body.amount,
+        status: ConstantJs.walletRequestedReject,
+        updated_at: moment.utc().valueOf(),
+    }
+    WalletRequest.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, WalletRequestData,async function (err, data) {
+
+        if (err) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+        }
+        if (!data) {
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+        }
+        if(data){
+            await User.updateOne(
+                { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+                { $inc: { total_balance:  +Number(WalletRequestData.amount) } }
+            )
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.walletRequest.reject')}))
+        }
+    });
+};
