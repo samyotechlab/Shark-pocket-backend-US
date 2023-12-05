@@ -5,46 +5,47 @@ const CommonHelper = require('../../helpers/CommonHelper.js');
 const UserHelper = require('../../helpers/UserHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+const { check } = require('express-validator/check/validation-chain-builders.js');
 
-module.exports.getById = (user_id,ticket_id) => {
+module.exports.getById = (user_id, ticket_id) => {
     return new Promise(function (resolve, reject) {
-        GameScore.findOne({ user_id: mongoose.Types.ObjectId(user_id), ticket_id:mongoose.Types.ObjectId(ticket_id)}, async function (err, data) {
-            if(data){
+        GameScore.findOne({ user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id) }, async function (err, data) {
+            if (data) {
                 return resolve({
-                    "data":data,
-                    "flag":true
+                    "data": data,
+                    "flag": true
                 });
             }
             return resolve({
-                "data":data,
-                "flag":false
+                "data": data,
+                "flag": false
             });
-        }).sort({created_at: -1});
+        }).sort({ created_at: -1 });
     }
     );
 };
 
-module.exports.getCountByUserIdAndTicketId = (user_id,ticket_id) => {
+module.exports.getCountByUserIdAndTicketId = (user_id, ticket_id) => {
     return new Promise(function (resolve, reject) {
-        GameScore.count({ user_id: mongoose.Types.ObjectId(user_id), ticket_id:mongoose.Types.ObjectId(ticket_id), is_played: 0}, async function (err, data) {
+        GameScore.count({ user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id), is_played: 0 }, async function (err, data) {
             return resolve(data ? data : 0);
         });
     }
     );
 };
 
-module.exports.getPlayedCountByUserIdAndTicketId = (user_id,ticket_id) => {
+module.exports.getPlayedCountByUserIdAndTicketId = (user_id, ticket_id) => {
     return new Promise(function (resolve, reject) {
-        GameScore.count({ user_id: mongoose.Types.ObjectId(user_id), ticket_id:mongoose.Types.ObjectId(ticket_id), is_played: 1}, async function (err, data) {
+        GameScore.count({ user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id), is_played: 1 }, async function (err, data) {
             return resolve(data ? data : 0);
         });
     }
     );
 };
 
-module.exports.updateScoreByUserIdAndTicketId = (user_id,ticket_id) => {
+module.exports.updateScoreByUserIdAndTicketId = (user_id, ticket_id) => {
     return new Promise(function (resolve, reject) {
-        GameScore.updateMany({ user_id: mongoose.Types.ObjectId(user_id), ticket_id:mongoose.Types.ObjectId(ticket_id), is_played: 0}, {is_played:1}, async function (err, data) {
+        GameScore.updateMany({ user_id: mongoose.Types.ObjectId(user_id), ticket_id: mongoose.Types.ObjectId(ticket_id), is_played: 0 }, { is_played: 1 }, async function (err, data) {
             return resolve(data);
         });
     }
@@ -54,36 +55,79 @@ module.exports.updateScoreByUserIdAndTicketId = (user_id,ticket_id) => {
 module.exports.store = async function (req, res, next) {
     const isValid = GameScoreValidator.store(req.body);
     if (isValid.fails()) {
-       return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
     const GameScoreData = new GameScore({
         user_id: req.body.user_id,
         ticket_id: req.body.ticket_id,
         game_id: req.body.game_id,
         score: req.body.score,
-        wrong_selection: req.body.wrong_selection,
         right_selection: req.body.right_selection,
-        prime_number: req.body.prime_number,
-        pair_first_number: req.body.pair_first_number,
-        pair_second_number: req.body.pair_second_number,
-        status:ConstantJs.activeStatus,
+        wrong_selection: {
+            selected: req.body.wrong_selection.selected,
+            assignedScore: req.body.wrong_selection.assignedScore,
+            score: req.body.wrong_selection.score,
+        },
+        prime_number: {
+            selected: req.body.prime_number.selected,
+            assignedScore: req.body.prime_number.assignedScore,
+            score: req.body.prime_number.score,
+        },
+        pair_first_number: {
+            selected: req.body.pair_first_number.selected,
+            assignedScore: req.body.pair_first_number.assignedScore,
+            score: req.body.pair_first_number.score,
+        },
+        pair_second_number: {
+            selected: req.body.pair_second_number.selected,
+            assignedScore: req.body.pair_second_number.assignedScore,
+            score: req.body.pair_second_number.score,
+        },
+        single_digit: {
+            selected: req.body.single_digit.selected,
+            assignedScore: req.body.single_digit.assignedScore,
+            score: req.body.single_digit.score,
+        },
+        double_digit: {
+            selected: req.body.double_digit.selected,
+            assignedScore: req.body.double_digit.assignedScore,
+            score: req.body.double_digit.score,
+        },
+        triple_digit: {
+            selected: req.body.triple_digit.selected,
+            assignedScore: req.body.triple_digit.assignedScore,
+            score: req.body.triple_digit.score,
+        },
+        status: ConstantJs.activeStatus,
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
 
     });
+    const checkTotal = GameScoreData.prime_number.score + GameScoreData.pair_first_number.score + GameScoreData.pair_second_number.score + GameScoreData.single_digit.score + GameScoreData.double_digit.score + GameScoreData.triple_digit.score;
+    if (GameScoreData.score == checkTotal) {
+        GameScoreData.save(function (error, data) {
+            if (error) {
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+            } else {
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
 
-    GameScoreData.save(function (error, data) {
-        if (error) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-        } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.gameScore.add_success')}))
-
-        }
-    });
+            }
+        });
+    }
+    else {
+        GameScoreData.score = checkTotal;
+        GameScoreData.save(function (error, data) {
+            if (error) {
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+            } else {
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
+            }
+        });
+    }
 };
 
-module.exports.getAllScoreOfUser = function (req,res, next) {
-    var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
+module.exports.getAllScoreOfUser = function (req, res, next) {
+    var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -99,35 +143,38 @@ module.exports.getAllScoreOfUser = function (req,res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
-            if(data && data.length > 0){
-                await data.reduce(function (promiesRes, row, index) {
-                    return promiesRes.then(function (data_d) {
-                        return new Promise(async function (resolve, reject) {
-                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            row.ranking = 1
-                            resolve(row);
-                        });
+        if (data && data.length > 0) {
+
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        row.ranking = 1
+                        resolve(row);
                     });
-                }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}));
                 });
             }
-            else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-            }
+                ,
+                Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.loaded_success'), data: data }));
+                });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+        }
     });
 };
 
-module.exports.getByDate = function (req,res, next) {
+module.exports.getByDate = function (req, res, next) {
     let s_data = {};
 
     if (req.body.start_date && req.body.start_date != '' && req.body.end_date && req.body.end_date != '') {
         var start_date = moment(req.body.start_date, 'DD-MM-YYYY').startOf('day').format('x');
         var end_date = moment(req.body.end_date, 'DD-MM-YYYY').endOf('day').format('x');
-        let obj = { $and: [{ created_at: { $gte: parseInt(start_date) } }, { created_at: { $lte: parseInt(end_date) } }]};
-        
-        s_data = Object.assign(s_data,obj)
+        let obj = { $and: [{ created_at: { $gte: parseInt(start_date) } }, { created_at: { $lte: parseInt(end_date) } }] };
+
+        s_data = Object.assign(s_data, obj)
     }
     var project = {
         "_id": "$_id",
@@ -154,7 +201,7 @@ module.exports.getByDate = function (req,res, next) {
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
         { $project: project },
-        { $sort: { "score": -1} },
+        { $sort: { "score": -1 } },
     ], async function (err, data) {
         if (data.length > 0) {
             let total = await GameScore.aggregate([
@@ -164,32 +211,32 @@ module.exports.getByDate = function (req,res, next) {
             ]);
             total = total ? total.length : 0;
             await data.reduce(function (promiesRes, row, index) {
-                        return promiesRes.then(function (data_d) {
-                            return new Promise(async function (resolve, reject) {
-                                if (row.userAvatar && row.userAvatar.length > 0) {
-                                    row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
-                                }
-                                if( row.userAvatar && row.userAvatar == ''){
-                                    row.userAvatar = ""
-                                }
-                                row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                                row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        if (row.userAvatar && row.userAvatar.length > 0) {
+                            row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                        }
+                        if (row.userAvatar && row.userAvatar == '') {
+                            row.userAvatar = ""
+                        }
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
 
-                                resolve(row);
-                            });
-                        });
-                        
-                    }, Promise.resolve(null)).then(function (arrayOfResults) {
-                        return next(UtilJs.generateOutput(data,err,total));
-
+                        resolve(row);
                     });
+                });
+
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data, err, total));
+
+            });
             // return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
         }
     });
 };
 
-module.exports.getByGameId = function (req,res, next) {
-    var s_data = {game_id: mongoose.Types.ObjectId(req.body.game_id)};
+module.exports.getByGameId = function (req, res, next) {
+    var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -209,31 +256,31 @@ module.exports.getByGameId = function (req,res, next) {
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
         { $project: project },
-        { $sort : {score:-1} }
+        { $sort: { score: -1 } }
     ], async function (err, data) {
-            if(data && data.length > 0){
-                await data.reduce(function (promiesRes, row, index) {
-                    return promiesRes.then(function (data_d) {
-                        return new Promise(async function (resolve, reject) {
-                            if (row.userAvatar && row.userAvatar.length > 0) {
-                                row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
-                            }
-                            if( row.userAvatar && row.userAvatar == ''){
-                                row.userAvatar = ""
-                            }
-                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            row.ranking = 1
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        if (row.userAvatar && row.userAvatar.length > 0) {
+                            row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                        }
+                        if (row.userAvatar && row.userAvatar == '') {
+                            row.userAvatar = ""
+                        }
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        row.ranking = 1
 
-                            resolve(row);
-                        });
+                        resolve(row);
                     });
-                }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
                 });
-            }
-            else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.gameScore.not_found')}))
-            }
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data, err));
+            });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.gameScore.not_found') }))
+        }
     });
 };
