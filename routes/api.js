@@ -4,66 +4,67 @@ const Auth = require('../middleware/Auth');
 
 // /* Authentication */
 const AuthController = require('../controllers/api/AuthController');
-router.post('/signUp',AuthController.signUp);
-router.post('/login',AuthController.login);
-router.post('/sendOtp',AuthController.sendOtp);
-router.post('/verifyOtp',AuthController.verifyOtp);
-router.post('/verifyPasswordOtp',AuthController.verifyPasswordOtp);
-router.post('/editProfile', Auth.userLogin,AuthController.profileUpdate);
-router.post('/changePassword', Auth.userLogin,AuthController.changePasswordUpdate);
+router.post('/signUp', AuthController.signUp);
+router.post('/login', AuthController.login);
+router.post('/sendOtp', AuthController.sendOtp);
+router.post('/verifyOtp', AuthController.verifyOtp);
+router.post('/verifyPasswordOtp', AuthController.verifyPasswordOtp);
+router.post('/editProfile', Auth.userLogin, AuthController.profileUpdate);
+router.post('/changePassword', Auth.userLogin, AuthController.changePasswordUpdate);
 router.post('/forgetPassword', AuthController.forgetPasswordUpdate);
-router.get('/logout', Auth.userLogin,AuthController.logout);
-router.post('/generate_pin',AuthController.generatePin);
-router.post('/get_details', Auth.userLogin,AuthController.getDetails);
+router.get('/logout', Auth.userLogin, AuthController.logout);
+router.post('/generate_pin', AuthController.generatePin);
+router.post('/get_details', Auth.userLogin, AuthController.getDetails);
 
 /* State */
 const StateController = require('../controllers/api/StateController.js');
-router.get('/state/list',StateController.list);
+router.get('/state/list', StateController.list);
 
 /*Documents*/
 const DocumentsController = require('../controllers/api/DocumentsController.js');
-router.post('/documents/store',  Auth.userLogin,DocumentsController.store);
-router.post('/documents/update', Auth.userLogin,DocumentsController.update);
-router.post('/documents/byId', Auth.userLogin,DocumentsController.getById);
+router.post('/documents/store', Auth.userLogin, DocumentsController.store);
+router.post('/documents/update', Auth.userLogin, DocumentsController.update);
+router.post('/documents/byId', Auth.userLogin, DocumentsController.getById);
 
 /*Wallet*/
 const WalletController = require('../controllers/api/WalletController.js');
-router.post('/wallet/credit',  Auth.userLogin,WalletController.credit);
-router.post('/wallet/debit',  Auth.userLogin,WalletController.debit);
+router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
+router.post('/wallet/debit', Auth.userLogin, WalletController.debit);
 // router.post('/wallet/winnings',  Auth.userLogin,WalletController.winningStore);
 
 /*Bank Account*/
 const BankAccountController = require('../controllers/api/BankAccountController.js')
-router.post('/bank_account/store',  Auth.userLogin,BankAccountController.store);
-router.post('/bank_account/byId', Auth.userLogin,BankAccountController.getById);
-router.post('/bank_account/update', Auth.userLogin,BankAccountController.update);
+router.post('/bank_account/store', Auth.userLogin, BankAccountController.store);
+router.post('/bank_account/byId', Auth.userLogin, BankAccountController.getById);
+router.post('/bank_account/update', Auth.userLogin, BankAccountController.update);
 
 /* Purchase Ticket */
 const PurchaseController = require('../controllers/api/PurchaseController.js');
-router.post('/purchase_ticket/store', Auth.userLogin,PurchaseController.store);
+router.post('/purchase_ticket/store', Auth.userLogin, PurchaseController.store);
 // router.post('/purchase_ticket/delete', Auth.userLogin,PurchaseController.delete);
 // router.post('/purchase_ticket/update', Auth.userLogin,PurchaseController.update);
-router.post('/purchase_ticket/by_user_id', Auth.userLogin,PurchaseController.getById);
+router.post('/purchase_ticket/by_user_id', Auth.userLogin, PurchaseController.getById);
+router.post('/purchase_ticket/getUserActiveTicket', Auth.userLogin, PurchaseController.getUserActiveTickets);
+
 
 /*Ticket */
 const TicketController = require('../controllers/api/TicketController.js');
 router.post('/ticket/list', Auth.userLogin, TicketController.list);
-
 router.post('/ticket/getUserTicket', Auth.userLogin, TicketController.getUserTickets);
 
 /*Game Score */
 const GameScoreController = require('../controllers/api/GameScoreController.js');
 router.post('/game_score/store', Auth.userLogin, GameScoreController.store);
-router.post('/game_score/by_user_id', Auth.userLogin,GameScoreController.getAllScoreOfUser);
-router.post('/game_score/byDate', Auth.userLogin,GameScoreController.getByDate);
-router.post('/game_score/byGameId', Auth.userLogin,GameScoreController.getByGameId);
+router.post('/game_score/by_user_id', Auth.userLogin, GameScoreController.getAllScoreOfUser);
+router.post('/game_score/byDate', Auth.userLogin, GameScoreController.getByDate);
+router.post('/game_score/byGameId', Auth.userLogin, GameScoreController.getByGameId);
 
 
 /*Points Calculation*/
 const PointsCalculationController = require('../controllers/admin/PointsCalculationController.js');
 router.post('/points_calculation/list', Auth.userLogin, PointsCalculationController.list);
 
-/*Wallet Request */ 
+/*Wallet Request */
 const WalletRequestController = require('../controllers/api/WalletRequestController.js');
 router.post('/wallet_request/store', Auth.userLogin, WalletRequestController.store);
 router.post('/wallet_request/list', Auth.userLogin, WalletRequestController.list);
