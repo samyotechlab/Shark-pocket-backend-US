@@ -44,7 +44,6 @@ module.exports.store = async function (req, res, next) {
         created_at: moment().valueOf(),
         updated_at: moment().valueOf(),
     });
-    console.log(respUpload.files.image, "respUpload.files.image--")
     if (respUpload.files && respUpload.files.image && respUpload.files.image[0].filename !== undefined && respUpload.files.image !== '') {
         gameData.image = respUpload.files.image[0].filename;
     }

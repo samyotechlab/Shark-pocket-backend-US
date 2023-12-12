@@ -69,11 +69,11 @@ module.exports = {
     success_deactive: "Game deactivated successfully",
     date_invalid: "Date range is invalid",
   },
-  notification:{
+  notification: {
     add_success: "Notification added successfully",
     broadcast_success: "Broadcast added successfully",
   },
-  pointsCategory:{
+  pointsCategory: {
     add_success: "Points Category added successfully",
     not_found: "Points Category not found",
     add_success: "Points Category added successfully",
@@ -81,7 +81,7 @@ module.exports = {
     success_active: "Points Category activated successfully",
     success_deactive: "Points Category deactivated successfully",
   },
-  bankAccount:{
+  bankAccount: {
     add_success: "Bank Account added successfully",
     not_found: "Bank Account not found",
     add_success: "Bank Account added successfully",
@@ -89,7 +89,7 @@ module.exports = {
     success_active: "Bank Account activated successfully",
     success_deactive: "Bank Account deactivated successfully",
   },
-  documents:{
+  documents: {
     add_success: "Documents added successfully",
     not_found: "Documents not found",
     add_success: "Documents added successfully",
@@ -97,10 +97,10 @@ module.exports = {
     success_active: "Documents activated successfully",
     success_deactive: "Documents deactivated successfully",
   },
-  wallet:{
+  wallet: {
     credit: "Amount credit successfully",
     debit: "Amount debit successfully",
-    not_found: "Transaction not found",    
+    not_found: "Transaction not found",
     insufficient: "Wallet has insufficient balance",
     add_success: "Amount added successfully",
     update_success: "Amount updated successfully",
@@ -135,10 +135,11 @@ module.exports = {
     success_active: "Points Calculation activated successfully",
     success_deactive: "Points Calculation deactivated successfully",
   },
-  walletRequest:{
+  walletRequest: {
     success: "Wallet Request generate successfully",
     no_amount: "Wallet hasn't much balance",
     reject: "Wallet Request cancelled successfully",
+    approve: "Wallet Request approved successfully",
 
   },
 };

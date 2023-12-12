@@ -16,6 +16,8 @@ module.exports.walletRequestedComplete = 1
 
 module.exports.walletRequestedReject = 2
 
+module.exports.walletRequestedApprove = 5
+
 module.exports.completeStatus = 1
 
 module.exports.oneToOne = 10001

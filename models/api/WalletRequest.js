@@ -22,39 +22,40 @@ module.exports.store = async function (req, res, next) {
 
     const isValid = WalletRequestValidator.store(req.body);
     if (isValid.fails()) {
-       return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
     const WalletRequestData = new WalletRequest({
         user_id: req.body.user_id,
         amount: req.body.amount,
+        paying_amount: 0,
         status: ConstantJs.walletRequestedPending,
         created_at: moment.utc().valueOf(),
     });
     const user = await this.getById(req.body.user_id);
-    if(user){
-       if(user.total_balance >= WalletRequestData.amount){
-        WalletRequestData.save(async function (error, data) {
-            if (error) {
-                return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
-            } else {
-                await User.updateOne(
-                    { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-                    { $inc: { total_balance:  -Number(WalletRequestData.amount) } }
-                )
-                return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.walletRequest.success')}))
-            }
-        });
-       }
-       else{
-        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.walletRequest.no_amount')}))
-       }
-    } else{
-        return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.user.not_found')}))
+    if (user) {
+        if (user.total_balance >= WalletRequestData.amount) {
+            WalletRequestData.save(async function (error, data) {
+                if (error) {
+                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                } else {
+                    await User.updateOne(
+                        { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+                        { $inc: { total_balance: -Number(WalletRequestData.amount) } }
+                    )
+                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.success') }))
+                }
+            });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.walletRequest.no_amount') }))
+        }
+    } else {
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.user.not_found') }))
     }
 };
 
 
-module.exports.list = async function (req,res, next) {
+module.exports.list = async function (req, res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
@@ -78,9 +79,9 @@ module.exports.list = async function (req,res, next) {
         let total = await WalletRequest.aggregate([
             { $match: s_data },
             { $project: project },
-        ]);       
+        ]);
         total = total ? total.length : 0;
-        if(data && data.length > 0){
+        if (data && data.length > 0) {
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
@@ -89,13 +90,13 @@ module.exports.list = async function (req,res, next) {
                         resolve(row);
                     });
                 });
-            }, 
-            Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total});
-            });
+            },
+                Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
+                });
         }
-        else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.loaded_success'), totalRecords: 0}))
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.loaded_success'), totalRecords: 0 }))
         }
     });
 }

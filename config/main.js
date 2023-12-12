@@ -16,15 +16,20 @@ module.exports = (port) => {
             path: baseURL + 'public/uploads/user/',
             default_path: baseURL + 'public/assets/images/blank-img.png'
         },
-        documents_image:{
+        documents_image: {
             base_path: './public/uploads/documents/',
             path: baseURL + 'public/uploads/documents/',
             default_path: baseURL + 'public/assets/images/blank-img.png'
         },
-        game_image:{
+        game_image: {
             base_path: './public/uploads/game/',
             path: baseURL + 'public/uploads/game/',
             default_path: baseURL + 'public/assets/images/blank-img.png'
+        },
+        payment_image: {
+            base_path: './public/uploads/payment/',
+            path: baseURL + 'public/uploads/payment/',
+            // default_path: baseURL + 'public/assets/images/blank-img.png'
         },
     };
     return config;
