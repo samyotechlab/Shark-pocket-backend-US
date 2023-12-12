@@ -126,8 +126,8 @@ module.exports.store = async function (req, res, next) {
     }
 };
 
-module.exports.getAllScoreOfUser = function (req, res, next) {
-    var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
+module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
+    var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id), game_id: mongoose.Types.ObjectId(req.body.game_id) };
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -138,6 +138,41 @@ module.exports.getAllScoreOfUser = function (req, res, next) {
         "status": "$status",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
+        "wrong_selection": {
+            "selected": "$wrong_selection.selected",
+            "assignedScore": "$wrong_selection.assignedScore",
+            "score": "$wrong_selection.score",
+        },
+        "prime_number": {
+            "selected": "$prime_number.selected",
+            "assignedScore": "$prime_number.assignedScore",
+            "score": "$prime_number.score",
+        },
+        "pair_first_number": {
+            "selected": "$pair_first_number.selected",
+            "assignedScore": "$pair_first_number.assignedScore",
+            "score": "$pair_first_number.score",
+        },
+        "pair_second_number": {
+            "selected": "$pair_second_number.selected",
+            "assignedScore": "$pair_second_number.assignedScore",
+            "score": "$pair_second_number.score",
+        },
+        "single_digit": {
+            "selected": "$single_digit.selected",
+            "assignedScore": "$single_digit.assignedScore",
+            "score": "$single_digit.score",
+        },
+        "double_digit": {
+            "selected": "$double_digit.selected",
+            "assignedScore": "$double_digit.assignedScore",
+            "score": "$double_digit.score",
+        },
+        "triple_digit": {
+            "selected": "$triple_digit.selected",
+            "assignedScore": "$triple_digit.assignedScore",
+            "score": "$triple_digit.score",
+        },
     };
     GameScore.aggregate([
         { $match: s_data },
@@ -157,11 +192,11 @@ module.exports.getAllScoreOfUser = function (req, res, next) {
             }
                 ,
                 Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.loaded_success'), data: data }));
+                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: data }));
                 });
         }
         else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.not_found') }))
         }
     });
 };
