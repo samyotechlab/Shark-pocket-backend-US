@@ -1,5 +1,3 @@
-const Game = require("../../models/schemas/Game");
-
 module.exports = {
   loaded_success: "Successfully Loaded",
   update_success: "Successfully Loaded",

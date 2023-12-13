@@ -29,6 +29,7 @@ module.exports.list = async function (req, res, next) {
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
         // { $match: s_data },
         { $sort: { created_at: -1 } },
+        { $sort: { status: 1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
         { $project: project },
@@ -64,6 +65,7 @@ module.exports.getById = function (_id, next) {
         "_id": "$_id",
         "user_id": "$user_id",
         "user_name": "$_user.name",
+        "user_total_balance": "$_user.total_balance",
         "amount": "$amount",
         "created_at": "$created_at",
     };

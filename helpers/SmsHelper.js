@@ -1,15 +1,20 @@
-const ConfigHelper = require('./ConfigHelper');
+const Axios = require('axios')
+// const apiUrl = `https://www.fast2sms.com/dev/bulkV2?authorization= ${process.env.FAST_TO_SMS_API_KEY}&route=q&message=Test&flash=0&numbers=9752759575`
 
-module.exports.sendOTP = async function(code,mobile_no, msg, next){
+
+module.exports.sendSms = async function (mobile_no, msg) {
     if (locals.isLive == 1) {
-        var msg91_api_key = await ConfigHelper.getConfigValue('msg91_api_key');
-        var msg91_sender_id = await ConfigHelper.getConfigValue('msg91_sender_id');
-        var msg91_route_no = await ConfigHelper.getConfigValue('msg91_route_no');
-        var msg91 = require("msg91")(msg91_api_key, msg91_sender_id, msg91_route_no);
-        msg91.send(code + mobile_no, msg, function (err, response) {
-            next(true)
-        });
+        const url = `https://www.fast2sms.com/dev/bulkV2?authorization= ${process.env.FAST_TO_SMS_API_KEY}&route=q&message=${msg}&flash=0&numbers=${mobile_no}`;
+        Axios.get(url)
+            .then(response => {
+                console.log('API Response:', response.data);
+            })
+            .catch(error => {
+                console.error('Error making API call:', error.message);
+            });
+        return (true)
+
     } else {
-        next(true)
+        return (true)
     }
 }

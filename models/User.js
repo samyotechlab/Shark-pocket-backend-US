@@ -12,9 +12,9 @@ const jwt = require('jsonwebtoken');
 
 
 
-module.exports.list = async function (req,res, next) {
+module.exports.list = async function (req, res, next) {
     var s_data = {
-        status: {$ne:2}
+        status: { $ne: 2 },
     };
     var project = {
         "_id": "$_id",
@@ -38,38 +38,38 @@ module.exports.list = async function (req,res, next) {
         let total = await User.aggregate([
             { $match: s_data },
             { $project: project },
-        ]);       
+        ]);
         total = total ? total.length : 0;
-        if(data && data.length > 0){
+        if (data && data.length > 0) {
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
                         if (row.avatar && row.avatar.length > 0) {
-                                row.avatar = await UserHelper.userAvatar(row.avatar[0]);
+                            row.avatar = await UserHelper.userAvatar(row.avatar[0]);
                         }
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        
+
                         resolve(row);
                     });
                 });
-            }, 
-            Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
-            });
+            },
+                Promise.resolve(null)).then(function (arrayOfResults) {
+                    return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
+                });
         }
     });
 }
 
-module.exports.delete = function (req,res, next) {
-    User.updateOne({_id:req.body._id},{status:ConstantJs.deleteStatus},function(err){
+module.exports.delete = function (req, res, next) {
+    User.updateOne({ _id: req.body._id }, { status: ConstantJs.deleteStatus }, function (err) {
         return next(UtilJs.delete(err));
     }
     );
 };
 
-module.exports.getById = function (_id,next) {
-    var s_data = {_id: mongoose.Types.ObjectId(_id)};
+module.exports.getById = function (_id, next) {
+    var s_data = { _id: mongoose.Types.ObjectId(_id) };
     var project = {
         "_id": "$_id",
         "name": "$name",
@@ -89,32 +89,32 @@ module.exports.getById = function (_id,next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
-            if(data && data.length > 0){
-                await data.reduce(function (promiesRes, row, index) {
-                    return promiesRes.then(function (data_d) {
-                        return new Promise(async function (resolve, reject) {
-                            if (row.avatar && row.avatar.length > 0) {
-                                row.avatar = await UserHelper.userAvatar(row.avatar[0]);
-                            }
-                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            // if (row.image && row.image.length > 0) {
-                            //     row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
-                            // }
-                            resolve(row);
-                        });
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        if (row.avatar && row.avatar.length > 0) {
+                            row.avatar = await UserHelper.userAvatar(row.avatar[0]);
+                        }
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        // if (row.image && row.image.length > 0) {
+                        //     row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
+                        // }
+                        resolve(row);
                     });
-                }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data[0],err));
                 });
-            }
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data[0], err));
+            });
+        }
     });
 };
 
 
-module.exports.isVerified = async function(req, next) {
-    const data  = await User.findById({_id:req.body._id});
-    User.updateOne({_id:req.body._id},{is_verified: data.is_verified == 1 ? 0 : 1},function(err){
+module.exports.isVerified = async function (req, next) {
+    const data = await User.findById({ _id: req.body._id });
+    User.updateOne({ _id: req.body._id }, { is_verified: data.is_verified == 1 ? 0 : 1 }, function (err) {
         return next(UtilJs.changeStatus(err));
     }
     );

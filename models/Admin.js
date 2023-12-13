@@ -19,10 +19,10 @@ module.exports.login = function (req, res, next) {
     };
     Admin.findOne().where(where).then(async function (data, err) {
         if (err) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
         }
         if (!data) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')}))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
         }
         var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
         var token = jwt.sign({
@@ -32,9 +32,9 @@ module.exports.login = function (req, res, next) {
             var id = (data._id);
             req.session.admin = data;
             CommonHelper.sessionrefresh(req);
-            return next(UtilJs.returnJson({status:ConstantJs.successStatus, message:trans.lang('message.success_login'),token: token,data:data}))
+            return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.user.success_login'), token: token, data: data }))
         } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')}))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
         }
     });
 };
