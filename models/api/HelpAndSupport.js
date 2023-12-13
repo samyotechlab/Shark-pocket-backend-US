@@ -15,7 +15,7 @@ module.exports.store = async function (req, res, next) {
         user_id: req.body.user_id,
         title: req.body.title,
         description: req.body.description,
-        status: ConstantJs.successStatus,
+        status: ConstantJs.walletRequestedPending,
         created_at: moment.utc().valueOf(),
     });
     HelpAndSupportData.save(async function (error, data) {

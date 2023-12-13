@@ -53,3 +53,11 @@ module.exports.list = async function (req, res, next) {
         }
     });
 }
+
+module.exports.status = async function (req, next) {
+    const data = await HelpAndSupport.findById({ _id: req.body._id });
+    HelpAndSupport.updateOne({ _id: req.body._id }, { status: data.status == 1 ? 0 : 1 }, function (err, data) {
+        return next(UtilJs.changeStatus(err));
+    }
+    );
+};

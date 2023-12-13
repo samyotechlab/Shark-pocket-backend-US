@@ -104,6 +104,8 @@ router.post('/withdraw_request/approve', WithdrawRequestController.approve);
 /*HelpAndSupport Request */
 const HelpAndSupportRequestController = require('../controllers/admin/HelpAndSupportRequestController.js');
 router.post('/helpAndSupport_request/list', Auth.adminLogin, HelpAndSupportRequestController.list);
+router.post('/helpAndSupport_request/status', Auth.adminLogin, HelpAndSupportRequestController.status);
+
 
 
 

@@ -5,3 +5,9 @@ module.exports.list = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.status = function (req, res) {
+    HelpAndSupport.status(req, function (data) {
+        res.send(data);
+    });
+};
