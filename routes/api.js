@@ -69,6 +69,11 @@ const WalletRequestController = require('../controllers/api/WalletRequestControl
 router.post('/wallet_request/store', Auth.userLogin, WalletRequestController.store);
 router.post('/wallet_request/list', Auth.userLogin, WalletRequestController.list);
 
+/*HelpAndSupport Request */
+const HelpAndSupportRequestController = require('../controllers/api/HelpAndSupportRequestController.js');
+router.post('/helpAndSupport_request/store', Auth.userLogin, HelpAndSupportRequestController.store);
+router.post('/helpAndSupport_request/list', Auth.userLogin, HelpAndSupportRequestController.list);
+
 
 
 

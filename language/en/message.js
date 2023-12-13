@@ -138,6 +138,10 @@ module.exports = {
     no_amount: "Wallet hasn't much balance",
     reject: "Wallet Request cancelled successfully",
     approve: "Wallet Request approved successfully",
-
+  },
+  helpAndSupport: {
+    success: "Request generate successfully",
+    reject: "Wallet Request cancelled successfully",
+    approve: "Wallet Request approved successfully",
   },
 };
