@@ -16,6 +16,7 @@ module.exports.list = async function (req, res, next) {
         "_id": "$_id",
         "user_id": "$user_id",
         "user_name": "$_user.name",
+        "user_mobile": "$_user.mobile",
         "title": "$title",
         "description": "$description",
         "status": "$status",
