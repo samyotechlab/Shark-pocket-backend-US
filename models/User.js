@@ -13,9 +13,23 @@ const jwt = require('jsonwebtoken');
 
 
 module.exports.list = async function (req, res, next) {
-    var s_data = {
-        status: { $ne: 2 },
-    };
+    let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
+    let perPage = locals.pages;
+    let start = parseInt(page * perPage) - perPage;
+    if (req.body.search) {
+        s_data = {
+            status: { $ne: 2 },
+            $or: [
+                { 'mobile': Number(req.body.search) },
+                { 'name': req.body.search }
+            ]
+        };
+    }
+    else {
+        var s_data = {
+            status: { $ne: 2 },
+        };
+    }
     var project = {
         "_id": "$_id",
         "name": "$name",
@@ -34,6 +48,8 @@ module.exports.list = async function (req, res, next) {
         { $match: s_data },
         { $sort: { _id: -1 } },
         { $project: project },
+        { $skip: Number(start) },
+        { $limit: Number(perPage) },
     ], async function (err, data) {
         let total = await User.aggregate([
             { $match: s_data },

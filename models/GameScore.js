@@ -63,13 +63,13 @@ module.exports.list = async function (req, res, next) {
         "updated_at": "$updated_at",
     };
     GameScore.aggregate([
+        { $match: s_data },
         { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
         { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
-        { $match: s_data },
         { $sort: { _id: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
