@@ -127,6 +127,7 @@ module.exports.getById = function (_id, next) {
         "description": "$description",
         "start_date": "$start_date",
         "winning_cost": "$winning_cost",
+        "enroll_cost": "$enroll_cost",
         "image": "$image",
         "end_date": "$end_date",
         "status": "$status",
@@ -148,9 +149,6 @@ module.exports.getById = function (_id, next) {
                         row.end_date = moment(row.end_date).format('DD-MM-YYYY');
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        // if (row.image && row.image.length > 0) {
-                        //     row.image = row.image && row.image.length > 0 ? row.image.map((img)=> env.BASE_URL + `public/uploads/game/${img}`):[]
-                        // }
                         resolve(row);
                     });
                 });
