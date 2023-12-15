@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const moment = require('moment-timezone');
 const User = require('../models/User');
+const customId = require("custom-id");
 
 module.exports.generatePassword = function (length = 8) {
     var charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
@@ -19,6 +20,10 @@ module.exports.generateCode = function (length = 6) {
         retVal += charset.charAt(Math.floor(Math.random() * n));
     }
     return retVal;
+}
+
+module.exports.generateCustomId = function () {
+    return customId({});
 }
 
 module.exports.generatePinCode = function (length = 4) {

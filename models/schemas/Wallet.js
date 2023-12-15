@@ -8,7 +8,7 @@ const WalletSchema = mongoose.Schema({
     total_balance: { type: Number, required: false },
     transaction_id: { type: String, required: false },
     transaction_note: { type: String, required: false },
-    type: { type: Number, required: false },
+    type: { type: Number, required: false }, //0 Debit, 1 Credit,
     status: { type: Number, required: false },
     created_at: { type: Number, required: false },
     created_by: { type: String, required: false },

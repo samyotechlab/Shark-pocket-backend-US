@@ -149,6 +149,8 @@ module.exports.isVerified = async function (req, next) {
 
 
 
+
+
 // module.exports.getById = function (id) {
 //     return new Promise(function (resolve, reject) {
 //         User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {

@@ -80,6 +80,7 @@ router.post('/game_score/byDate', Auth.adminLogin, GameScoreController.getByDate
 /*Wallet*/
 const WalletController = require('../controllers/admin/WalletController.js');
 router.post('/wallet/transactionList', Auth.adminLogin, WalletController.list);
+router.post('/wallet/addUserBalance', Auth.adminLogin, WalletController.addUserBalance);
 
 
 /*Bank*/
