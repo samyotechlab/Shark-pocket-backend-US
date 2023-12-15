@@ -63,7 +63,7 @@ module.exports.store = async function (req, res, next) {
         user_id: req.body.user_id,
         ticket_id: req.body.ticket_id,
         game_id: req.body.game_id,
-        transaction_id: req.body.transaction_id,
+        transaction_id: CommonHelper.generateCustomId(),
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
         status: ConstantJs.activeStatus

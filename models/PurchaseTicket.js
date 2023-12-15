@@ -6,8 +6,8 @@ const UtilJs = require('../helpers/Util.js');
 const { use } = require('../routes/api');
 
 
-module.exports.getById = function (req,res, next) {
-    var s_data = {game_id: mongoose.Types.ObjectId(req.body.game_id)};
+module.exports.getById = function (req, res, next) {
+    var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -32,27 +32,27 @@ module.exports.getById = function (req,res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
-            if(data && data.length > 0){
-                await data.reduce(function (promiesRes, row, index) {
-                    return promiesRes.then(function (data_d) {
-                        return new Promise(async function (resolve, reject) {
-                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            resolve(row);
-                        });
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        resolve(row);
                     });
-                }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
                 });
-            }
-            else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.not_found')}))
-            }
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data, err));
+            });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.purchaseTicket.not_found') }))
+        }
     });
 };
 
-module.exports.getByUserId = function (req,res, next) {
-    var s_data = {user_id: mongoose.Types.ObjectId(req.body.user_id)};
+module.exports.getByUserId = function (req, res, next) {
+    var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
     var project = {
         "_id": "$_id",
         "game_id": "$game_id",
@@ -73,24 +73,26 @@ module.exports.getByUserId = function (req,res, next) {
         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
+        { $sort: { created_at: -1 } },
+
         { $project: project },
     ], async function (err, data) {
-            if(data && data.length > 0){
-                await data.reduce(function (promiesRes, row, index) {
-                    return promiesRes.then(function (data_d) {
-                        return new Promise(async function (resolve, reject) {
-                            row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                            row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                            row.ticketPurchase = moment(row.ticketPurchase).format('DD-MM-YYYY');
-                            resolve(row);
-                        });
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        row.ticketPurchase = moment(row.ticketPurchase).format('DD-MM-YYYY');
+                        resolve(row);
                     });
-                }, Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next(UtilJs.generateOutput(data,err));
                 });
-            }
-            else{
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.not_found'),totalRecords: 0}))
-            }
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data, err));
+            });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.purchaseTicket.not_found'), totalRecords: 0 }))
+        }
     });
 };

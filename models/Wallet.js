@@ -85,6 +85,7 @@ module.exports.addUserBalance = async function (req, res, next) {
         transaction_id: CommonHelper.generateCustomId(),
         user_id: req.body.user_id,
         transaction_amount: req.body.transaction_amount,
+        transaction_note: ConstantJs.credit_transaction_note,
         type: 1, // 1 credit
         status: ConstantJs.successStatus,
         created_at: moment.utc().valueOf(),
