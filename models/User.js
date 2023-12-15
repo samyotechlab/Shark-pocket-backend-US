@@ -16,12 +16,14 @@ module.exports.list = async function (req, res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, 'i');
     if (req.body.search) {
         s_data = {
             status: { $ne: 2 },
             $or: [
-                { 'mobile': Number(req.body.search) },
-                { 'name': req.body.search }
+                { 'mobile': nameSearchRegex },
+                { 'name': nameSearchRegex }
             ]
         };
     }
