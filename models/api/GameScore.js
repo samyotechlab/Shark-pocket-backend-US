@@ -319,3 +319,71 @@ module.exports.getByGameId = function (req, res, next) {
         }
     });
 };
+
+module.exports.getPlayedGamesByUserId = function (req, res, next) {
+    var s_data = {
+        user_id: mongoose.Types.ObjectId(req.body.user_id),
+    };
+
+    var project = {
+        "_id": "$_id",
+        "user_id": "$user_id",
+        "user_name": "$_user.name",
+        "userAvatar": "$_user.avatar",
+        "game_id": "$game_id",
+        "ticket_id": "$ticket_id",
+        "ticket_price": "$ticket_price",
+        "entries": "$entries",
+        "status": "$status",
+        "score": "$score",
+        "created_at": "$created_at",
+        "updated_at": "$updated_at",
+    };
+    GameScore.aggregate([
+        { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+        { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
+        { $match: s_data },
+        {
+            $group: {
+                _id: "$game_id",
+                user_id: { $first: "$user_id" },
+                user_name: { $first: "$_user.name" },
+                userAvatar: { $first: { $ifNull: ["$_user.avatar", ""] } },
+                ticket_id: { $first: "$ticket_id" },
+                ticket_price: { $first: "$ticket_price" },
+                entries: { $first: "$entries" },
+                status: { $first: "$status" },
+                score: { $first: "$score" },
+                created_at: { $first: "$created_at" },
+                updated_at: { $first: "$updated_at" },
+            },
+        },
+        { $project: project },
+        { $sort: { score: -1 } }
+    ], async function (err, data) {
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        if (row.userAvatar && row.userAvatar.length > 0) {
+                            row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                        }
+                        if (row.userAvatar && row.userAvatar == '') {
+                            row.userAvatar = ""
+                        }
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        row.ranking = 1
+
+                        resolve(row);
+                    });
+                });
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data, err));
+            });
+        }
+        else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.gameScore.not_found') }))
+        }
+    });
+};

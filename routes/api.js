@@ -58,6 +58,7 @@ router.post('/game_score/store', Auth.userLogin, GameScoreController.store);
 router.post('/game_score/by_user_id_and_game_id', Auth.userLogin, GameScoreController.getScoreByUserIdAndGameId);
 router.post('/game_score/byDate', Auth.userLogin, GameScoreController.getByDate);
 router.post('/game_score/byGameId', Auth.userLogin, GameScoreController.getByGameId);
+router.post('/game_score/getPlayedGamesByUserId', Auth.userLogin, GameScoreController.getPlayedGamesByUserId);
 
 
 /*Points Calculation*/

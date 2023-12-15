@@ -24,3 +24,9 @@ module.exports.getByGameId = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.getPlayedGamesByUserId = async function (req, res, next) {
+    GameScore.getPlayedGamesByUserId(req, res, function (data) {
+        res.send(data);
+    });
+};
