@@ -4,6 +4,7 @@ const WalletSchema = require('../schemas/Wallet');
 const User = require('../schemas/User');
 const PurchaseTicketValidator = require('./validators/PurchaseTicketValidator');
 const UserModel = require('./User')
+const UserHelper = require('../../helpers/UserHelper.js');
 // const Wallet = require('./Wallet')
 const CommonHelper = require('../../helpers/CommonHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
@@ -171,6 +172,7 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
         "entries": "$entries",
         "game_id": "$game_id",
         "game_title": "$_game.title",
+        "game_image": "$_game.image",
         "ticket_id": "$ticket_id",
         "ticket_title": "$_ticket.title",
         "ticket_entries": "$_ticket.entries",
@@ -198,6 +200,12 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
+                        if (row.game_image && row.game_image.length > 0) {
+                            row.game_image = await UserHelper.gameImage(row.game_image); // Assuming you pass the correct argument to game_image function
+                        }
+                        if (row.game_image && row.game_image == '') {
+                            row.game_image = ""
+                        }
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
 

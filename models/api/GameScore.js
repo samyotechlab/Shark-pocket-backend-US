@@ -328,48 +328,39 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
-        "user_name": "$_user.name",
-        "userAvatar": "$_user.avatar",
         "game_id": "$game_id",
-        "ticket_id": "$ticket_id",
-        "ticket_price": "$ticket_price",
-        "entries": "$entries",
+        "game_title": "$game.title",
+        "game_image": "$game.image",
         "status": "$status",
-        "score": "$score",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
     };
+
     GameScore.aggregate([
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "game" } },
+        { $unwind: { "path": "$game", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
+        { $sort: { score: -1 } },
         {
             $group: {
                 _id: "$game_id",
+                game: { $first: "$game" },
                 user_id: { $first: "$user_id" },
-                user_name: { $first: "$_user.name" },
-                userAvatar: { $first: { $ifNull: ["$_user.avatar", ""] } },
-                ticket_id: { $first: "$ticket_id" },
-                ticket_price: { $first: "$ticket_price" },
-                entries: { $first: "$entries" },
-                status: { $first: "$status" },
-                score: { $first: "$score" },
-                created_at: { $first: "$created_at" },
-                updated_at: { $first: "$updated_at" },
             },
         },
         { $project: project },
-        { $sort: { score: -1 } }
     ], async function (err, data) {
         if (data && data.length > 0) {
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
-                        if (row.userAvatar && row.userAvatar.length > 0) {
-                            row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+                        if (row.game_image && row.game_image.length > 0) {
+                            row.game_image = await UserHelper.gameImage(row.game_image); // Assuming you pass the correct argument to game_image function
                         }
-                        if (row.userAvatar && row.userAvatar == '') {
-                            row.userAvatar = ""
+                        if (row.game_image && row.game_image == '') {
+                            row.game_image = ""
                         }
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
@@ -387,3 +378,66 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
         }
     });
 };
+
+
+// module.exports.getPlayedGamesByUserId = function (req, res, next) {
+//     var s_data = {
+//         user_id: mongoose.Types.ObjectId(req.body.user_id),
+//     };
+
+//     var project = {
+//         "_id": "$_id",
+//         "user_id": "$user_id",
+//         "game_id": "$game_id",
+//         "game_title": "$_game.title",
+//         "game_image": "$_game.image",
+//         "status": "$status",
+//         "created_at": "$created_at",
+//         "updated_at": "$updated_at",
+//     };
+//     GameScore.aggregate([
+//         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
+//         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
+//         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
+//         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": true } },
+//         { $match: s_data },
+//         {
+//             $group: {
+//                 _id: "$game_id",
+//                 game_title: { $first: "$_game.title" },
+//                 game_image: { $first: { $ifNull: ["$_game.image", ""] } },
+//                 user_id: { $first: "$user_id" },
+//                 status: { $first: "$status" },
+//                 created_at: { $first: "$created_at" },
+//                 updated_at: { $first: "$updated_at" },
+//             },
+//         },
+//         { $project: project },
+//         { $sort: { score: -1 } }
+//     ], async function (err, data) {
+//         if (data && data.length > 0) {
+//             await data.reduce(function (promiesRes, row, index) {
+//                 return promiesRes.then(function (data_d) {
+//                     return new Promise(async function (resolve, reject) {
+//                         if (row.game_image && row.game_image.length > 0) {
+//                             row.game_image = await UserHelper.game_image(row.game_image[0]);
+//                         }
+//                         if (row.game_image && row.game_image == '') {
+//                             row.game_image = ""
+//                         }
+//                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+//                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+//                         row.ranking = 1
+
+//                         resolve(row);
+//                     });
+//                 });
+//             }, Promise.resolve(null)).then(function (arrayOfResults) {
+//                 return next(UtilJs.generateOutput(data, err));
+//             });
+//         }
+//         else {
+//             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.gameScore.not_found') }))
+//         }
+//     });
+// };
