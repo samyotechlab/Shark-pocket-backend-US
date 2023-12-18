@@ -266,6 +266,8 @@ module.exports.getByDate = function (req, res, next) {
 
             });
             // return next({ status: 1, message: trans.lang('message.loaded_success'), data: data,totalRecords:total});
+        } else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.gameScore.not_found') }))
         }
     });
 };
