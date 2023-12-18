@@ -167,26 +167,23 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
 
     var project = {
         "_id": "$_id",
-        "title": "$title",
-        "price": "$price",
-        "entries": "$entries",
         "game_id": "$game_id",
-        "game_title": "$_game.title",
-        "game_image": "$_game.image",
-        "ticket_id": "$ticket_id",
-        "ticket_title": "$_ticket.title",
-        "ticket_entries": "$_ticket.entries",
-        "status": "$status",
-        "created_at": "$created_at",
-        "updated_at": "$updated_at",
+        "game_title": "$game.title",
+        "game_image": "$game.image",
     };
     PurchaseTicket.aggregate([
         { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
         { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": false } },
-        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
-        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
+        { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "game" } },
+        { $unwind: { "path": "$game", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
         { $sort: { _id: -1 } },
+        {
+            $group: {
+                _id: "$game_id",
+                game: { $first: "$game" },
+            },
+        },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
         { $project: project },
