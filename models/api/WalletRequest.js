@@ -67,6 +67,7 @@ module.exports.list = async function (req, res, next) {
         "_id": "$_id",
         "user_id": "$user_id",
         "amount": "$amount",
+        "status": "$status",
         "created_at": "$created_at",
     };
     WalletRequest.aggregate([
