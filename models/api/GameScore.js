@@ -103,30 +103,30 @@ module.exports.store = async function (req, res, next) {
         updated_at: moment.utc().valueOf(),
 
     });
-    const checkTotal = GameScoreData.prime_number.score + GameScoreData.pair_first_number.score + GameScoreData.pair_second_number.score + GameScoreData.single_digit.score + GameScoreData.double_digit.score + GameScoreData.triple_digit.score;
-    if (GameScoreData.score == checkTotal) {
-        console.log(GameScoreData.score == checkTotal, "if----")
-        GameScoreData.save(function (error, data) {
-            if (error) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            } else {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
+    // const checkTotal = GameScoreData.prime_number.score + GameScoreData.pair_first_number.score + GameScoreData.pair_second_number.score + GameScoreData.single_digit.score + GameScoreData.double_digit.score + GameScoreData.triple_digit.score;
+    // if (GameScoreData.score == checkTotal) {
+    //     console.log(GameScoreData.score == checkTotal, "if----")
+    GameScoreData.save(function (error, data) {
+        if (error) {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+        } else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
 
-            }
-        });
-    }
-    else {
-        GameScoreData.score = checkTotal;
-        console.log(GameScoreData.score = checkTotal, "else----")
+        }
+    });
+    // }
+    // else {
+    //     GameScoreData.score = checkTotal;
+    //     console.log(GameScoreData.score = checkTotal, "else----")
 
-        GameScoreData.save(function (error, data) {
-            if (error) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            } else {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
-            }
-        });
-    }
+    //     GameScoreData.save(function (error, data) {
+    //         if (error) {
+    //             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+    //         } else {
+    //             return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
+    //         }
+    //     });
+    // }
 };
 
 module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
