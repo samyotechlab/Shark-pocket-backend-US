@@ -105,7 +105,7 @@ module.exports.store = async function (req, res, next) {
     });
     const checkTotal = GameScoreData.prime_number.score + GameScoreData.pair_first_number.score + GameScoreData.pair_second_number.score + GameScoreData.single_digit.score + GameScoreData.double_digit.score + GameScoreData.triple_digit.score;
     if (GameScoreData.score == checkTotal) {
-        consol.log(GameScoreData.score == checkTotal, "if----")
+        console.log(GameScoreData.score == checkTotal, "if----")
         GameScoreData.save(function (error, data) {
             if (error) {
                 return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
@@ -117,7 +117,7 @@ module.exports.store = async function (req, res, next) {
     }
     else {
         GameScoreData.score = checkTotal;
-        consol.log(GameScoreData.score = checkTotal, "else----")
+        console.log(GameScoreData.score = checkTotal, "else----")
 
         GameScoreData.save(function (error, data) {
             if (error) {
