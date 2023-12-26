@@ -79,6 +79,14 @@ module.exports = {
     success_active: "Points Category activated successfully",
     success_deactive: "Points Category deactivated successfully",
   },
+  gamePoints: {
+    add_success: "Game Points added successfully",
+    not_found: "Game Points not found",
+    add_success: "Game Points added successfully",
+    update_success: "Game Points updated successfully",
+    success_active: "Game Points activated successfully",
+    success_deactive: "Game Points deactivated successfully",
+  },
   bankAccount: {
     add_success: "Bank Account added successfully",
     not_found: "Bank Account not found",

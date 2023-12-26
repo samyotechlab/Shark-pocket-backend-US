@@ -107,6 +107,13 @@ const HelpAndSupportRequestController = require('../controllers/admin/HelpAndSup
 router.post('/helpAndSupport_request/list', Auth.adminLogin, HelpAndSupportRequestController.list);
 router.post('/helpAndSupport_request/status', Auth.adminLogin, HelpAndSupportRequestController.status);
 
+/*Game Points */
+const GamePointsController = require('../controllers/admin/GamePointsController.js');
+router.post('/gamePoints/store', Auth.adminLogin, GamePointsController.store);
+router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDataByGameId);
+router.post('/gamePoints/update', Auth.adminLogin, GamePointsController.update);
+
+
 
 
 
