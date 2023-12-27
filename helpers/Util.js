@@ -5,40 +5,40 @@ const CommonHelper = require('../helpers/CommonHelper');
 const ConstantJs = require('../helpers/Constant.js')
 
 
-module.exports.generateNormalOutput = (body)=>{
+module.exports.generateNormalOutput = (body) => {
     return body;
 }
 
-module.exports. returnJson = (data)=>{
+module.exports.returnJson = (data) => {
     return data;
 }
 
 
 module.exports.changeStatus = (err) => {
-    if(err){
-        return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')});
-            }
-        else{
-          return  this.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.status_success')});
-        }
-}
-
-module.exports.delete = (err)=> {
-        if (err) {
-            return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')});
-        } 
-        else {
-            return this.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.delete_success')});
-        }
-
-}
-
-module.exports.generateOutput =(data,err,total)=>{
-    if(err){
-        return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')});
+    if (err) {
+        return this.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') });
     }
-    else{
-        return this.returnJson({status:ConstantJs.successStatus, message:trans.lang('message.loaded_success'), data:data, totalRecords: total});
+    else {
+        return this.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.status_success') });
+    }
+}
+
+module.exports.delete = (err) => {
+    if (err) {
+        return this.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') });
+    }
+    else {
+        return this.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.delete_success') });
+    }
+
+}
+
+module.exports.generateOutput = (data, err, total) => {
+    if (err) {
+        return this.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') });
+    }
+    else {
+        return this.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
     }
 }
 

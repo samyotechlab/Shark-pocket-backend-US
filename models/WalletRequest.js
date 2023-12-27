@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const WalletRequest = require('./schemas/WalletRequest.js');
+const Winnings = require('./schemas/Winnings.js');
 const WalletRequestValidator = require('./validators/WalletRequestValidator.js');
 const CommonHelper = require('../helpers/CommonHelper');
 const User = require('./schemas/User.js');
@@ -128,12 +129,14 @@ module.exports.approve = async function (req, res, next) {
     }
 
     const _body = respUpload.body;
+    console.log(_body, "body data")
     const isValid = WalletRequestValidator.approve(_body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
     const WalletRequestData = {
         _id: _body._id,
+        user_id: _body.user_id,
         amount: _body.amount,
         paying_amount: _body.paying_amount,
         status: ConstantJs.walletRequestedApprove,
@@ -142,11 +145,8 @@ module.exports.approve = async function (req, res, next) {
     if (respUpload.files && respUpload.files.image && respUpload.files.image[0].filename !== undefined && respUpload.files.image !== '') {
         WalletRequestData.image = respUpload.files.image[0].filename;
     }
-    // else {
-    //     WalletRequestData.image = '';
-    // }
+    console.log(WalletRequestData, "WalletRequestData")
     WalletRequest.findOneAndUpdate({ _id: mongoose.Types.ObjectId(req.body._id) }, WalletRequestData, async function (err, data) {
-
         if (err) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
         }
@@ -154,10 +154,28 @@ module.exports.approve = async function (req, res, next) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
         }
         if (data) {
-            await User.updateOne(
-                { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-                { $inc: { total_balance: +Number(WalletRequestData.amount) } }
-            )
+            const tdsPercentage = 0.10;
+            const tds = WalletRequestData.amount * tdsPercentage;
+            const user_amount = WalletRequestData.amount - tds;
+            const winningsData = new Winnings({
+                user_id: WalletRequestData.user_id,
+                winning_amount: WalletRequestData.amount,
+                user_amount: user_amount,
+                type: 0,
+                tds: tds,
+                status: ConstantJs.activeStatus,
+                created_at: moment().valueOf(),
+            });
+            winningsData.save(async function (error, data) {
+                if (error) {
+                    console.error("Error saving winnings data:", error);
+                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
+                }
+                await User.updateOne(
+                    { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+                    { $inc: { total_earning: +Number(WalletRequestData.amount) } }
+                )
+            });
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.approve') }))
         }
     });

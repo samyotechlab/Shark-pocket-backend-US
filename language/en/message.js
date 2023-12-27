@@ -142,14 +142,15 @@ module.exports = {
     success_deactive: "Points Calculation deactivated successfully",
   },
   walletRequest: {
-    success: "Wallet Request generate successfully",
-    no_amount: "Wallet hasn't much balance",
-    reject: "Wallet Request cancelled successfully",
-    approve: "Wallet Request approved successfully",
+    success: "Withdraw Request generate successfully",
+    no_amount: "Winnings hasn't much balance",
+    reject: "Withdraw Request cancelled successfully",
+    approve: "Withdraw Request approved successfully",
   },
   helpAndSupport: {
     success: "Request generate successfully",
-    reject: "Wallet Request cancelled successfully",
-    approve: "Wallet Request approved successfully",
+  },
+  winnings: {
+    success: "Winnings added successfully",
   },
 };

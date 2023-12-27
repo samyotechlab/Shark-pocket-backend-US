@@ -10,7 +10,7 @@ module.exports.store = async function (req, res, next) {
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
-    const data = await this.getDataByGameId(req.body.game_id)
+    const data = await this.getPointsDataByGameId(req.body.game_id)
     if (data) {
         const GamePointsData = {
             game_id: req.body.game_id,
@@ -57,7 +57,7 @@ module.exports.store = async function (req, res, next) {
 };
 
 
-module.exports.getDataByGameId = (game_id) => {
+module.exports.getPointsDataByGameId = (game_id) => {
     return new Promise(function (resolve, reject) {
         GamePoints.findOne().where({ game_id: mongoose.Types.ObjectId(game_id) }).then(async function (data, err) {
             if (!data) {
@@ -69,29 +69,26 @@ module.exports.getDataByGameId = (game_id) => {
     );
 };
 
-module.exports.update = async function (req, res, next) {
-    const isValid = GamePointsValidator.update(req.body);
-    if (isValid.fails()) {
-        return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-    }
-    const pointsCalculationData = {
-        single_odd_digit: req.body.single_odd_digit,
-        double_odd_digit: req.body.double_odd_digit,
-        triple_odd_digit: req.body.triple_odd_digit,
-        prime_number: req.body.prime_number,
-        pair_first_number: req.body.pair_first_number,
-        pair_second_number: req.body.pair_second_number,
-        updated_at: moment.utc().valueOf(),
-    }
-    GamePoints.findOneAndUpdate({ game_id: mongoose.Types.ObjectId(req.body.game_id) }, pointsCalculationData, async function (err, data) {
-        if (err) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+module.exports.getDataByGameId = function (req, res, next) {
+    var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
+    GamePoints.aggregate([
+        { $match: s_data },
+    ], async function (err, data) {
+        if (data && data.length > 0) {
+            await data.reduce(function (promiesRes, row, index) {
+                return promiesRes.then(function (data_d) {
+                    return new Promise(async function (resolve, reject) {
+                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
+                        resolve(row);
+                    });
+                });
+            }, Promise.resolve(null)).then(function (arrayOfResults) {
+                return next(UtilJs.generateOutput(data[0], err));
+            });
         }
-        if (!data) {
+        else {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        }
-        if (data) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gamePoints.update_success') }))
         }
     });
 };

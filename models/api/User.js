@@ -169,6 +169,7 @@ module.exports.signUp = async function (req, res, next) {
             is_mobile_verified: ConstantJs.failStatus,
             is_verified: ConstantJs.failStatus,
             total_balance: ConstantJs.failStatus,
+            total_earning: ConstantJs.failStatus,
             wallet: ConstantJs.failStatus,
         });
         userObjData.save(async function (error, respData) {

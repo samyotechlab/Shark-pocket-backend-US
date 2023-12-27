@@ -15,6 +15,7 @@ router.post('/game/delete', Auth.adminLogin, GamesController.delete);
 router.post('/game/update', Auth.adminLogin, GamesController.update);
 router.get('/game/byId/:_id', Auth.adminLogin, GamesController.getById);
 router.post('/game/status', Auth.adminLogin, GamesController.status);
+router.post('/game/endGame', Auth.adminLogin, GamesController.endGame);
 
 
 /* User */
@@ -76,6 +77,7 @@ router.post('/game_score/list', Auth.adminLogin, GameScoreController.list);
 router.post('/game_score/by_user_id', Auth.adminLogin, GameScoreController.getByUserId);
 router.post('/game_score/byGame', Auth.adminLogin, GameScoreController.getByGameId);
 router.post('/game_score/byDate', Auth.adminLogin, GameScoreController.getByDate);
+// router.post('/game_score/top', Auth.adminLogin, GameScoreController.getTop);
 
 /*Wallet*/
 const WalletController = require('../controllers/admin/WalletController.js');

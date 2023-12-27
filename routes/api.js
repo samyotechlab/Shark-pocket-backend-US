@@ -30,7 +30,6 @@ router.post('/documents/byId', Auth.userLogin, DocumentsController.getById);
 const WalletController = require('../controllers/api/WalletController.js');
 router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post('/wallet/debit', Auth.userLogin, WalletController.debit);
-// router.post('/wallet/winnings',  Auth.userLogin,WalletController.winningStore);
 
 /*Bank Account*/
 const BankAccountController = require('../controllers/api/BankAccountController.js')
@@ -74,6 +73,12 @@ router.post('/wallet_request/list', Auth.userLogin, WalletRequestController.list
 const HelpAndSupportRequestController = require('../controllers/api/HelpAndSupportRequestController.js');
 router.post('/helpAndSupport_request/store', Auth.userLogin, HelpAndSupportRequestController.store);
 router.post('/helpAndSupport_request/list', Auth.userLogin, HelpAndSupportRequestController.list);
+
+/*Winnings */
+const WinningsController = require('../controllers/api/WinningsController.js');
+router.post('/winnings/byUserId', Auth.userLogin, WinningsController.list);
+
+
 
 
 
