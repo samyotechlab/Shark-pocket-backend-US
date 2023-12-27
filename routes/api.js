@@ -78,6 +78,11 @@ router.post('/helpAndSupport_request/list', Auth.userLogin, HelpAndSupportReques
 const WinningsController = require('../controllers/api/WinningsController.js');
 router.post('/winnings/byUserId', Auth.userLogin, WinningsController.list);
 
+/*Game Points */
+const GamePointsController = require('../controllers/api/GamePointsController.js');
+router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDataByGameId);
+
+
 
 
 
