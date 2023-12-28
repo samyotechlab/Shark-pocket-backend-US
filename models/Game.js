@@ -4,6 +4,8 @@ const User = require('./schemas/User.js');
 const Winnings = require('./schemas/Winnings.js');
 const GameValidator = require('./validators/GameValidator.js');
 const GameScore = require('../models/GameScore.js')
+const GamePoints = require('../models/GamePoints.js')
+const Ticket = require('../models/Ticket.js')
 const CommonHelper = require('../helpers/CommonHelper');
 const UploadHelper = require('../helpers/UploadHelper');
 const UtilJs = require('../helpers/Util.js');
@@ -203,6 +205,11 @@ module.exports.update = async function (req, res, next) {
 };
 
 module.exports.status = async function (req, next) {
+    const ticket = await Ticket.getDataByGameId(req.body._id);
+    console.log(ticket, "ticket")
+    const point = await GamePoints.getPointsDataByGameId(req.body._id);
+    console.log(point, "point")
+
     Game.updateOne({ _id: req.body._id }, { status: req.body.status }, function (err) {
         return next(UtilJs.changeStatus(err));
     }

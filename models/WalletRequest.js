@@ -138,7 +138,6 @@ module.exports.approve = async function (req, res, next) {
         _id: _body._id,
         user_id: _body.user_id,
         amount: _body.amount,
-        paying_amount: _body.paying_amount,
         status: ConstantJs.walletRequestedApprove,
         updated_at: moment.utc().valueOf(),
     }

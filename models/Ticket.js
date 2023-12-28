@@ -8,6 +8,14 @@ const ConstantJs = require('../helpers/Constant.js');
 const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
+module.exports.getDataByGameId = (game_id) => {
+    return new Promise(function (resolve, reject) {
+        Ticket.findOne().where({ game_id: game_id }).then(async function (data, err) {
+            return resolve(data);
+        });
+    }
+    );
+};
 module.exports.getDataById = (ticket_id) => {
     return new Promise(function (resolve, reject) {
         Ticket.findOne().where({ _id: ticket_id }).then(async function (data, err) {

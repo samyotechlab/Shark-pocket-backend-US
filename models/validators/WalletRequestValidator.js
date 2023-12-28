@@ -16,8 +16,6 @@ module.exports.approve = function (req) {
     let rules = {
         _id: "required",
         amount: "required",
-        paying_amount: "required",
-
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
