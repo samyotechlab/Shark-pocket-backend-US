@@ -5,6 +5,8 @@ const WinningsSchema = mongoose.Schema({
     game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     winning_amount: { type: Number, required: false },
     user_amount: { type: Number, required: false },
+    transaction_id: { type: String, required: false },
+    transaction_note: { type: String, required: false },
     type: { type: Number, required: false },  //0 Debit, 1 Credit,
     tds: { type: Number, required: false },
     status: { type: Number, required: false },

@@ -115,6 +115,11 @@ router.post('/gamePoints/store', Auth.adminLogin, GamePointsController.store);
 router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDataByGameId);
 router.post('/gamePoints/update', Auth.adminLogin, GamePointsController.update);
 
+/*Winnings */
+const WinningsController = require('../controllers/admin/WinningsController.js');
+router.post('/winnings/byUserId', Auth.userLogin, WinningsController.list);
+
+
 
 
 

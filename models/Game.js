@@ -212,31 +212,35 @@ module.exports.status = async function (req, next) {
 module.exports.endGame = async function (req, next) {
     try {
         const topUserGameScore = await GameScore.getTopScoreUser(req.body.game_id);
-        console.log(topUserGameScore, 'User Data----');
         const gameData = await this.getAllById(req.body.game_id)
-        console.log(gameData, 'Game Data----');
-        Game.updateOne({ _id: req.body.game_id }, { status: ConstantJs.endGame }, async function (err, data) {
-            const winningsData = new Winnings({
-                user_id: topUserGameScore.user_id,
-                game_id: topUserGameScore.game_id,
-                winning_amount: gameData.winning_cost,
-                type: 1,
-                status: ConstantJs.activeStatus,
-                created_at: moment().valueOf(),
-            });
-            winningsData.save(async function (error, data) {
-                if (error) {
-                    console.error("Error saving winnings data:", error);
-                    return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
-                }
-                await User.updateOne(
-                    { _id: mongoose.Types.ObjectId(topUserGameScore.user_id) },
-                    {
-                        $inc: { total_earning: +Number(gameData.winning_cost) }
-                    });
-                next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.winnings.success') }));
-            });
-        });
+        if (topUserGameScore) {
+            Game.updateOne({ _id: req.body.game_id }, { status: ConstantJs.endGame }, async function (err, data) {
+                const winningsData = new Winnings({
+                    user_id: topUserGameScore.user_id,
+                    game_id: topUserGameScore.game_id,
+                    winning_amount: gameData.winning_cost,
+                    transaction_id: CommonHelper.generateCustomId(),
+                    transaction_note: ConstantJs.credit_winning_transaction_note,
+                    type: 1,
+                    status: ConstantJs.activeStatus,
+                    created_at: moment().valueOf(),
+                });
+                winningsData.save(async function (error, data) {
+                    if (error) {
+                        console.error("Error saving winnings data:", error);
+                        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
+                    }
+                    await User.updateOne(
+                        { _id: mongoose.Types.ObjectId(topUserGameScore.user_id) },
+                        {
+                            $inc: { total_earning: +Number(gameData.winning_cost) }
+                        });
+                    next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.winnings.success') }));
+                });
+            })
+        } else {
+            next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.winnings.no_played') }));
+        }
     } catch (error) {
         console.error("Error in endGame:", error);
     }

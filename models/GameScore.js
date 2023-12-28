@@ -503,7 +503,7 @@ module.exports.getTopScoreUser = function (game_id) {
                 });
                 resolve(data[0], null);
             } else {
-                resolve(UtilJs.generateOutput(null, null));
+                resolve(null, null);
             }
         });
     });

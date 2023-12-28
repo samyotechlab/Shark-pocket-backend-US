@@ -36,5 +36,9 @@ module.exports.credit_transaction_note = "Amount credit in wallet";
 
 module.exports.debit_transaction_note = "Amount debit in wallet";
 
+module.exports.credit_winning_transaction_note = "Amount credit in earning";
+
+module.exports.debit_winning_transaction_note = "Amount debit in earning";
+
 
 

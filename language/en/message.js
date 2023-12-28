@@ -152,5 +152,6 @@ module.exports = {
   },
   winnings: {
     success: "Winnings added successfully",
+    no_played: "This game didn't get played"
   },
 };
