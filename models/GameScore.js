@@ -10,8 +10,10 @@ module.exports.list = async function (req, res, next) {
     let start = parseInt(page * perPage) - perPage;
     var s_data = {
         status: { $ne: 2 },
-        game_id: mongoose.Types.ObjectId(req.body.game_id)
     };
+    if (req.body.type !== undefined) {
+        s_data = Object.assign(s_data, { game_id: mongoose.Types.ObjectId(req.body.game_id) })
+    }
     var project = {
         "_id": "$_id",
         "ticket_id": "$ticket_id",
