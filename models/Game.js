@@ -206,14 +206,16 @@ module.exports.update = async function (req, res, next) {
 
 module.exports.status = async function (req, next) {
     const ticket = await Ticket.getDataByGameId(req.body._id);
-    console.log(ticket, "ticket")
     const point = await GamePoints.getPointsDataByGameId(req.body._id);
-    console.log(point, "point")
-
-    Game.updateOne({ _id: req.body._id }, { status: req.body.status }, function (err) {
-        return next(UtilJs.changeStatus(err));
+    if (ticket && point) {
+        Game.updateOne({ _id: req.body._id }, { status: req.body.status }, function (err) {
+            return next(UtilJs.changeStatus(err));
+        }
+        );
     }
-    );
+    else {
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.game.no_points_and_ticket') }));
+    }
 };
 
 module.exports.endGame = async function (req, next) {

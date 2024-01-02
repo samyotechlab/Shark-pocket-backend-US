@@ -32,8 +32,10 @@ module.exports.list = async function (req, res, next) {
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
-        "game_id": "$game_id",
+        "game_id": "$_game._id",
+        "game_title": "$_game.title",
         "ticket_id": "$ticket_id",
+        "ticket_title": "$_ticket.title",
         "transaction_amount": "$transaction_amount",
         "type": "$type",
         "transaction_note": "$transaction_note",
@@ -44,6 +46,10 @@ module.exports.list = async function (req, res, next) {
         "updated_at": "$updated_at",
     };
     Wallet.aggregate([
+        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
+        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": true } },
+        { $lookup: { from: "games", localField: "_ticket.game_id", foreignField: "_id", as: "_game" } },
+        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
         { $sort: { created_at: -1 } },
         { $skip: Number(start) },

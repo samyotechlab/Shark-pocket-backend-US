@@ -66,6 +66,7 @@ module.exports = {
     success_active: "Game activated successfully",
     success_deactive: "Game deactivated successfully",
     date_invalid: "Date range is invalid",
+    no_points_and_ticket: "No Tickets or No points assign to this game"
   },
   notification: {
     add_success: "Notification added successfully",
