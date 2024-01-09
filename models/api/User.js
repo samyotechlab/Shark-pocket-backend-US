@@ -340,7 +340,6 @@ module.exports.getDetails = function (req, res, next) {
                         }
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        row.total_earning = 46000
                         row.score = 3980
                         resolve(row);
                     });
