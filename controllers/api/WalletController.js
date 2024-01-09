@@ -1,13 +1,19 @@
 const Wallet = require('../../models/api/Wallet.js');
 
+module.exports.list = async function (req, res, next) {
+    Wallet.list(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.credit = async function (req, res, next) {
-        Wallet.credit(req, res, function (data) {
+    Wallet.credit(req, res, function (data) {
         res.send(data);
     });
 };
 
 module.exports.debit = async function (req, res, next) {
     Wallet.debit(req, res, function (data) {
-    res.send(data);
-});
+        res.send(data);
+    });
 };

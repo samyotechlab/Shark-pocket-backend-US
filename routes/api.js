@@ -16,6 +16,10 @@ router.get('/logout', Auth.userLogin, AuthController.logout);
 router.post('/generate_pin', AuthController.generatePin);
 router.post('/get_details', Auth.userLogin, AuthController.getDetails);
 
+/* Game */
+const GameController = require('../controllers/api/GameController.js');
+router.post('/game/list', Auth.adminLogin, GameController.list);
+
 /* State */
 const StateController = require('../controllers/api/StateController.js');
 router.get('/state/list', StateController.list);
@@ -30,6 +34,8 @@ router.post('/documents/byId', Auth.userLogin, DocumentsController.getById);
 const WalletController = require('../controllers/api/WalletController.js');
 router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post('/wallet/debit', Auth.userLogin, WalletController.debit);
+router.post('/wallet/transactionList', Auth.adminLogin, WalletController.list);
+
 
 /*Bank Account*/
 const BankAccountController = require('../controllers/api/BankAccountController.js')
