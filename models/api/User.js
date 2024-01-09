@@ -317,7 +317,7 @@ module.exports.getDetails = function (req, res, next) {
         "is_mobile_verified": "$is_mobile_verified",
         "is_verified": "$is_verified",
         "total_balance": "$total_balance",
-        "total_earning": "$total_balance",
+        "total_earning": "$total_earning",
         "wallet": "$wallet",
         "status": "$status",
         "avatar": "$avatar",
