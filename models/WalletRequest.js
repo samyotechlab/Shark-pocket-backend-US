@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const WalletRequest = require('./schemas/WalletRequest.js');
+const WalletModel = require("./Wallet.js")
 const Winnings = require('./schemas/Winnings.js');
 const WalletRequestValidator = require('./validators/WalletRequestValidator.js');
 const CommonHelper = require('../helpers/CommonHelper');
@@ -13,9 +14,9 @@ module.exports.list = async function (req, res, next) {
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
 
-    // var s_data = {
+    var s_data = {
 
-    // };
+    };
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -28,7 +29,7 @@ module.exports.list = async function (req, res, next) {
     WalletRequest.aggregate([
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
-        // { $match: s_data },
+        { $match: s_data },
         { $sort: { created_at: -1 } },
         { $sort: { status: 1 } },
         { $skip: Number(start) },
@@ -36,7 +37,7 @@ module.exports.list = async function (req, res, next) {
         { $project: project },
     ], async function (err, data) {
         let total = await WalletRequest.aggregate([
-            // { $match: s_data },
+            { $match: s_data },
             { $project: project },
         ]);
         total = total ? total.length : 0;
@@ -51,6 +52,7 @@ module.exports.list = async function (req, res, next) {
                 });
             },
                 Promise.resolve(null)).then(function (arrayOfResults) {
+                    console.log(data, "asdasas")
                     return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
                 });
         }
@@ -153,8 +155,9 @@ module.exports.approve = async function (req, res, next) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
         }
         if (data) {
-            const tdsPercentage = 0.10;
-            const tds = WalletRequestData.amount * tdsPercentage;
+            const depositAmt = await WalletModel.getTotalDepositBalance(WalletRequestData.user_id);
+            console.log("depositAmt--", depositAmt);
+            const tds = (WalletRequestData.amount - depositAmt) * ConstantJs.tdsDeduction;
             const user_amount = WalletRequestData.amount - tds;
             const winningsData = new Winnings({
                 user_id: WalletRequestData.user_id,
@@ -177,8 +180,8 @@ module.exports.approve = async function (req, res, next) {
                     { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
                     { $inc: { total_earning: +Number(WalletRequestData.amount) } }
                 )
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.approve') }))
             });
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.approve') }))
         }
     });
 };

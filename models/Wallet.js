@@ -109,4 +109,29 @@ module.exports.addUserBalance = async function (req, res, next) {
 
         }
     });
-};;
+};
+
+module.exports.getTotalDepositBalance = async function (userId) {
+    // try {
+    console.log(userId);
+    const totalDepositBalance = await Wallet.aggregate([
+        {
+            $match: {
+                user_id: mongoose.Types.ObjectId(userId),
+                type: 1
+            }
+        },
+        {
+            $group: {
+                _id: null,
+                total: { $sum: "$transaction_amount" }
+            }
+        }
+    ])
+    console.log(totalDepositBalance);
+    return totalDepositBalance.length > 0 ? totalDepositBalance[0].total : 0;
+    // } catch (e) {
+    //     console.log("err--", e);
+    // }
+
+};

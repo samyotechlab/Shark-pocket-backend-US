@@ -40,5 +40,7 @@ module.exports.credit_winning_transaction_note = "Amount credit in earning";
 
 module.exports.debit_winning_transaction_note = "Amount debit in earning";
 
+module.exports.tdsDeduction = 0.3
+
 
 
