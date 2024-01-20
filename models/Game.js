@@ -199,8 +199,6 @@ module.exports.update = async function (req, res, next) {
         if (data) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }))
         }
-        // const dd = await Game.findById(req.body._id);
-        // return next(UtilJs.generateOutput(dd,err))
     });
 };
 

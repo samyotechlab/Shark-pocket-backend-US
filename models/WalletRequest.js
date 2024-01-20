@@ -83,6 +83,10 @@ module.exports.getById = function (_id, next) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
+                        console.log(row.user_id, "row.user_id")
+                        const depositAmt = await WalletModel.getTotalDepositBalance(row.user_id);
+                        row.depositAmt = depositAmt;
+                        console.log(row.depositAmt, "row.depositAmt==== ")
                         resolve(row);
                     });
                 });
