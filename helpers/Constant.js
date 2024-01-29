@@ -52,9 +52,11 @@ module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/
 
 module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
 
-module.exports.redirectUrlLive = "http://50.16.95.234:3000/phonePay/pay-return-url/"
+// module.exports.redirectUrlLive = "http://50.16.95.234:3000/phonePay/pay-return-url/"
+module.exports.redirectUrlLive = "https://realtime-ci.rtcmgmt.com/api/public/getAllOrganisation"
 
-module.exports.callbackUrlLive = "http://50.16.95.234:3000/phonePay/pay-return-url/"
+// module.exports.callbackUrlLive = "http://50.16.95.234:3000/phonePay/pay-return-url/"
+module.exports.callbackUrlLive = "https://realtime-ci.rtcmgmt.com/api/public/getAllOrganisation"
 
 module.exports.merchantId = "M110NES2UDXSUAT" //"PGTESTPAYUAT"
 
