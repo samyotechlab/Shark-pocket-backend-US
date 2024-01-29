@@ -142,7 +142,6 @@ router.all('/pay-return-url', async function (req, res) {
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
             }).catch(function (error) {
                 console.log(error, "error--------");
-
                 // res.render('index', { page_respond_data: JSON.stringify(error) });
             });
         } else {
