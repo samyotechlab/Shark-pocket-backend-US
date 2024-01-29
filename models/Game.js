@@ -98,6 +98,7 @@ module.exports.list = async function (req, res, next) {
                     return new Promise(async function (resolve, reject) {
                         if (row.image && row.image.length > 0) {
                             row.image[0] = await userHelper.gameImage(row.image[0]);
+                            console.log(row.image[0], "row.image[0]")
                         }
                         row.start_date = moment(row.start_date).format('DD-MM-YYYY');
                         row.end_date = moment(row.end_date).format('DD-MM-YYYY');
