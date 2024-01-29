@@ -42,5 +42,33 @@ module.exports.debit_winning_transaction_note = "Amount debit in earning";
 
 module.exports.tdsDeduction = 0.3
 
+module.exports.transactionPending = 0
+
+module.exports.transactionComplete = 1
+
+module.exports.transactionFailure = 2
+
+module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
+
+module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
+
+module.exports.merchantId = "M110NES2UDXSUAT" //"PGTESTPAYUAT"
+
+module.exports.merchantUserId = "MUID123"
+
+module.exports.saltKey = "5afb2d8c-5572-47cf-a5a0-93bb79647ffa" //"099eb0cd-02cf-4e2a-8aca-3e6c6aff0399"
+
+module.exports.saltIndex = 1
+
+module.exports.mainUrl = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay"
+
+module.exports.paymentStatus = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/status/"
+
+
+
+
+
+
+
 
 

@@ -88,6 +88,9 @@ router.post('/winnings/byUserId', Auth.userLogin, WinningsController.list);
 const GamePointsController = require('../controllers/api/GamePointsController.js');
 router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDataByGameId);
 
+/*Transactions*/
+const TransactionController = require('../controllers/api/TransactionController.js');
+router.post('/transaction/store', TransactionController.store);
 
 
 

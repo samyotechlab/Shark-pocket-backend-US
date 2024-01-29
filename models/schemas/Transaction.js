@@ -1,0 +1,17 @@
+var mongoose = require('mongoose');
+
+const TransactionSchema = mongoose.Schema({
+    user_id: { type: mongoose.Schema.Types.ObjectId, required: false },
+    transaction_amount: { type: Number, required: false },
+    transaction_id: { type: String, required: false },
+    merchant_transaction_id: { type: String, required: false },
+    transaction_note: { type: String, required: false },
+    status: { type: Number, required: false },
+    created_at: { type: Number, required: false },
+    created_by: { type: String, required: false },
+    updated_at: { type: Number, required: false },
+    updated_by: { type: String, required: false },
+
+});
+
+module.exports = mongoose.model('Transaction', TransactionSchema);

@@ -13,9 +13,9 @@ module.exports.list = async function (req, res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
-
+    console.log(req.body.status, "status----")
     var s_data = {
-
+        status: Number(req.body.status)
     };
     var project = {
         "_id": "$_id",
@@ -29,11 +29,11 @@ module.exports.list = async function (req, res, next) {
     WalletRequest.aggregate([
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
-        { $match: s_data },
         { $sort: { created_at: -1 } },
         { $sort: { status: 1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
+        { $match: s_data },
         { $project: project },
     ], async function (err, data) {
         let total = await WalletRequest.aggregate([
@@ -52,7 +52,6 @@ module.exports.list = async function (req, res, next) {
                 });
             },
                 Promise.resolve(null)).then(function (arrayOfResults) {
-                    console.log(data, "asdasas")
                     return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
                 });
         }

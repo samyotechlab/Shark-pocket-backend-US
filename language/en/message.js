@@ -155,4 +155,11 @@ module.exports = {
     success: "Winnings added successfully",
     no_played: "This game didn't get played"
   },
+  transaction: {
+    not_found: "Transaction not found",
+    add_success: "Transaction added successfully",
+    update_success: "Transaction updated successfully",
+    success_active: "Transaction activated successfully",
+    success_deactive: "Transaction deactivated successfully",
+  },
 };

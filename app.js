@@ -21,6 +21,10 @@ app.use('/', admin);
 
 var api = require('./routes/api.js');
 app.use('/api', api);
+
+const phonePay = require('./routes/phonePay.js');
+app.use('/phonePay', phonePay);
+
 app.set('view engine', 'ejs');
 
 const httpServer = http.createServer(app);
