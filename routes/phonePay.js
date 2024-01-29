@@ -40,9 +40,11 @@ router.get('/pay/:mti', async function (req, res, next) {
         "merchantTransactionId": tx_uuid,
         "merchantUserId": ConstantJs.merchantUserId,
         "amount": transactionData.transaction_amount * 100,
-        "redirectUrl": ConstantJs.redirectUrlTest,
+        // "redirectUrl": ConstantJs.redirectUrlTest,
+        "redirectUrl": ConstantJs.redirectUrlLive,
         "redirectMode": "POST",
-        "callbackUrl": ConstantJs.callbackUrlTest,
+        // "callbackUrl": ConstantJs.callbackUrlTest,
+        "callbackUrl": ConstantJs.callbackUrlLive,
         "mobileNumber": userData.mobile,
         "paymentInstrument": {
             "type": "PAY_PAGE"
