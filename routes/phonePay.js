@@ -138,7 +138,7 @@ router.all('/pay-return-url', async function (req, res) {
                 console.log(response, "response--------");
                 console.log(response.data.data.merchantId, "response.data.merchantId----")
                 const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId)
-                await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete)
+                const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete)
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
             }).catch(function (error) {
                 console.log(error, "error--------");
