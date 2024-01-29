@@ -153,7 +153,9 @@ router.all('/pay-return-url', async function (req, res) {
         }
         // }
     } else {
-        res.render('index', { page_respond_data: "Sorry!! Error2" });
+        console.log("error--------111");
+
+        // res.render('index', { page_respond_data: "Sorry!! Error2" });
     }
 });
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++
