@@ -53,22 +53,23 @@ module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/
 module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
 
 module.exports.redirectUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
-// module.exports.redirectUrlLive = "https://realtime-ci.rtcmgmt.com/api/public/getAllOrganisation"
 
 module.exports.callbackUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
-// module.exports.callbackUrlLive = "https://realtime-ci.rtcmgmt.com/api/public/getAllOrganisation"
 
-module.exports.merchantId = "M110NES2UDXSUAT" //"PGTESTPAYUAT"
+module.exports.merchantId = "M22C1UV1ZU22F" //"M110NES2UDXSUAT" //"PGTESTPAYUAT"
 
 module.exports.merchantUserId = "MUID123"
 
-module.exports.saltKey = "5afb2d8c-5572-47cf-a5a0-93bb79647ffa" //"099eb0cd-02cf-4e2a-8aca-3e6c6aff0399"
+module.exports.saltKey = "ba54e949-b17c-4e1b-8c73-3578383a8b7a" //"5afb2d8c-5572-47cf-a5a0-93bb79647ffa" //"099eb0cd-02cf-4e2a-8aca-3e6c6aff0399"
 
 module.exports.saltIndex = 1
 
-module.exports.mainUrl = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay"
+// module.exports.mainUrl = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay"
+module.exports.mainUrl = "https://api.phonepe.com/apis/hermes/pg/v1/pay"
 
-module.exports.paymentStatus = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/status/"
+
+// module.exports.paymentStatus = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/status/"
+module.exports.paymentStatus = "https://api.phonepe.com/apis/hermes/pg/v1/status/"
 
 
 

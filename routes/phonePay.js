@@ -50,7 +50,7 @@ router.get('/pay/:mti', async function (req, res, next) {
             "type": "PAY_PAGE"
         }
     }
-    // console.log(normalPayLoad, "normalPayLoad");
+    console.log(normalPayLoad, "normalPayLoad");
 
     let saltKey = ConstantJs.saltKey;
     let saltIndex = ConstantJs.saltIndex
@@ -59,13 +59,13 @@ router.get('/pay/:mti', async function (req, res, next) {
     // console.log(bufferObj, "bufferObj");
 
     let base64String = bufferObj.toString("base64");
-    // console.log(base64String, "base64String");
+    console.log(base64String, "base64String");
 
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++
     //console.log(base64String)
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++
     let string = base64String + '/pg/v1/pay' + saltKey;
-    // console.log(string, "string");
+    console.log(string, "stringURL----");
 
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++
     let sha256_val = sha256(string);
@@ -90,7 +90,9 @@ router.get('/pay/:mti', async function (req, res, next) {
         console.log(response.data.data.instrumentResponse, "response---------========")
         res.redirect(response.data.data.instrumentResponse.redirectInfo.url);
     }).catch(function (error) {
-        res.render('index', { page_respond_data: JSON.stringify(error) });
+        console.log(error, "error-------")
+
+        // res.render('index', { page_respond_data: JSON.stringify(error) });
     });
 });
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -136,7 +138,7 @@ router.all('/pay-return-url', async function (req, res) {
                 //{PLease add your code.}
                 //+++++++++++++++++++++++++++++++++++++++++++++++++
                 //RETURN TO VIEW
-                //+++++++++++++++++++++++++++++++++++++++++++++++++
+                //+++++++++++++++++++++++++++++++++++++++++++++++++ 
                 console.log(response, "response--------");
                 console.log(response.data.data.merchantId, "response.data.merchantId----")
                 const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId)
