@@ -8,6 +8,7 @@ var uniqid = require('uniqid');
 var path = process.env.BASE_URL
 const TransactionModel = require("../models/api/Transaction")
 const UserModel = require("../models/api/User")
+const WalletModel = require("../models/api/Wallet")
 const ConstantJs = require('../helpers/Constant')
 
 console.log(path, "path")
@@ -141,8 +142,14 @@ router.all('/pay-return-url', async function (req, res) {
                 //+++++++++++++++++++++++++++++++++++++++++++++++++ 
                 console.log(response, "response--------");
                 console.log(response.data.data.merchantId, "response.data.merchantId----")
-                const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId)
-                const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete)
+                const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId);
+                const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete);
+                const obj = {
+                    user_id: transactionData.user_id,
+                    amount: transactionData.transaction_amount
+                }
+                const walletData = await WalletModel.credit(obj, next);
+                console.log(walletData, "wallet DATA---===---===")
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
             }).catch(function (error) {
                 console.log(error, "error--------");

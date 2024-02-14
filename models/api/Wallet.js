@@ -22,7 +22,7 @@ module.exports.getById = function (id) {
 };
 
 
-module.exports.credit = async function (req, res, next) {
+module.exports.credit = async function (req, next) {
     const isValid = WalletValidators.store(req.body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));

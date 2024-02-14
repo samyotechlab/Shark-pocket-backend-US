@@ -32,7 +32,7 @@ router.post('/documents/byId', Auth.userLogin, DocumentsController.getById);
 
 /*Wallet*/
 const WalletController = require('../controllers/api/WalletController.js');
-router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
+// router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post('/wallet/debit', Auth.userLogin, WalletController.debit);
 router.post('/wallet/transactionList', Auth.adminLogin, WalletController.list);
 
