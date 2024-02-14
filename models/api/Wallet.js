@@ -57,8 +57,7 @@ module.exports.credit = async function (req, res, next) {
 
 };
 
-module.exports.userCredit = async function (req, next) {
-    console.log(req, "red....")
+module.exports.userCredit = async function (req) {
     const isValid = WalletValidators.store(req);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
@@ -67,7 +66,7 @@ module.exports.userCredit = async function (req, next) {
     if (bankData) {
         const walletData = new Wallet({
             user_id: req.user_id,
-            transaction_amount: req.transaction_amount,
+            transaction_amount: req.amount,
             type: 1,
             transaction_note: ConstantJs.credit_winning_transaction_note,
             transaction_id: CommonHelper.generateCustomId(),
@@ -75,15 +74,15 @@ module.exports.userCredit = async function (req, next) {
             created_at: moment.utc().valueOf(),
             updated_at: moment.utc().valueOf(),
         });
-        walletData.save(async (error, data) => {
+        await walletData.save(async (error, data) => {
             if (error) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
             } else {
                 await User.updateOne(
-                    { _id: req.body.user_id },
-                    { $inc: { total_balance: Number(req.body.transaction_amount) } }
+                    { _id: req.user_id },
+                    { $inc: { total_balance: Number(req.amount) } }
                 )
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
+                return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
             }
         });
     } else {
