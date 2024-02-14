@@ -60,7 +60,7 @@ module.exports.credit = async function (req, res, next) {
 module.exports.userCredit = async function (req) {
     const isValid = WalletValidators.store(req);
     if (isValid.fails()) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
     const bankData = await BankAccount.getAllById(req.user_id)
     if (bankData) {
