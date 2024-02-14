@@ -41,7 +41,7 @@ module.exports.store = async function (req, res, next) {
     });
 };
 
-module.exports.update = async function (_id, merchant_transaction_id, transaction_id, status, next) {
+module.exports.update = async function (_id, merchant_transaction_id, transaction_id, status) {
     try {
         const transactionData = {
             transaction_id: transaction_id,
@@ -50,18 +50,18 @@ module.exports.update = async function (_id, merchant_transaction_id, transactio
         }
         Transaction.findOneAndUpdate({ merchant_transaction_id: merchant_transaction_id }, transactionData, async function (err, data) {
             if (err) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
             }
             if (!data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
             }
             if (data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }))
+                return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }))
             }
         })
-        // return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }));
+        // return(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }));
     } catch (error) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Errorrr" }));
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Errorrr" }));
     }
 };
 
