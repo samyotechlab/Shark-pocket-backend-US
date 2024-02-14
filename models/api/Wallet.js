@@ -8,6 +8,8 @@ const UploadHelper = require('../../helpers/UploadHelper');
 const userHelper = require('../../helpers/UserHelper');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+var axios = require('axios');
+var sha256 = require('sha256');
 
 
 module.exports.getById = function (id) {
@@ -182,5 +184,29 @@ module.exports.list = async function (req, res, next) {
         else {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.wallet.not_found'), totalRecords: 0 }))
         }
+    });
+}
+
+module.exports.checkStatus = async function (req, res, next) {
+    let saltKey = ConstantJs.saltKey;
+    let saltIndex = ConstantJs.saltIndex
+    let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.transactionId;
+    console.log(surl, "surl")
+    let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.transactionId + saltKey;
+    let sha256_val = sha256(string);
+    let checksum = sha256_val + '###' + saltIndex;
+    console.log(checksum, "checksumm----")
+    axios.get(surl, {
+        headers: {
+            'Content-Type': 'application/json',
+            'X-VERIFY': checksum,
+            'X-MERCHANT-ID': ConstantJs.merchantId,
+            'accept': 'application/json'
+        }
+    }).then(async function (response) {
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Success", data: response }));
+    }).catch(async function (error) {
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Fail", error: error }));
+
     });
 }

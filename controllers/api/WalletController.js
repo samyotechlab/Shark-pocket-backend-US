@@ -17,3 +17,9 @@ module.exports.debit = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.checkStatus = async function (req, res, next) {
+    Wallet.checkStatus(req, res, function (data) {
+        res.send(data);
+    });
+};

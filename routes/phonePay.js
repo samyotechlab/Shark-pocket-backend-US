@@ -150,8 +150,9 @@ router.all('/pay-return-url', async function (req, res) {
                 }
                 const walletData = await WalletModel.userCredit(obj);
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
-            }).catch(function (error) {
+            }).catch(async function (error) {
                 console.log(error, "error--------");
+                const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionFailure);
                 // res.render('index', { page_respond_data: JSON.stringify(error) });
             });
         } else {
