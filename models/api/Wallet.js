@@ -209,6 +209,7 @@ module.exports.checkStatus = async function (req, res, next) {
         //PAYMENT_PENDING
         //PAYMENT_ERROR
         //PAYMENT_SUCCESS
+        console.log(response, "response")
         if (response.data.code == "PAYMENT_PENDING") {
             res.json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionPending }));
         }
