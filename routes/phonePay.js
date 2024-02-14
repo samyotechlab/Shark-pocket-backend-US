@@ -144,12 +144,12 @@ router.all('/pay-return-url', async function (req, res) {
                 console.log(response.data.data.merchantId, "response.data.merchantId----")
                 const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId);
                 const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete);
-                console.log(data, "data--==--==--==")
                 const obj = {
                     user_id: transactionData.user_id,
-                    amount: transactionData.transaction_amount
+                    transaction_amount: transactionData.transaction_amount
                 }
                 const walletData = await WalletModel.userCredit(obj);
+                console.log(data, "data--==--==--==")
                 console.log(walletData, "wallet DATA---===---===")
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
             }).catch(function (error) {
