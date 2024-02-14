@@ -66,7 +66,7 @@ module.exports.userCredit = async function (req) {
     if (bankData) {
         const walletData = new Wallet({
             user_id: req.user_id,
-            transaction_amount: req.amount,
+            transaction_amount: req.transaction_amount,
             type: 1,
             transaction_note: ConstantJs.credit_winning_transaction_note,
             transaction_id: CommonHelper.generateCustomId(),
@@ -80,7 +80,7 @@ module.exports.userCredit = async function (req) {
             } else {
                 await User.updateOne(
                     { _id: req.user_id },
-                    { $inc: { total_balance: Number(req.amount) } }
+                    { $inc: { total_balance: Number(req.transaction_amount) } }
                 )
                 return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
             }
