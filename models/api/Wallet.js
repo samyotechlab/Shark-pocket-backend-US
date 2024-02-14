@@ -188,25 +188,26 @@ module.exports.list = async function (req, res, next) {
 }
 
 module.exports.checkStatus = async function (req, res, next) {
-    let saltKey = ConstantJs.saltKey;
-    let saltIndex = ConstantJs.saltIndex
-    let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.transactionId;
-    console.log(surl, "surl")
-    let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.transactionId + saltKey;
-    let sha256_val = sha256(string);
-    let checksum = sha256_val + '###' + saltIndex;
-    console.log(checksum, "checksumm----")
-    axios.get(surl, {
-        headers: {
-            'Content-Type': 'application/json',
-            'X-VERIFY': checksum,
-            'X-MERCHANT-ID': ConstantJs.merchantId,
-            'accept': 'application/json'
-        }
-    }).then(async function (response) {
-        return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Success", data: response }));
-    }).catch(async function (error) {
-        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Fail", error: error }));
+    try {
+        let saltKey = ConstantJs.saltKey;
+        let saltIndex = ConstantJs.saltIndex;
+        let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.transactionId;
+        console.log(surl, "surl");
+        let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.transactionId + saltKey;
+        let sha256_val = sha256(string);
+        let checksum = sha256_val + '###' + saltIndex;
+        console.log(checksum, "checksum----");
 
-    });
+        const response = await axios.get(surl, {
+            headers: {
+                'Content-Type': 'application/json',
+                'X-VERIFY': checksum,
+                'X-MERCHANT-ID': ConstantJs.merchantId,
+                'accept': 'application/json'
+            }
+        });
+        res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Success", data: response.data }));
+    } catch (error) {
+        res.status(500).json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Fail", error: error.message }));
+    }
 }
