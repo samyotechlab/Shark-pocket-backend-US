@@ -216,6 +216,7 @@ module.exports.getByDate = function (req, res, next) {
     }
     var project = {
         "_id": "$_id",
+        "user_id": "$user_id",
         "ticket_id": "$ticket_id",
         "ticketTitle": "$_ticket.title",
         "ticketPrice": "$_ticket.price",

@@ -35,7 +35,7 @@ module.exports.store = async function (req, res, next) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
         } else {
             console.log(data, "data-")
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction.add_success'), merchant_transaction_id: data.merchant_transaction_id }))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction.add_success'), merchant_transaction_id: ConstantJs.urlWithCode + data.merchant_transaction_id }))
 
         }
     });

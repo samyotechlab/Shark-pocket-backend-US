@@ -71,6 +71,14 @@ module.exports.mainUrl = "https://api.phonepe.com/apis/hermes/pg/v1/pay"
 // module.exports.paymentStatus = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/status/"
 module.exports.paymentStatus = "https://api.phonepe.com/apis/hermes/pg/v1/status/"
 
+module.exports.urlWithCode = "https://api.sharkpocket.in/phonePay/pay/"
+// module.exports.urlWithCode = "http://localhost:3001/phonePay/pay/"
+
+
+
+
+
+
 
 
 

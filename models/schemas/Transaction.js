@@ -6,7 +6,7 @@ const TransactionSchema = mongoose.Schema({
     transaction_id: { type: String, required: false },
     merchant_transaction_id: { type: String, required: false },
     transaction_note: { type: String, required: false },
-    status: { type: Number, required: false },
+    status: { type: Number, required: false },//0-pending, 1- confirm, 2- cancel
     created_at: { type: Number, required: false },
     created_by: { type: String, required: false },
     updated_at: { type: Number, required: false },
