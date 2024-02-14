@@ -88,10 +88,10 @@ router.get('/pay/:mti', async function (req, res, next) {
     }).then(function (response) {
         console.log(response, "response-------")
         console.log(response.data.data.instrumentResponse, "response---------========")
-        res.redirect(response.data.data.instrumentResponse.redirectInfo.url);
+        // res.redirect(response.data.data.instrumentResponse.redirectInfo.url);
+        res.redirect(ConstantJs.redirectUrlLive);
     }).catch(function (error) {
         console.log(error, "error-------")
-
         // res.render('index', { page_respond_data: JSON.stringify(error) });
     });
 });

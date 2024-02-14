@@ -52,7 +52,8 @@ module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/
 
 module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
 
-module.exports.redirectUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
+// module.exports.redirectUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
+module.exports.redirectUrlLive = "https://www.google.com"
 
 module.exports.callbackUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
 
