@@ -215,8 +215,11 @@ module.exports.checkStatus = async function (req, res, next) {
         if (response.data.code == "PAYMENT_ERROR") {
             res.json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionFailure }));
         }
-        else {
+        if (response.data.code == "PAYMENT_SUCCESS") {
             res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), paymentStatus: ConstantJs.transactionComplete }));
+        }
+        else {
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionFailure }));
         }
     } catch (error) {
         res.status(500).json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), error: error.message }));
