@@ -19,6 +19,9 @@ module.exports = {
   delete_success: "Successfully Deleted",
   otp_send: "Otp send successfully",
   not_verified: "Mobile No. not verified",
+  transaction_failed: "Transaction Failed",
+  transaction_success: "Transaction Success",
+  transaction_pending: "Transaction Pending",
   user: {
     not_found: "User not found",
     mobile_already_exists: "Mobile number already exists",
