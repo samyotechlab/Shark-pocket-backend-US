@@ -59,15 +59,15 @@ module.exports.credit = async function (req, res, next) {
 
 module.exports.userCredit = async function (req, next) {
     console.log(req, "red....")
-    const isValid = WalletValidators.store(req.body);
+    const isValid = WalletValidators.store(req);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
-    const bankData = await BankAccount.getAllById(req.body.user_id)
+    const bankData = await BankAccount.getAllById(req.user_id)
     if (bankData) {
         const walletData = new Wallet({
-            user_id: req.body.user_id,
-            transaction_amount: req.body.transaction_amount,
+            user_id: req.user_id,
+            transaction_amount: req.transaction_amount,
             type: 1,
             transaction_note: ConstantJs.credit_winning_transaction_note,
             transaction_id: CommonHelper.generateCustomId(),

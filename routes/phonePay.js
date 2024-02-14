@@ -144,6 +144,7 @@ router.all('/pay-return-url', async function (req, res) {
                 console.log(response.data.data.merchantId, "response.data.merchantId----")
                 const transactionData = await TransactionModel.getDataByMerchantTransactioId(response.data.data.merchantTransactionId);
                 const data = await TransactionModel.update(transactionData._id, response.data.data.merchantTransactionId, response.data.data.transactionId, ConstantJs.transactionComplete);
+                console.log(data, "data--==--==--==")
                 const obj = {
                     user_id: transactionData.user_id,
                     amount: transactionData.transaction_amount
