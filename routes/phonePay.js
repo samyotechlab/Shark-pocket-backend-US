@@ -128,7 +128,7 @@ router.all('/pay-return-url', async function (req, res) {
                 headers: {
                     'Content-Type': 'application/json',
                     'X-VERIFY': checksum,
-                    'X-MERCHANT-ID': req.body.transactionId,
+                    'X-MERCHANT-ID': ConstantJs.merchantId,
                     'accept': 'application/json'
                 }
             }).then(async function (response) {
