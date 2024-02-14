@@ -191,9 +191,9 @@ module.exports.checkStatus = async function (req, res, next) {
     try {
         let saltKey = ConstantJs.saltKey;
         let saltIndex = ConstantJs.saltIndex;
-        let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.transactionId;
+        let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.merchantTransactionId;
         console.log(surl, "surl");
-        let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.transactionId + saltKey;
+        let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.merchantTransactionId + saltKey;
         let sha256_val = sha256(string);
         let checksum = sha256_val + '###' + saltIndex;
         console.log(checksum, "checksum----");
