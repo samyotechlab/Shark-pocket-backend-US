@@ -149,8 +149,6 @@ router.all('/pay-return-url', async function (req, res) {
                     transaction_amount: transactionData.transaction_amount
                 }
                 const walletData = await WalletModel.userCredit(obj);
-                console.log(data, "data--==--==--==")
-                console.log(walletData, "wallet DATA---===---===")
                 // res.render('index', { page_respond_data: JSON.stringify(response.data) });
             }).catch(function (error) {
                 console.log(error, "error--------");
