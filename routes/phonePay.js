@@ -127,7 +127,7 @@ router.all('/pay-return-url', async function (req, res) {
             axios.get(surl, {
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-VERIFY': checksum,
+                    'X-VERIFY': req.body.checksum,
                     'X-MERCHANT-ID': req.body.transactionId,
                     'accept': 'application/json'
                 }
