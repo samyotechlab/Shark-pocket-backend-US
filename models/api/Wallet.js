@@ -206,10 +206,14 @@ module.exports.checkStatus = async function (req, res, next) {
                 'accept': 'application/json'
             }
         });
+        // Types of code
         //PAYMENT_PENDING
         //PAYMENT_ERROR
         //PAYMENT_SUCCESS
-        console.log(response.data, "response")
+        //TRANSACTION_NOT_FOUND
+        if (response.data.code == "TRANSACTION_NOT_FOUND") {
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_not_found') }));
+        }
         if (response.data.code == "PAYMENT_PENDING") {
             res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_pending'), paymentStatus: ConstantJs.transactionPending }));
         }

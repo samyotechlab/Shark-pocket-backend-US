@@ -19,6 +19,7 @@ module.exports = {
   delete_success: "Successfully Deleted",
   otp_send: "Otp send successfully",
   not_verified: "Mobile No. not verified",
+  transaction_not_found: "Transaction not found",
   transaction_failed: "Transaction Failed",
   transaction_success: "Transaction Success",
   transaction_pending: "Transaction Pending",
