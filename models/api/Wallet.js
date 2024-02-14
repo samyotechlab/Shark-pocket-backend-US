@@ -206,8 +206,19 @@ module.exports.checkStatus = async function (req, res, next) {
                 'accept': 'application/json'
             }
         });
-        res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Success", data: response.data }));
+        //PAYMENT_PENDING
+        //PAYMENT_ERROR
+        //PAYMENT_SUCCESS
+        if (response.data.code == "PAYMENT_PENDING") {
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionPending }));
+        }
+        if (response.data.code == "PAYMENT_ERROR") {
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionFailure }));
+        }
+        else {
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), paymentStatus: ConstantJs.transactionComplete }));
+        }
     } catch (error) {
-        res.status(500).json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Fail", error: error.message }));
+        res.status(500).json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), error: error.message }));
     }
 }
