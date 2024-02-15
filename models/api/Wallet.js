@@ -212,7 +212,7 @@ module.exports.checkStatus = async function (req, res, next) {
         //PAYMENT_SUCCESS
         //TRANSACTION_NOT_FOUND
         if (response.data.code == "TRANSACTION_NOT_FOUND") {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_not_found') }));
+            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_not_found'), paymentStatus: ConstantJs.transactionNotFound }));
         }
         if (response.data.code == "PAYMENT_PENDING") {
             res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_pending'), paymentStatus: ConstantJs.transactionPending }));

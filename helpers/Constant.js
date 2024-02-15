@@ -48,6 +48,8 @@ module.exports.transactionComplete = 1
 
 module.exports.transactionFailure = 2
 
+module.exports.transactionNotFound = 3
+
 module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
 
 module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
