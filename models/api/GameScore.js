@@ -291,15 +291,20 @@ module.exports.getByGameId = function (req, res, next) {
         "score": "$score",
         "created_at": "$created_at",
         "updated_at": "$updated_at",
+        "ranking": "$ranking"
     };
     GameScore.aggregate([
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
         { $match: s_data },
+        { $sort: { user_id: 1, score: -1 } },
+        { $group: { _id: "$user_id", data: { $first: "$$ROOT" } } },
+        { $replaceRoot: { newRoot: "$data" } },
+        { $sort: { score: -1 } },
         { $project: project },
-        { $sort: { score: -1 } }
     ], async function (err, data) {
         if (data && data.length > 0) {
+            let ranking = 1;
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
@@ -311,7 +316,7 @@ module.exports.getByGameId = function (req, res, next) {
                         }
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        row.ranking = 1
+                        row.ranking = ranking++;
 
                         resolve(row);
                     });
