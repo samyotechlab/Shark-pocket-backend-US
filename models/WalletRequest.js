@@ -14,9 +14,15 @@ module.exports.list = async function (req, res, next) {
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
     console.log(req.body.status, "status----")
-    var s_data = {
-        status: Number(req.body.status)
-    };
+    if (req.body.status) {
+        var s_data = {
+            status: Number(req.body.status)
+        };
+    }
+    else {
+        var s_data = {
+        };
+    }
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
