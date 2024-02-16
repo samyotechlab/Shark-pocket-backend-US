@@ -1,13 +1,13 @@
 var mongoose = require('mongoose');
 
 const UserSchema = mongoose.Schema({
-    
+
     name: { type: String, required: false, default: "" },
     age: { type: Number, required: false, default: "" },
     otp: { type: Number, required: false, default: "" },
     state: { type: String, required: false, trim: true, default: "" },
     gender: { type: Number, required: false, default: "" },
-    mobile: { type: Number, required: false, default: "" },
+    mobile: { type: String, required: false, default: "" },
     avatar: { type: [String], required: false, default: "" },
     is_mobile_verified: { type: Number, required: false, default: "" },
     is_verified: { type: Number, required: false, default: "" },
