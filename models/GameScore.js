@@ -73,7 +73,7 @@ module.exports.list = async function (req, res, next) {
         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": false } },
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
-        { $sort: { _id: -1 } },
+        { $sort: { score: -1 } },
         { $skip: Number(start) },
         { $limit: Number(perPage) },
         { $project: project },
@@ -84,6 +84,7 @@ module.exports.list = async function (req, res, next) {
         ]);
         total = total ? total.length : 0;
         if (data && data.length > 0) {
+            let ranking = 1
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
                     return new Promise(async function (resolve, reject) {
@@ -93,6 +94,7 @@ module.exports.list = async function (req, res, next) {
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
                         row.gameDate = moment(row.gameDate).format('DD-MM-YYYY');
+                        row.ranking = ranking++
                         resolve(row);
                     });
                 });
