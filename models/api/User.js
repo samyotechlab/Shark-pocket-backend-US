@@ -148,7 +148,7 @@ module.exports.signUp = async function (req, res, next) {
     if (isValid.fails()) {
         return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
     }
-    const mobile = (req.body.mobile)
+    const mobile = (String(req.body.mobile))
     const isExistsUser = await self.isMobileExists(mobile);
     var salt_pass = CommonHelper.hashPassword(req.body.password);
     var otp = CommonHelper.generateOTP()
@@ -157,7 +157,7 @@ module.exports.signUp = async function (req, res, next) {
             name: req.body.name,
             state: req.body.state,
             gender: req.body.gender,
-            mobile: req.body.mobile,
+            mobile: String(req.body.mobile),
             password: salt_pass.hash,
             salt: salt_pass.salt,
             otp: otp,

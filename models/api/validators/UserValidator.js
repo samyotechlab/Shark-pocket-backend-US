@@ -2,12 +2,12 @@ let Validator = require('validatorjs');
 
 
 
-module.exports.signUp = function(data) {
+module.exports.signUp = function (data) {
     let rules = {
         name: "required",
         state: "required",
         gender: "required|numeric",
-        mobile: "required|numeric",
+        mobile: "required",
         password: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
@@ -17,7 +17,7 @@ module.exports.signUp = function(data) {
 
 module.exports.userUpdateProfile = function (data) {
     let rules = {
-        user_id:"required",
+        user_id: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
@@ -26,7 +26,7 @@ module.exports.userUpdateProfile = function (data) {
 
 module.exports.generatePin = function (data) {
     let rules = {
-        _id:"required",
+        _id: "required",
         pin: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
@@ -48,7 +48,7 @@ module.exports.userResetPin = function (data) {
 module.exports.verifyOtp = function (data) {
     let rules = {
         otp: "required",
-        user_id:"required",
+        user_id: "required",
         // is_mobile_verified:"required"
 
     };
@@ -70,7 +70,7 @@ module.exports.verifyPasswordOtp = function (data) {
 
 module.exports.sendOtp = function (data) {
     let rules = {
-        mobile:"required",
+        mobile: "required",
     };
     let validation = new Validator(data, rules, trans.validationLang());
     validation.setAttributeNames(trans.validationFieldLang());
