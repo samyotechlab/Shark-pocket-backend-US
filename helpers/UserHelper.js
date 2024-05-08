@@ -29,4 +29,14 @@ module.exports.documentImage = function (images) {
     });
 }
 
+module.exports.bannerImage = function (images) {
+    return new Promise(function (resolve, reject) {
+        if (images != "") {
+            resolve(locals.banner.path + images);
+        } else {
+            resolve(locals.banner.default_path);
+        }
+    });
+}
+
 

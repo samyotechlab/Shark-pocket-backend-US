@@ -93,7 +93,9 @@ router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDat
 const TransactionController = require('../controllers/api/TransactionController.js');
 router.post('/transaction/store', TransactionController.store);
 
-
+/*Banner */
+const BannerController = require('../controllers/api/BannerController.js');
+router.get('/banner/list', BannerController.list);
 
 
 

@@ -31,6 +31,11 @@ module.exports = (port) => {
             path: baseURL + 'public/uploads/payment/',
             // default_path: baseURL + 'public/assets/images/blank-img.png'
         },
+        banner: {
+            base_path: './public/uploads/banner/',
+            path: baseURL + 'public/uploads/banner/',
+            // default_path: baseURL + 'public/assets/images/blank-img.png'
+        },
     };
     return config;
 }

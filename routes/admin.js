@@ -115,16 +115,14 @@ router.post('/gamePoints/store', Auth.adminLogin, GamePointsController.store);
 router.post('/gamePoints/byGameId', Auth.adminLogin, GamePointsController.getDataByGameId);
 router.post('/gamePoints/update', Auth.adminLogin, GamePointsController.update);
 
+/*Banner */
+const BannerController = require('../controllers/admin/BannerController.js');
+router.post('/banner/store', Auth.adminLogin, BannerController.store);
+router.get('/banner/list', BannerController.list);
+
+
 /*Winnings */
 const WinningsController = require('../controllers/admin/WinningsController.js');
 router.post('/winnings/byUserId', Auth.userLogin, WinningsController.list);
-
-
-
-
-
-
-
-
 
 module.exports = router;

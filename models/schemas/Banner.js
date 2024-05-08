@@ -1,0 +1,10 @@
+var mongoose = require('mongoose');
+
+const BannerSchema = mongoose.Schema({
+    banner: { type: Array, required: false, default: "" },
+    created_at: { type: Number, required: false },
+    updated_at: { type: Number, required: false },
+    status: { type: Number, required: false },
+});
+
+module.exports = mongoose.model('banner', BannerSchema);

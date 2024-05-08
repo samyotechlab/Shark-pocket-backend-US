@@ -166,4 +166,9 @@ module.exports = {
     success_active: "Transaction activated successfully",
     success_deactive: "Transaction deactivated successfully",
   },
+  banner: {
+    success: "Banner added successfully",
+    required: "Banner is required",
+    no_played: "This game didn't get played"
+  },
 };
