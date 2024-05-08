@@ -95,7 +95,7 @@ router.post('/transaction/store', TransactionController.store);
 
 /*Banner */
 const BannerController = require('../controllers/api/BannerController.js');
-router.get('/banner/list', BannerController.list);
+router.get('/banner/list', Auth.adminLogin, BannerController.list);
 
 
 
