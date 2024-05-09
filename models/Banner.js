@@ -70,3 +70,10 @@ module.exports.list = async function (req, res, next) {
         }
     });
 };
+
+module.exports.delete = function (req, res, next) {
+    Banner.updateOne({ _id: req.body._id }, { status: ConstantJs.deleteStatus }, function (err) {
+        return next(UtilJs.delete(err));
+    }
+    );
+};

@@ -119,6 +119,7 @@ router.post('/gamePoints/update', Auth.adminLogin, GamePointsController.update);
 const BannerController = require('../controllers/admin/BannerController.js');
 router.post('/banner/store', Auth.adminLogin, BannerController.store);
 router.get('/banner/list', Auth.adminLogin, BannerController.list);
+router.post('/banner/delete', Auth.adminLogin, BannerController.delete);
 
 
 /*Winnings */
