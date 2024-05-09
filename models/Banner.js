@@ -9,23 +9,16 @@ const userHelper = require('../helpers/UserHelper');
 const env = process.env;
 
 module.exports.store = async function (req, res, next) {
-    req.body.file_data = [
-        { file_name: 'banner', file_path: locals.banner.base_path, max_file: 1 },
-    ];
-    var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    if (respUpload.error != undefined) {
-        return next({ status: 2, message: "Image is too large" })
-    }
     const bannerData = new Banner({
         status: ConstantJs.successStatus,
         created_at: moment().valueOf(),
         updated_at: moment().valueOf(),
     });
-    if (respUpload.files && respUpload.files.banner && respUpload.files.banner[0].filename !== undefined && respUpload.files.banner !== '') {
-        bannerData.banner = respUpload.files.banner[0].filename;
+    if (req.body.banner && req.body.banner_name) {
+        bannerData.banner = await UploadHelper.uploadImageUsingFS(locals.banner.base_path, req.body.banner, req.body.banner_name);
     }
     else {
-        bannerData.image = '';
+        bannerData.banner = '';
     }
     bannerData.save(function (error, data) {
         if (error) {

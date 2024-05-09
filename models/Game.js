@@ -25,15 +25,7 @@ module.exports.getAllById = function (id) {
 };
 
 module.exports.store = async function (req, res, next) {
-    req.body.file_data = [
-        { file_name: 'image', file_path: locals.game_image.base_path, max_file: 1 },
-    ];
-    var respUpload = await UploadHelper.uploadMultiFile(req, res);
-    if (respUpload.error != undefined) {
-        return next({ status: 2, message: "Image is too large" })
-    }
-    const _body = respUpload.body;
-    const isValid = GameValidator.store(_body);
+    const isValid = GameValidator.store(req.body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
@@ -49,12 +41,13 @@ module.exports.store = async function (req, res, next) {
         created_at: moment().valueOf(),
         updated_at: moment().valueOf(),
     });
-    if (respUpload.files && respUpload.files.image && respUpload.files.image[0].filename !== undefined && respUpload.files.image !== '') {
-        gameData.image = respUpload.files.image[0].filename;
+    if (req.body.image && req.body.image_name) {
+        gameData.image = await UploadHelper.uploadImageUsingFS(locals.game_image.base_path, req.body.image, req.body.image_name);
     }
     else {
-        gameData.image = '';
+        gameData.image = data.image[0];
     }
+
     gameData.save(function (error, data) {
         if (error) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
