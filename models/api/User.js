@@ -224,11 +224,12 @@ module.exports.userLogin = function (req, res, next) {
 };
 
 module.exports.profileUpdate = async function (req, res, next) {
-
     req.body.file_data = [
         { file_name: 'avatar', file_path: locals.user_avatar.base_path, max_file: 1 },
     ];
     var respUpload = await UploadHelper.uploadMultiFile(req, res);
+    console.log(respUpload.files, "respUpload.files---")
+    console.log(respUpload.body, "respUpload.body---")
 
     if (respUpload.error != undefined) {
         return next({ status: 0, message: "Something went wrong" })
@@ -256,7 +257,9 @@ module.exports.profileUpdate = async function (req, res, next) {
     }
     await User.updateOne({ _id: _body.user_id }, user_data);
     userData = await self.getById(_body.user_id);
+    console.log(userData, "userData----")
     avatar = await UserHelper.userAvatar(userData.avatar);
+    console.log(avatar, "avatar----")
 
     CommonHelper.sessionrefresh(req);
     return next({ status: 1, message: trans.lang('message.user.success_update_profile'), data: avatar });
