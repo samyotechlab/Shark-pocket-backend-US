@@ -239,6 +239,9 @@ module.exports.getByDate = function (req, res, next) {
         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": false } },
         { $match: s_data },
+        { $sort: { user_id: 1, score: -1 } },
+        { $group: { _id: "$user_id", data: { $first: "$$ROOT" } } },
+        { $replaceRoot: { newRoot: "$data" } },
         { $project: project },
         { $sort: { "score": -1 } },
     ], async function (err, data) {
