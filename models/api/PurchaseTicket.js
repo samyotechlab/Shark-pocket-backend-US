@@ -170,6 +170,10 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
         "game_id": "$game_id",
         "game_title": "$game.title",
         "game_image": "$game.image",
+        "game_winning_cost": "$game.winning_cost",
+        "game_description": "$game.description",
+        "game_start_date": "$game.start_date",
+        "game_end_date": "$game.end_date",
     };
     PurchaseTicket.aggregate([
         { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
@@ -200,9 +204,8 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
                         if (row.game_image && row.game_image.length > 0) {
                             row.game_image = await UserHelper.gameImage(row.game_image); // Assuming you pass the correct argument to game_image function
                         }
-                        if (row.game_image && row.game_image == '') {
-                            row.game_image = ""
-                        }
+                        row.start_date = moment(row.start_date).format('DD-MM-YYYY');
+                        row.end_date = moment(row.end_date).format('DD-MM-YYYY');
                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
 

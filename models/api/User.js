@@ -216,7 +216,6 @@ module.exports.userLogin = function (req, res, next) {
             req.session.user = data;
             CommonHelper.sessionrefresh(req);
             data.avatar = await UserHelper.userAvatar(data.avatar[0]);
-            console.log(data.avatar, "data.avatar=========")
             return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.success_login'), data: data, token: token }))
         } else {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
@@ -257,9 +256,7 @@ module.exports.profileUpdate = async function (req, res, next) {
     }
     await User.updateOne({ _id: _body.user_id }, user_data);
     userData = await self.getById(_body.user_id);
-    console.log(userData.avatar, "userData.avatar------")
     avatar = await UserHelper.userAvatar(userData.avatar);
-    console.log(avatar, "avatar------")
 
     CommonHelper.sessionrefresh(req);
     return next({ status: 1, message: trans.lang('message.user.success_update_profile'), data: avatar });
@@ -334,8 +331,6 @@ module.exports.getDetails = function (req, res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
-        console.log(err, "err-------")
-        console.log(data, "data-------")
         if (data && data.length > 0) {
             await data.reduce(function (promiesRes, row, index) {
                 return promiesRes.then(function (data_d) {
