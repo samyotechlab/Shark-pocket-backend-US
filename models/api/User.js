@@ -214,8 +214,9 @@ module.exports.userLogin = function (req, res, next) {
         if (is_correct) {
             var id = (data._id);
             req.session.user = data;
-            data.avatar = await UserHelper.userAvatar(data.avatar[0]);
             CommonHelper.sessionrefresh(req);
+            data.avatar = await UserHelper.userAvatar(data.avatar[0]);
+            console.log(data.avatar, "data.avatar=========")
             return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.success_login'), data: data, token: token }))
         } else {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
