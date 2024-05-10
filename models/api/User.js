@@ -36,11 +36,11 @@ module.exports.sendOtp = async function (req, res, next) {
 
     const isExistsUser = await self.isMobileExists(mobile);
     if (isExistsUser) {
-        var otp = CommonHelper.generateOTP()
+        var otp = await CommonHelper.generateOTP()
         const userObjData = ({
             otp: otp,
         });
-        User.findOneAndUpdate({ mobile: (mobile) }, userObjData, function (err, data) {
+        const data = await User.findOneAndUpdate({ mobile: (mobile) }, userObjData, function (err, data) {
 
             if (err) {
                 return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
@@ -48,10 +48,12 @@ module.exports.sendOtp = async function (req, res, next) {
             if (!data) {
                 return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
             }
-            if (data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success'), data: data.otp }))
-            }
         });
+        if (data && data !== 0 && data !== '') {
+            const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You.`;
+            await SmsHelper.sendSms(req.body.mobile, msg, otp);
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success'), data: data.otp }))
+        }
     } else {
         return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.user.mobile_not_exists'), data: [] }))
 
@@ -151,7 +153,7 @@ module.exports.signUp = async function (req, res, next) {
     const mobile = (String(req.body.mobile))
     const isExistsUser = await self.isMobileExists(mobile);
     var salt_pass = CommonHelper.hashPassword(req.body.password);
-    var otp = CommonHelper.generateOTP()
+    var otp = await CommonHelper.generateOTP()
     if (!isExistsUser) {
         const userObjData = new User({
             name: req.body.name,
@@ -211,8 +213,8 @@ module.exports.userLogin = function (req, res, next) {
 
         if (is_correct) {
             var id = (data._id);
-            // data.image = await UserHelper.userAvatar(data.image);
             req.session.user = data;
+            data.avatar = await UserHelper.userAvatar(data.avatar[0]);
             CommonHelper.sessionrefresh(req);
             return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.success_login'), data: data, token: token }))
         } else {
