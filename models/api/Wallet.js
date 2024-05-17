@@ -64,32 +64,32 @@ module.exports.userCredit = async function (req) {
     if (isValid.fails()) {
         return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
-    const bankData = await BankAccount.getAllById(req.user_id)
-    if (bankData) {
-        const walletData = new Wallet({
-            user_id: req.user_id,
-            transaction_amount: req.transaction_amount,
-            type: 1,
-            transaction_note: ConstantJs.credit_winning_transaction_note,
-            transaction_id: CommonHelper.generateCustomId(),
-            status: ConstantJs.activeStatus,
-            created_at: moment.utc().valueOf(),
-            updated_at: moment.utc().valueOf(),
-        });
-        await walletData.save(async (error, data) => {
-            if (error) {
-                return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            } else {
-                await User.updateOne(
-                    { _id: req.user_id },
-                    { $inc: { total_balance: Number(req.transaction_amount) } }
-                )
-                return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
-            }
-        });
-    } else {
-        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.bankAccount.not_found') }))
-    }
+    // const bankData = await BankAccount.getAllById(req.user_id)
+    // if (bankData) {
+    const walletData = new Wallet({
+        user_id: req.user_id,
+        transaction_amount: req.transaction_amount,
+        type: 1,
+        transaction_note: ConstantJs.credit_winning_transaction_note,
+        transaction_id: CommonHelper.generateCustomId(),
+        status: ConstantJs.activeStatus,
+        created_at: moment.utc().valueOf(),
+        updated_at: moment.utc().valueOf(),
+    });
+    await walletData.save(async (error, data) => {
+        if (error) {
+            return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+        } else {
+            await User.updateOne(
+                { _id: req.user_id },
+                { $inc: { total_balance: Number(req.transaction_amount) } }
+            )
+            return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
+        }
+    });
+    // } else {
+    //     return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.bankAccount.not_found') }))
+    // }
 
 };
 
