@@ -88,7 +88,7 @@ module.exports.userCredit = async function (req) {
             }
         });
     } else {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.bankAccount.not_found') }))
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.bankAccount.not_found') }))
     }
 
 };

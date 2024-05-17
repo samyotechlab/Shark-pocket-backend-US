@@ -1,7 +1,7 @@
 const User = require('../../models/api/User');
 
-exports.sendOtp = function(req, res, next) {
-    User.sendOtp(req,res, function(data) {
+exports.sendOtp = function (req, res, next) {
+    User.sendOtp(req, res, function (data) {
         res.status(200).json(data);
     });
 };
@@ -17,6 +17,11 @@ module.exports.login = function (req, res, next) {
         res.send(data);
     });
 };
+// module.exports.loginByPhoneNumber = function (req, res, next) {
+//     User.loginByPhoneNumber(req, res, function (data) {
+//         res.send(data);
+//     });
+// };
 
 module.exports.verifyOtp = function (req, res) {
     User.verifyOtp(req, res, function (data) {
@@ -50,7 +55,7 @@ module.exports.forgetPasswordUpdate = async function (req, res, next) {
 
 module.exports.logout = function (req, res, next) {
     req.session.destroy(function () {
-        return res.json({message:trans.lang('message.user.success_logout')})
+        return res.json({ message: trans.lang('message.user.success_logout') })
     });
 };
 

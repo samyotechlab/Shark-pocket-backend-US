@@ -92,8 +92,6 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
     }
 }
 
-
-
 module.exports.getById = function (id) {
     return new Promise(function (resolve, reject) {
         User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
@@ -222,6 +220,46 @@ module.exports.userLogin = function (req, res, next) {
         }
     });
 };
+
+/* module.exports.loginByPhoneNumber = async function (req, res, next) {
+    const isExistsUser = await this.getByMobile(req.body.mobile);
+    if (!isExistsUser) {
+        var otp = await CommonHelper.generateOTP()
+        const mobile = (String(req.body.mobile))
+        const userObjData = new User({
+            mobile: mobile,
+            otp: otp,
+            created_at: moment.utc().valueOf(),
+            updated_at: moment.utc().valueOf(),
+            status: ConstantJs.successStatus,
+            pin: ConstantJs.failStatus,
+            is_mobile_verified: ConstantJs.failStatus,
+            is_verified: ConstantJs.failStatus,
+            total_balance: ConstantJs.failStatus,
+            total_earning: ConstantJs.failStatus,
+            wallet: ConstantJs.failStatus,
+        });
+        userObjData.save(async function (error, respData) {
+            if (error) {
+                return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
+
+            } else {
+                const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+                await SmsHelper.sendSms(req.body.mobile, msg, otp);
+                return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: respData._id, mobile: respData.mobile, otp: respData.otp }] }))
+            }
+        });
+    } else {
+        if (isExistsUser && isExistsUser.is_mobile_verified == 0) {
+            var otp = await CommonHelper.generateOTP()
+            const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+            await SmsHelper.sendSms(req.body.mobile, msg, otp);
+            return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp }] }))
+        }
+        // return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.user.mobile_already_exists'), data: [] }))
+    }
+
+}; */
 
 module.exports.profileUpdate = async function (req, res, next) {
     req.body.file_data = [

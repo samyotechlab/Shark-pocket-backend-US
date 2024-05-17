@@ -6,6 +6,7 @@ const Auth = require('../middleware/Auth');
 const AuthController = require('../controllers/api/AuthController');
 router.post('/signUp', AuthController.signUp);
 router.post('/login', AuthController.login);
+// router.post('/loginByPhoneNumber', AuthController.loginByPhoneNumber);
 router.post('/sendOtp', AuthController.sendOtp);
 router.post('/verifyOtp', AuthController.verifyOtp);
 router.post('/verifyPasswordOtp', AuthController.verifyPasswordOtp);
