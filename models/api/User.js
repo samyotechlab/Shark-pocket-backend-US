@@ -188,8 +188,7 @@ module.exports.signUp = async function (req, res, next) {
     }
 };
 
-module.exports.userLogin = function (req, res, next) {
-    const password = req.body.password;
+module.exports.userLogin = async function (req, res, next) {
     const where = {
         mobile: req.body.mobile,
     };
@@ -201,22 +200,17 @@ module.exports.userLogin = function (req, res, next) {
             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
         }
         if (data.is_mobile_verified == 0) {
-            // Ill write down the code of OTP
+            const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
+            const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
+            console.log(dataOTP, "dataOTP---")
             return next(UtilJs.returnJson({ status: ConstantJs.notVerified, message: trans.lang('message.not_verified'), otp: data.otp, user_id: data._id, mobile: data.mobile }))
         }
-        var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
-        var token = jwt.sign({
-            user_id: data._id,
-        }, "secret", { expiresIn: "365D" });
-
-        if (is_correct) {
-            var id = (data._id);
-            req.session.user = data;
-            CommonHelper.sessionrefresh(req);
-            data.avatar = await UserHelper.userAvatar(data.avatar[0]);
-            return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.success_login'), data: data, token: token }))
-        } else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
+        if (data.is_mobile_verified == 1) {
+            var otp = await CommonHelper.generateOTP()
+            const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+            await SmsHelper.sendSms(data.mobile, msg, otp);
+            await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
+            return next(UtilJs.returnJson({ status: ConstantJs.notVerified, message: "OTP sent successfully", otp: otp, user_id: data._id, mobile: data.mobile }))
         }
     });
 };

@@ -17,11 +17,6 @@ module.exports.login = function (req, res, next) {
         res.send(data);
     });
 };
-// module.exports.loginByPhoneNumber = function (req, res, next) {
-//     User.loginByPhoneNumber(req, res, function (data) {
-//         res.send(data);
-//     });
-// };
 
 module.exports.verifyOtp = function (req, res) {
     User.verifyOtp(req, res, function (data) {
