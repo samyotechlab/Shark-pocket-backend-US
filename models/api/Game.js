@@ -212,7 +212,7 @@ module.exports.list = async function (req, res, next) {
       status: 1,
       message: trans.lang("message.loaded_success"),
       data: gameData,
-      myTickets: ticketData,
+      myGames: ticketData,
       banner: bannerData,
       totalRecords: gameTotal,
       tickets: ticketTotal,
