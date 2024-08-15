@@ -412,6 +412,7 @@ module.exports.getByDate = function (req, res, next) {
         { $project: project },
         { $sort: { "score": -1 } },
     ], async function (err, data) {
+
         if (data.length > 0) {
             let total = await GameScore.aggregate([
                 { $sort: { "_id": -1 } },
