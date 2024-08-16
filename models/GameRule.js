@@ -6,6 +6,7 @@ const NumberSelection = require("./schemas/NumberSelection.js");
 const SuperNumber = require("./schemas/SuperNumber.js");
 const NegativePoints = require("./schemas/NegativePoints.js");
 const BonusPoint = require("./schemas/BonuPoints.js");
+const PlayerRanking = require("./schemas/PlayerRanking.js");
 module.exports.storenumberseletion = async function (req, res, next) {
   const { oneDigit, twoDigit, threeDigit, fourDigit } = req.body;
   const { id } = req.params;
@@ -199,6 +200,7 @@ module.exports.list = async function (req, res, next) {
     const supernumber = await SuperNumber.findOne();
     const negativepoint = await NegativePoints.findOne();
     const bonuspoints = await BonusPoint.findOne();
+    const palyerranking = await PlayerRanking.findOne();
 
     if (!docs || docs.length === 0) {
       return res.json({
@@ -215,6 +217,7 @@ module.exports.list = async function (req, res, next) {
       superNumber: supernumber,
       negativePoint: negativepoint,
       bonusPoint: bonuspoints,
+      playerRanking: palyerranking,
     });
   } catch (err) {
     console.error("Error retrieving documents:", err);
@@ -222,5 +225,21 @@ module.exports.list = async function (req, res, next) {
       status: ConstantJs.failStatus,
       message: "Something went wrong",
     });
+  }
+};
+
+module.exports.storeplayerranking = async function (req, res, next) {
+  const { id } = req.params;
+  const { ruleName, status } = req.body;
+
+  try {
+    const gameRules = await PlayerRanking.findByIdAndUpdate(
+      id,
+      { [ruleName]: status },
+      { new: true }
+    );
+    res.json(gameRules);
+  } catch (error) {
+    res.status(500).send("Error updating game rule");
   }
 };

@@ -223,4 +223,5 @@ router.put("/numberSelection/:id", GameRuleController.storenumberseletion);
 router.put("/nagativePoint/:id", GameRuleController.storenegativepoint);
 router.put("/superNumber/:id", GameRuleController.supernumberstore);
 router.put("/bonusPoint/:id", GameRuleController.storebonuspoint);
+router.post("/playerRanking/:id", GameRuleController.storeplayerranking);
 module.exports = router;

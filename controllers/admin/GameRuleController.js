@@ -21,3 +21,8 @@ module.exports.storebonuspoint = async function (req, res, next) {
     res.send(data);
   });
 };
+module.exports.storeplayerranking = async function (req, res, next) {
+  GameRule.storeplayerranking(req, res, function (data) {
+    res.send(data);
+  });
+};

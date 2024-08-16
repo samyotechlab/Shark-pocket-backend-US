@@ -165,9 +165,8 @@ router.get("/banner/list", Auth.adminLogin, BannerController.list);
 /*Game rule */
 const GameRuleController = require("../controllers/api/GameRuleController.js");
 router.get("/getGameRules/list", GameRuleController.list);
-// router.put("/numberSelection/:id", NumberController.storenumberseletion);
-// router.put("/nagativePoint/:id", NumberController.storenegativepoint);
-// router.put("/superNumber/:id", NumberController.supernumberstore);
-// router.put("/bonusPoint/:id", NumberController.storebonuspoint);
 
+/*Final Score */
+const FinalScoreController = require("../controllers/api/FinalScoreController");
+router.post("/finalScore", FinalScoreController.finalscore);
 module.exports = router;
