@@ -162,15 +162,12 @@ router.post("/transaction/store", TransactionController.store);
 const BannerController = require("../controllers/api/BannerController.js");
 router.get("/banner/list", Auth.adminLogin, BannerController.list);
 
-// numbers
-const NumberController = require("../controllers/api/NumbersController.js");
-router.get("/getGameRules/list", NumberController.list);
-router.put("/numberSelection/:id", NumberController.storenumberseletion);
-// router.post("/numberselection/list", NumberController.listnumberselection);
-router.put("/nagativePoint/:id", NumberController.storenegativepoint);
-// router.post("/getnagativepoint/list", NumberController.listnegativepoint);
-router.put("/superNumber/:id", NumberController.supernumberstore);
-router.put("/bonusPoint/:id", NumberController.storebonuspoint);
-// router.post("/getsupernumber/list", NumberController.listsupernumber);
+/*Game rule */
+const GameRuleController = require("../controllers/api/GameRuleController.js");
+router.get("/getGameRules/list", GameRuleController.list);
+// router.put("/numberSelection/:id", NumberController.storenumberseletion);
+// router.put("/nagativePoint/:id", NumberController.storenegativepoint);
+// router.put("/superNumber/:id", NumberController.supernumberstore);
+// router.put("/bonusPoint/:id", NumberController.storebonuspoint);
 
 module.exports = router;

@@ -8,7 +8,7 @@ const NegativePoints = require("./schemas/NegativePoints.js");
 const BonusPoint = require("./schemas/BonuPoints.js");
 module.exports.storenumberseletion = async function (req, res, next) {
   const { oneDigit, twoDigit, threeDigit, fourDigit } = req.body;
-  const { id } = req.params; // Extracting the id directly from req.params
+  const { id } = req.params;
 
   const data = {
     oneDigit,
@@ -18,14 +18,11 @@ module.exports.storenumberseletion = async function (req, res, next) {
   };
 
   try {
-    // Update the document by ID and return the updated document
     const updatedDoc = await NumberSelection.findOneAndUpdate(
       { _id: id },
       data,
       { new: true }
     );
-    console.log("updatedDoc", updatedDoc);
-    // Check if the document was found and updated
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -88,7 +85,6 @@ module.exports.updateNegativePointById = async function (req, res, next) {
   const { negTwoDigit, negThreeDigit, negFourDigit } = req.body;
 
   try {
-    // Update the document by ID
     const updatedDoc = await NegativePoints.findByIdAndUpdate(
       id,
       {
@@ -96,10 +92,9 @@ module.exports.updateNegativePointById = async function (req, res, next) {
         negThreeDigit,
         negFourDigit,
       },
-      { new: true } // Return the updated document
+      { new: true }
     );
 
-    // Check if the document was found and updated
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -107,7 +102,6 @@ module.exports.updateNegativePointById = async function (req, res, next) {
       });
     }
 
-    // Return the updated document
     return res.json({
       status: ConstantJs.successStatus,
       negativePoint: updatedDoc,
@@ -175,12 +169,10 @@ module.exports.storebonuspoint = async function (req, res, next) {
   };
 
   try {
-    // Update the document by ID and return the updated document
     const updatedDoc = await BonusPoint.findOneAndUpdate({ _id: id }, data, {
       new: true,
     });
     console.log("updatedDoc", updatedDoc);
-    // Check if the document was found and updated
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -202,7 +194,6 @@ module.exports.storebonuspoint = async function (req, res, next) {
 };
 module.exports.list = async function (req, res, next) {
   try {
-    // Retrieve all documents from the Numbers collection
     const docs = await Numbers.findOne();
     const selected = await NumberSelection.findOne();
     const supernumber = await SuperNumber.findOne();

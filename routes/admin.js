@@ -217,4 +217,10 @@ router.post("/banner/delete", Auth.adminLogin, BannerController.delete);
 const WinningsController = require("../controllers/admin/WinningsController.js");
 router.post("/winnings/byUserId", Auth.userLogin, WinningsController.list);
 
+/*game Rule */
+const GameRuleController = require("../controllers/admin/GameRuleController.js");
+router.put("/numberSelection/:id", GameRuleController.storenumberseletion);
+router.put("/nagativePoint/:id", GameRuleController.storenegativepoint);
+router.put("/superNumber/:id", GameRuleController.supernumberstore);
+router.put("/bonusPoint/:id", GameRuleController.storebonuspoint);
 module.exports = router;

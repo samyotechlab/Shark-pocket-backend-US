@@ -1,11 +1,4 @@
 const GameRule = require("../../models/GameRule");
-
-module.exports.list = async function (req, res, next) {
-  GameRule.list(req, res, function (data) {
-    res.send(data);
-  });
-};
-
 module.exports.storenumberseletion = async function (req, res, next) {
   GameRule.storenumberseletion(req, res, function (data) {
     res.send(data);
