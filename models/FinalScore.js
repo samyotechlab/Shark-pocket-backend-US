@@ -152,9 +152,11 @@ module.exports.finalscore = async function (req, res, next) {
 
     await finalResult.save();
 
-    return res.status(201).json({ message: "Game result saved successfully" });
+    return res
+      .status(201)
+      .json({ message: "Game result saved successfully", status: 1 });
   } catch (error) {
     console.error("Error saving game result:", error);
-    return res.status(500).json({ error: "Failed to save game result" });
+    return res.status(500).json({ message: "Failed", status: 0 });
   }
 };
