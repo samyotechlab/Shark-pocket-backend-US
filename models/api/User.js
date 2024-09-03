@@ -1,217 +1,359 @@
-const mongoose = require('mongoose');
-const User = require('../schemas/User');
+const mongoose = require("mongoose");
+const User = require("../schemas/User");
 // const Otp = require('../schemas/Otp');
-const UserValidator = require('./validators/UserValidator');
-const CommonHelper = require('../../helpers/CommonHelper');
-const UploadHelper = require('../../helpers/UploadHelper');
-const UserHelper = require('../../helpers/UserHelper');
-const SmsHelper = require('../../helpers/SmsHelper');
-const ConstantJs = require('../../helpers/Constant');
-const UtilJs = require('../../helpers/Util');
-const jwt = require('jsonwebtoken');
-const { log } = require('node-env-file');
-const { pipeline } = require('nodemailer/lib/xoauth2');
+const UserValidator = require("./validators/UserValidator");
+const CommonHelper = require("../../helpers/CommonHelper");
+const UploadHelper = require("../../helpers/UploadHelper");
+const UserHelper = require("../../helpers/UserHelper");
+const SmsHelper = require("../../helpers/SmsHelper");
+const ConstantJs = require("../../helpers/Constant");
+const UtilJs = require("../../helpers/Util");
+const jwt = require("jsonwebtoken");
+const { log } = require("node-env-file");
+const { pipeline } = require("nodemailer/lib/xoauth2");
 
 module.exports.isMobileExists = function (mobile, _id = false) {
-    return new Promise(function (resolve, reject) {
-        var where = { mobile: mobile };
-        if (_id) {
-            where._id = { $ne: _id };
-        }
-        User.findOne().where(where).then(function (data, err) {
-            if (data)
-                resolve(true);
-            resolve(false);
-        });
-    });
+  return new Promise(function (resolve, reject) {
+    var where = { mobile: mobile };
+    if (_id) {
+      where._id = { $ne: _id };
+    }
+    User.findOne()
+      .where(where)
+      .then(function (data, err) {
+        if (data) resolve(true);
+        resolve(false);
+      });
+  });
 };
 
 module.exports.sendOtp = async function (req, res, next) {
-    const self = this;
-    const isValid = UserValidator.sendOtp(req.body);
-    if (isValid.fails()) {
-        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
-    }
-    const mobile = (req.body.mobile)
+  const self = this;
+  const isValid = UserValidator.sendOtp(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+  const mobile = req.body.mobile;
 
-    const isExistsUser = await self.isMobileExists(mobile);
-    if (isExistsUser) {
-        var otp = await CommonHelper.generateOTP()
-        const userObjData = ({
-            otp: otp,
-        });
-        const data = await User.findOneAndUpdate({ mobile: (mobile) }, userObjData, function (err, data) {
-
-            if (err) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            }
-            if (!data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            }
-        });
-        if (data && data !== 0 && data !== '') {
-            const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You.`;
-            await SmsHelper.sendSms(req.body.mobile, msg, otp);
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success'), data: data.otp }))
+  const isExistsUser = await self.isMobileExists(mobile);
+  if (isExistsUser) {
+    var otp = await CommonHelper.generateOTP();
+    const userObjData = {
+      otp: otp,
+    };
+    const data = await User.findOneAndUpdate(
+      { mobile: mobile },
+      userObjData,
+      function (err, data) {
+        if (err) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
         }
-    } else {
-        return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.user.mobile_not_exists'), data: [] }))
-
+        if (!data) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
+        }
+      }
+    );
+    if (data && data !== 0 && data !== "") {
+      const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You.`;
+      await SmsHelper.sendSms(req.body.mobile, msg, otp);
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.update_success"),
+          data: data.otp,
+        })
+      );
     }
+  } else {
+    return next(
+      UtilJs.returnJson({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.user.mobile_not_exists"),
+        data: [],
+      })
+    );
+  }
 };
 
 module.exports.verifyPasswordOtp = async function (req, res, next) {
-    const self = this;
-    const isValid = UserValidator.verifyPasswordOtp(req.body);
-    if (isValid.fails()) {
-        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
-    }
-    let userData = await self.getByMobile(req.body.mobile);
-    var salt_pass = CommonHelper.hashPassword(req.body.password);
+  const self = this;
+  const isValid = UserValidator.verifyPasswordOtp(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+  let userData = await self.getByMobile(req.body.mobile);
+  var salt_pass = CommonHelper.hashPassword(req.body.password);
 
-    if (userData.otp == req.body.otp) {
-        const passwordData = {
-            password: salt_pass.hash,
-            salt: salt_pass.salt,
+  if (userData.otp == req.body.otp) {
+    const passwordData = {
+      password: salt_pass.hash,
+      salt: salt_pass.salt,
+    };
+    User.updateOne(
+      { _id: mongoose.Types.ObjectId(userData._id) },
+      passwordData,
+      async function (err, data) {
+        if (err) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
         }
-        User.updateOne({ _id: mongoose.Types.ObjectId(userData._id) }, passwordData, async function (err, data) {
-
-            if (err) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            }
-            if (!data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            }
-            if (data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.user.success_change_password') }))
-            }
-        });
-    }
-    else {
-        return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
-    }
-}
+        if (!data) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
+        }
+        if (data) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.successStatus,
+              message: trans.lang("message.user.success_change_password"),
+            })
+          );
+        }
+      }
+    );
+  } else {
+    return next(
+      UtilJs.returnJson({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+        data: [],
+      })
+    );
+  }
+};
 
 module.exports.getById = function (id) {
-    return new Promise(function (resolve, reject) {
-        User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
-            if (!data) {
-                resolve(data); return;
-            }
-            resolve(data);
-        });
-    });
+  return new Promise(function (resolve, reject) {
+    User.findOne()
+      .where({ _id: mongoose.Types.ObjectId(id) })
+      .then(async function (data, err) {
+        if (!data) {
+          resolve(data);
+          return;
+        }
+        resolve(data);
+      });
+  });
 };
 
 module.exports.getByMobile = function (mobile_number) {
-    return new Promise(function (resolve, reject) {
-        User.findOne().where({ mobile: mobile_number }).then(async function (data, err) {
-            resolve(data);
-            return;
-        });
-    });
+  return new Promise(function (resolve, reject) {
+    User.findOne()
+      .where({ mobile: mobile_number })
+      .then(async function (data, err) {
+        resolve(data);
+        return;
+      });
+  });
 };
 
 module.exports.checkOtpMobile = function (mobile_number, otp) {
-    return new Promise(function (resolve, reject) {
-        User.findOne().where({ mobile_number, otp }).then(async function (data, err) {
-            resolve(data);
-            return;
-        });
-    });
+  return new Promise(function (resolve, reject) {
+    User.findOne()
+      .where({ mobile_number, otp })
+      .then(async function (data, err) {
+        resolve(data);
+        return;
+      });
+  });
 };
 
 module.exports.verifyOtp = async function (req, res, next) {
-    const self = this;
-    const isValid = UserValidator.verifyOtp(req.body);
-    if (isValid.fails()) {
-        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
-    }
-    let userData = await self.getById(req.body.user_id);
-    var token = jwt.sign({
-        user_id: req.body.user_id,
-    }, "secret", { expiresIn: "365D" });
-    if (userData.otp == req.body.otp) {
-        User.updateOne({ _id: req.body.user_id }, { is_mobile_verified: 1 }, async function (err) {
-            let userData = await self.getById(req.body.user_id);
-            return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.user.otp_verify_success'), data: userData, token: token }))
-        });
-    }
-    else {
-        return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
-    }
-}
+  const self = this;
+  const isValid = UserValidator.verifyOtp(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+  let userData = await self.getById(req.body.user_id);
+  var token = jwt.sign(
+    {
+      user_id: req.body.user_id,
+    },
+    "secret",
+    { expiresIn: "365D" }
+  );
+  if (userData.otp == req.body.otp) {
+    User.updateOne(
+      { _id: req.body.user_id },
+      { is_mobile_verified: 1 },
+      async function (err) {
+        let userData = await self.getById(req.body.user_id);
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.user.otp_verify_success"),
+            data: userData,
+            token: token,
+          })
+        );
+      }
+    );
+  } else {
+    return next(
+      UtilJs.returnJson({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+        data: [],
+      })
+    );
+  }
+};
 
 module.exports.signUp = async function (req, res, next) {
-    const self = this;
-    const isValid = UserValidator.signUp(req.body);
-    if (isValid.fails()) {
-        return next({ status: ConstantJs.errorStatus, message: CommonHelper.errorsAPIValidate(isValid.errors.errors), data: [] });
-    }
-    const mobile = (String(req.body.mobile))
-    const isExistsUser = await self.isMobileExists(mobile);
-    var salt_pass = CommonHelper.hashPassword(req.body.password);
-    var otp = await CommonHelper.generateOTP()
-    if (!isExistsUser) {
-        const userObjData = new User({
-            name: req.body.name,
-            state: req.body.state,
-            gender: req.body.gender,
-            mobile: String(req.body.mobile),
-            password: salt_pass.hash,
-            salt: salt_pass.salt,
-            otp: otp,
-            avatar: '',
-            created_at: moment.utc().valueOf(),
-            updated_at: moment.utc().valueOf(),
+  console.log("req.body", req.body);
+  const self = this;
+  const isValid = UserValidator.signUp(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+  const mobile = String(req.body.mobile);
+  const isExistsUser = await self.isMobileExists(mobile);
+  var salt_pass = CommonHelper.hashPassword(req.body.password);
+  var otp = await CommonHelper.generateOTP();
+  if (!isExistsUser) {
+    const userObjData = new User({
+      name: req.body.name,
+      state: req.body.state,
+      gender: req.body.gender,
+      mobile: String(req.body.mobile),
+      password: salt_pass.hash,
+      salt: salt_pass.salt,
+      otp: otp,
+      avatar: "",
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+      status: ConstantJs.successStatus,
+      pin: ConstantJs.failStatus,
+      is_mobile_verified: ConstantJs.failStatus,
+      is_verified: ConstantJs.failStatus,
+      total_balance: ConstantJs.failStatus,
+      total_earning: ConstantJs.failStatus,
+      wallet: ConstantJs.failStatus,
+    });
+    userObjData.save(async function (error, respData) {
+      if (error) {
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+            data: [],
+          })
+        );
+      } else {
+        const msg = `${otp} is your OTP to signup with Shark Pocket, Thank You.`;
+        await SmsHelper.sendSms(req.body.mobile, msg, otp);
+        return next(
+          UtilJs.returnJson({
             status: ConstantJs.successStatus,
-            pin: ConstantJs.failStatus,
-            is_mobile_verified: ConstantJs.failStatus,
-            is_verified: ConstantJs.failStatus,
-            total_balance: ConstantJs.failStatus,
-            total_earning: ConstantJs.failStatus,
-            wallet: ConstantJs.failStatus,
-        });
-        userObjData.save(async function (error, respData) {
-            if (error) {
-                return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
-
-            } else {
-                const msg = `${otp} is your OTP to signup with Shark Pocket, Thank You.`;
-                await SmsHelper.sendSms(req.body.mobile, msg, otp);
-                return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: respData._id, mobile: respData.mobile, otp: respData.otp }] }))
-            }
-        });
-    } else {
-        return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.user.mobile_already_exists'), data: [] }))
-
-    }
+            message: trans.lang("message.loaded_success"),
+            data: [
+              {
+                user_id: respData._id,
+                mobile: respData.mobile,
+                otp: respData.otp,
+              },
+            ],
+          })
+        );
+      }
+    });
+  } else {
+    return next(
+      UtilJs.returnJson({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.user.mobile_already_exists"),
+        data: [],
+      })
+    );
+  }
 };
 
 module.exports.userLogin = async function (req, res, next) {
-    const where = {
-        mobile: req.body.mobile,
-    };
-    User.findOne().where(where).then(async function (data, err) {
-        if (err) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        }
-        if (!data) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.auth_fail') }))
-        }
-        if (data.is_mobile_verified == 0) {
-            const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
-            const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
-            console.log(dataOTP, "dataOTP---")
-            return next(UtilJs.returnJson({ status: ConstantJs.notVerified, message: trans.lang('message.not_verified'), otp: data.otp, user_id: data._id, mobile: data.mobile }))
-        }
-        if (data.is_mobile_verified == 1) {
-            var otp = await CommonHelper.generateOTP()
-            const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
-            await SmsHelper.sendSms(data.mobile, msg, otp);
-            await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
-            return next(UtilJs.returnJson({ status: ConstantJs.notVerified, message: "OTP sent successfully", otp: otp, user_id: data._id, mobile: data.mobile }))
-        }
+  const where = {
+    mobile: req.body.mobile,
+  };
+  User.findOne()
+    .where(where)
+    .then(async function (data, err) {
+      if (err) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+      if (!data) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.auth_fail"),
+          })
+        );
+      }
+      if (data.is_mobile_verified == 0) {
+        const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
+        const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
+        console.log(dataOTP, "dataOTP---");
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.notVerified,
+            message: trans.lang("message.not_verified"),
+            otp: data.otp,
+            user_id: data._id,
+            mobile: data.mobile,
+          })
+        );
+      }
+      if (data.is_mobile_verified == 1) {
+        var otp = await CommonHelper.generateOTP();
+        const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+        await SmsHelper.sendSms(data.mobile, msg, otp);
+        await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.notVerified,
+            message: "OTP sent successfully",
+            otp: otp,
+            user_id: data._id,
+            mobile: data.mobile,
+          })
+        );
+      }
     });
 };
 
@@ -256,131 +398,190 @@ module.exports.userLogin = async function (req, res, next) {
 }; */
 
 module.exports.profileUpdate = async function (req, res, next) {
-    req.body.file_data = [
-        { file_name: 'avatar', file_path: locals.user_avatar.base_path, max_file: 1 },
-    ];
-    var respUpload = await UploadHelper.uploadMultiFile(req, res);
+  req.body.file_data = [
+    {
+      file_name: "avatar",
+      file_path: locals.user_avatar.base_path,
+      max_file: 1,
+    },
+  ];
+  var respUpload = await UploadHelper.uploadMultiFile(req, res);
 
-    if (respUpload.error != undefined) {
-        return next({ status: 0, message: "Something went wrong" })
-    }
-    const self = this;
+  if (respUpload.error != undefined) {
+    return next({ status: 0, message: "Something went wrong" });
+  }
+  const self = this;
 
-    const _body = respUpload.body;
-    const isValid = UserValidator.userUpdateProfile(_body);
-    if (isValid.fails()) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
-    }
+  const _body = respUpload.body;
+  const isValid = UserValidator.userUpdateProfile(_body);
+  if (isValid.fails()) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: CommonHelper.errorsValidate(isValid.errors.errors),
+      })
+    );
+  }
 
+  let user_data = {
+    user_id: _body.user_id,
+    updated_at: moment.utc().valueOf(),
+  };
 
-    let user_data = {
-        user_id: _body.user_id,
-        updated_at: moment.utc().valueOf(),
-    }
+  if (
+    respUpload.files &&
+    respUpload.files.avatar &&
+    respUpload.files.avatar[0].filename !== undefined &&
+    respUpload.files.avatar !== ""
+  ) {
+    user_data.avatar = respUpload.files.avatar[0].filename;
+  } else {
+    user_data.avatar = "";
+  }
+  await User.updateOne({ _id: _body.user_id }, user_data);
+  userData = await self.getById(_body.user_id);
+  avatar = await UserHelper.userAvatar(userData.avatar);
 
-    if (respUpload.files && respUpload.files.avatar && respUpload.files.avatar[0].filename !== undefined && respUpload.files.avatar !== '') {
-        user_data.avatar = respUpload.files.avatar[0].filename;
-
-    }
-    else {
-        user_data.avatar = '';
-    }
-    await User.updateOne({ _id: _body.user_id }, user_data);
-    userData = await self.getById(_body.user_id);
-    avatar = await UserHelper.userAvatar(userData.avatar);
-
-    CommonHelper.sessionrefresh(req);
-    return next({ status: 1, message: trans.lang('message.user.success_update_profile'), data: avatar });
+  CommonHelper.sessionrefresh(req);
+  return next({
+    status: 1,
+    message: trans.lang("message.user.success_update_profile"),
+    data: avatar,
+  });
 };
 
 module.exports.changePasswordUpdate = async function (req, res, next) {
-    var self = this;
-    let isValid = UserValidator.userResetPin(req.body);
-    if (isValid.fails()) {
-        return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-    }
-    const user_id = req.tokendata.user_id;
-    let userData = await self.getById(user_id);
-    if (!userData) {
-        return next({ status: 0, message: trans.lang('message.user.not_found'), user_id });
-    }
-    var is_correct = CommonHelper.isPasswordCorrect(userData.pin, userData.salt, req.body.old_pin + "");
-    if (is_correct) {
-        var password_arr = CommonHelper.hashPassword(req.body.new_pin.trim());
-        await User.updateOne({ _id: user_id }, { pin: password_arr.hash, salt: password_arr.salt });
+  var self = this;
+  let isValid = UserValidator.userResetPin(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: 2,
+      message: CommonHelper.errorsValidate(isValid.errors.errors),
+    });
+  }
+  const user_id = req.tokendata.user_id;
+  let userData = await self.getById(user_id);
+  if (!userData) {
+    return next({
+      status: 0,
+      message: trans.lang("message.user.not_found"),
+      user_id,
+    });
+  }
+  var is_correct = CommonHelper.isPasswordCorrect(
+    userData.pin,
+    userData.salt,
+    req.body.old_pin + ""
+  );
+  if (is_correct) {
+    var password_arr = CommonHelper.hashPassword(req.body.new_pin.trim());
+    await User.updateOne(
+      { _id: user_id },
+      { pin: password_arr.hash, salt: password_arr.salt }
+    );
 
-        return next({ status: 1, message: trans.lang('message.user.success_change_password') });
-    } else {
-        return next({ status: 0, message: trans.lang('message.something_went_wrong') });
-    }
+    return next({
+      status: 1,
+      message: trans.lang("message.user.success_change_password"),
+    });
+  } else {
+    return next({
+      status: 0,
+      message: trans.lang("message.something_went_wrong"),
+    });
+  }
 };
 
 module.exports.generatePin = async function (req, res, next) {
-    const isValid = UserValidator.generatePin(req.body);
-    if (isValid.fails()) {
-        return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-    }
-    const subscriptionData = {
-        pin: req.body.pin,
-    }
-
-    User.findOneAndUpdate({ _id: mongoose.Types.ObjectId(req.body._id) }, subscriptionData, async function (err, data) {
-        if (err) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-
-        }
-        if (!data) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        }
-        const dd = await User.findById(req.body._id);
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success') }))
+  const isValid = UserValidator.generatePin(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: 2,
+      message: CommonHelper.errorsValidate(isValid.errors.errors),
     });
+  }
+  const subscriptionData = {
+    pin: req.body.pin,
+  };
+
+  User.findOneAndUpdate(
+    { _id: mongoose.Types.ObjectId(req.body._id) },
+    subscriptionData,
+    async function (err, data) {
+      if (err) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+      if (!data) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+      const dd = await User.findById(req.body._id);
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.loaded_success"),
+        })
+      );
+    }
+  );
 };
 
-
 module.exports.getDetails = function (req, res, next) {
-    var s_data = { _id: mongoose.Types.ObjectId(req.body.user_id) };
-    var project = {
-        "_id": "$_id",
-        "name": "$name",
-        "age": "$age",
-        "state": "$state",
-        "gender": "$gender",
-        "mobile": "$mobile",
-        "is_mobile_verified": "$is_mobile_verified",
-        "is_verified": "$is_verified",
-        "total_balance": "$total_balance",
-        "total_earning": "$total_earning",
-        "wallet": "$wallet",
-        "status": "$status",
-        "avatar": "$avatar",
-        "created_at": "$created_at",
-        "created_by": "$created_by",
-        "updated_at": "$updated_at",
-    };
-    User.aggregate([
-        { $match: s_data },
-        { $project: project },
-    ], async function (err, data) {
-        if (data && data.length > 0) {
-            await data.reduce(function (promiesRes, row, index) {
-                return promiesRes.then(function (data_d) {
-                    return new Promise(async function (resolve, reject) {
-                        if (row.avatar && row.avatar.length > 0) {
-                            row.avatar = await UserHelper.userAvatar(row.avatar[0]);
-                        }
-                        row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-                        row.score = 3980
-                        resolve(row);
-                    });
-                });
-            }, Promise.resolve(null)).then(function (arrayOfResults) {
-                return next(UtilJs.generateOutput(data[0], err));
+  var s_data = { _id: mongoose.Types.ObjectId(req.body.user_id) };
+  var project = {
+    _id: "$_id",
+    name: "$name",
+    age: "$age",
+    state: "$state",
+    gender: "$gender",
+    mobile: "$mobile",
+    is_mobile_verified: "$is_mobile_verified",
+    is_verified: "$is_verified",
+    total_balance: "$total_balance",
+    total_earning: "$total_earning",
+    wallet: "$wallet",
+    status: "$status",
+    avatar: "$avatar",
+    created_at: "$created_at",
+    created_by: "$created_by",
+    updated_at: "$updated_at",
+  };
+  User.aggregate(
+    [{ $match: s_data }, { $project: project }],
+    async function (err, data) {
+      if (data && data.length > 0) {
+        await data
+          .reduce(function (promiesRes, row, index) {
+            return promiesRes.then(function (data_d) {
+              return new Promise(async function (resolve, reject) {
+                if (row.avatar && row.avatar.length > 0) {
+                  row.avatar = await UserHelper.userAvatar(row.avatar[0]);
+                }
+                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+                row.score = 3980;
+                resolve(row);
+              });
             });
-        }
-        else {
-            return next({ status: 0, message: trans.lang('message.something_went_wrong') });
-        }
-    });
-}; 
+          }, Promise.resolve(null))
+          .then(function (arrayOfResults) {
+            return next(UtilJs.generateOutput(data[0], err));
+          });
+      } else {
+        return next({
+          status: 0,
+          message: trans.lang("message.something_went_wrong"),
+        });
+      }
+    }
+  );
+};

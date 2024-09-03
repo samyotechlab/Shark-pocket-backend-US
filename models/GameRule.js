@@ -7,7 +7,8 @@ const SuperNumber = require("./schemas/SuperNumber.js");
 const NegativePoints = require("./schemas/NegativePoints.js");
 const BonusPoint = require("./schemas/BonuPoints.js");
 const PlayerRanking = require("./schemas/PlayerRanking.js");
-module.exports.storenumberseletion = async function (req, res, next) {
+
+module.exports.storeNumberSeletion = async function (req, res, next) {
   const { oneDigit, twoDigit, threeDigit, fourDigit } = req.body;
   const { id } = req.params;
 
@@ -44,7 +45,7 @@ module.exports.storenumberseletion = async function (req, res, next) {
   }
 };
 
-module.exports.storenegativepoint = async function (req, res, next) {
+module.exports.storeNegativePoint = async function (req, res, next) {
   const { negTwoDigit, negThreeDigit, negFourDigit } = req.body;
   const { id } = req.params;
   const data = {
@@ -115,7 +116,7 @@ module.exports.updateNegativePointById = async function (req, res, next) {
   }
 };
 
-module.exports.supernumberstore = async function (req, res, next) {
+module.exports.superNumberStore = async function (req, res, next) {
   const { id } = req.params;
   const { points } = req.body;
   console.log("points", points);
@@ -146,7 +147,7 @@ module.exports.supernumberstore = async function (req, res, next) {
   }
 };
 
-module.exports.storebonuspoint = async function (req, res, next) {
+module.exports.storeBonusPoint = async function (req, res, next) {
   const {
     oddMoreThan10,
     oddMoreThan30,
@@ -193,7 +194,8 @@ module.exports.storebonuspoint = async function (req, res, next) {
     });
   }
 };
-module.exports.list = async function (req, res, next) {
+
+async function getListResults() {
   try {
     const docs = await Numbers.findOne();
     const selected = await NumberSelection.findOne();
@@ -202,14 +204,14 @@ module.exports.list = async function (req, res, next) {
     const bonuspoints = await BonusPoint.findOne();
     const palyerranking = await PlayerRanking.findOne();
 
-    if (!docs || docs.length === 0) {
-      return res.json({
+    if (!docs) {
+      return {
         status: ConstantJs.failStatus,
         message: "No documents found",
-      });
+      };
     }
 
-    return res.json({
+    return {
       status: ConstantJs.successStatus,
       message: "Results",
       numbers: docs,
@@ -218,17 +220,67 @@ module.exports.list = async function (req, res, next) {
       negativePoint: negativepoint,
       bonusPoint: bonuspoints,
       playerRanking: palyerranking,
-    });
+    };
   } catch (err) {
-    console.error("Error retrieving documents:", err);
-    return res.json({
+    console.error(err); // Log the error for debugging
+    return {
       status: ConstantJs.failStatus,
       message: "Something went wrong",
-    });
+    };
   }
+}
+
+module.exports = {
+  getListResults,
 };
 
-module.exports.storeplayerranking = async function (req, res, next) {
+module.exports.list = async function (req, res, next) {
+  console.log("list show ");
+  const result = await getListResults();
+  console.log("result", result);
+  return res.json(result);
+};
+// module.exports.list = async function (req, res, next) {
+//   console.log("response json", res);
+//   try {
+//     const docs = await Numbers.findOne();
+//     const selected = await NumberSelection.findOne();
+//     const supernumber = await SuperNumber.findOne();
+//     const negativepoint = await NegativePoints.findOne();
+//     const bonuspoints = await BonusPoint.findOne();
+//     const palyerranking = await PlayerRanking.findOne();
+//     console.log(docs);
+//     console.log(selected);
+//     console.log(supernumber);
+//     console.log(negativepoint);
+//     console.log(bonuspoints);
+
+//     if (!docs || docs.length === 0) {
+//       return res.json({
+//         status: ConstantJs.failStatus,
+//         message: "No documents found",
+//       });
+//     }
+
+//     return res.json({
+//       status: ConstantJs.successStatus,
+//       message: "Results",
+//       numbers: docs,
+//       oddSelection: selected,
+//       superNumber: supernumber,
+//       negativePoint: negativepoint,
+//       bonusPoint: bonuspoints,
+//       playerRanking: palyerranking,
+//     });
+//   } catch (err) {
+//     return res.json({
+//       status: ConstantJs.failStatus,
+//       message: "Something went wrong",
+//     });
+//   }
+// };
+
+module.exports.storePlayerRanking = async function (req, res, next) {
   const { id } = req.params;
   const { ruleName, status } = req.body;
 

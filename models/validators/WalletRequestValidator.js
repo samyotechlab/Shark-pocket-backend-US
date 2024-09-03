@@ -1,23 +1,24 @@
-let Validator = require('validatorjs');
+let Validator = require("validatorjs");
 
 module.exports.store = function (req) {
-    var data = req;
-    let rules = {
-        user_id: "required",
-        amount: "required"
-    };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
-    return validation;
+  var data = req;
+  let rules = {
+    user_id: "required",
+    amount: "required",
+  };
+  let validation = new Validator(data, rules, trans.validationLang());
+  validation.setAttributeNames(trans.validationFieldLang());
+  return validation;
 };
 
 module.exports.approve = function (req) {
-    var data = req;
-    let rules = {
-        _id: "required",
-        amount: "required",
-    };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
-    return validation;
+  console.log("req.body", req.body);
+  var data = req;
+  let rules = {
+    _id: "required",
+    amount: "required",
+  };
+  let validation = new Validator(data, rules, trans.validationLang());
+  validation.setAttributeNames(trans.validationFieldLang());
+  return validation;
 };
