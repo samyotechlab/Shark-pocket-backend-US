@@ -5,6 +5,7 @@ const UtilJs = require("../../helpers/Util.js");
 
 module.exports.finalscore = async function (req, res, next) {
   console.log("request body", req.body);
+
   const {
     number,
     score,
@@ -30,6 +31,7 @@ module.exports.finalscore = async function (req, res, next) {
       .json({ error: "user_id, ticket_id, and game_id are required" });
   }
   const numberSeletion = await getListResults();
+
   // console.log("numberSeletion", numberSeletion);
 
   const digits = String(number).split(",").map(Number);
@@ -197,11 +199,14 @@ module.exports.finalscore = async function (req, res, next) {
         assignedScore: numberSeletion.oddSelection.fourDigit,
         score: oddFourDigitCount * numberSeletion.oddSelection.fourDigit,
       },
-      game_played_at: new Date(gamePlayedAt),
+      game_played_at: new Date(),
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
     });
+
     await finalResult.save(function (error, data) {
+      console.log("==================================>");
+      console.log("data", data);
       if (error) {
         return next(
           UtilJs.generateNormalOutput({
@@ -219,6 +224,7 @@ module.exports.finalscore = async function (req, res, next) {
       }
     });
   } catch (error) {
+    console.log("errroe", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
