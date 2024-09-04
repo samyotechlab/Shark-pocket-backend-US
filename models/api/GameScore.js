@@ -170,16 +170,6 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
-  const isoDate = "2024-09-03T11:54:43.051+00:00";
-
-  // Format to "DD-MM-YYYY"
-  const formattedDate = moment(isoDate).format("DD-MM-YYYY"); // Output: 03-09-2024
-
-  // Format to "HH:mm:ss"
-  const formattedTime = moment(isoDate).format("HH:mm:ss"); // Output: 11:54:43
-
-  console.log("Formatted Date:", formattedDate);
-  console.log("Formatted Time:", formattedTime);
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
     game_id: mongoose.Types.ObjectId(req.body.game_id),
@@ -194,6 +184,7 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
+    game_played_at: "$game_played_at",
     wrong_selection_score: "$wrong_selection_score",
     bonus_point_score: "$bonus_point_score",
     prime_number: {
@@ -222,8 +213,6 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
       score: "$quadruple_digit.score",
     },
   };
-
-  console.log("project", project);
   FinalScore.aggregate(
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
@@ -236,23 +225,9 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                row.created_at_time = moment(row.created_at).format("HH:mm:ss");
-                row.updated_at_time = moment(row.updated_at).format("HH:mm:ss");
-                // if (row.created_at && row.updated_at) {
-                //   row.created_at_date = moment(row.created_at).format(
-                //     "DD-MM-YYYY"
-                //   );
-                //   row.updated_at_date = moment(row.updated_at).format(
-                //     "DD-MM-YYYY"
-                //   );
-
-                //   row.created_at_time = moment(row.created_at).format(
-                //     "HH:mm:ss"
-                //   );
-                //   row.updated_at_time = moment(row.updated_at).format(
-                //     "HH:mm:ss"
-                //   );
-                // }
+                row.game_played_at = moment(row.game_played_at).format(
+                  "DD-MM-YYYY HH:mm:ss"
+                );
                 row.ranking = 1;
                 resolve(row);
               });
@@ -416,7 +391,7 @@ module.exports.getByGameId = function (req, res, next) {
     updated_at: "$updated_at",
     ranking: "$ranking",
   };
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       {
         $lookup: {
@@ -435,6 +410,7 @@ module.exports.getByGameId = function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
+      console.log("data", data);
       if (data && data.length > 0) {
         let ranking = 1;
         await data
@@ -493,7 +469,6 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-
   FinalScore.aggregate(
     [
       {
@@ -521,6 +496,7 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
           _id: "$game_id",
           game: { $first: "$game" },
           user_id: { $first: "$user_id" },
+          score: { $first: "$score" },
         },
       },
       { $project: project },

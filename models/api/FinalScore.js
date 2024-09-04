@@ -1,7 +1,7 @@
-const FinalScore = require("./schemas/FinalScore.js");
-const NumberSelection = require("./schemas/NumberSelection.js");
-const GameRule = require("./GameRule.js");
-const { getListResults } = require("./GameRule.js");
+const FinalScore = require("../schemas/FinalScore.js");
+const { getListResults } = require("../GameRule.js");
+const ConstantJs = require("../../helpers/Constant.js");
+const UtilJs = require("../../helpers/Util.js");
 
 module.exports.finalscore = async function (req, res, next) {
   console.log("request body", req.body);
@@ -197,16 +197,33 @@ module.exports.finalscore = async function (req, res, next) {
         assignedScore: numberSeletion.oddSelection.fourDigit,
         score: oddFourDigitCount * numberSeletion.oddSelection.fourDigit,
       },
-      createdAt: new Date(),
+      game_played_at: new Date(gamePlayedAt),
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
     });
-
-    await finalResult.save();
-
-    return res
-      .status(201)
-      .json({ message: "Game result saved successfully", status: "1" });
+    await finalResult.save(function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.status,
+            message: trans.lang("message.gameScore.add_success"),
+          })
+        );
+      }
+    });
   } catch (error) {
-    console.error("Error saving game result:", error);
-    return res.status(500).json({ message: "Failed", status: 0 });
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      })
+    );
   }
 };

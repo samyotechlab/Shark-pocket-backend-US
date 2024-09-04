@@ -33,7 +33,8 @@ module.exports = {
     invalid_otp: "Invalid verification Otp",
     success_change_pin: "Pin changed successfully.",
     success_update_profile: "Profile updated successfully.",
-    otp_sent_success: "Verification otp sended to your registered mobile number.",
+    otp_sent_success:
+      "Verification otp sended to your registered mobile number.",
     otp_verify_success: "Otp verification successfully",
     success_authentication: "Authentication changed successfully",
     success_suspend: "Suspending status changed successfully",
@@ -41,7 +42,7 @@ module.exports = {
     success_login: "Successfully Login",
     success_logout: "Successfully Logout",
     account_update: "Account updated successfully",
-    worng_password: "Wrong Password"
+    worng_password: "Wrong Password",
   },
 
   cms: {
@@ -70,7 +71,7 @@ module.exports = {
     success_active: "Game activated successfully",
     success_deactive: "Game deactivated successfully",
     date_invalid: "Date range is invalid",
-    no_points_and_ticket: "No Tickets or No points assign to this game"
+    no_points_and_ticket: "No Tickets or No points assign to this game",
   },
   notification: {
     add_success: "Notification added successfully",
@@ -135,7 +136,7 @@ module.exports = {
   },
   gameScore: {
     not_found: "Game Score not found",
-    add_success: "Game Score updated successfully",
+    add_success: "Game result saved successfully",
     success_active: "Game Score activated successfully",
     success_deactive: "Game Score deactivated successfully",
   },
@@ -157,7 +158,7 @@ module.exports = {
   },
   winnings: {
     success: "Winnings added successfully",
-    no_played: "This game didn't get played"
+    no_played: "This game didn't get played",
   },
   transaction: {
     not_found: "Transaction not found",
@@ -169,6 +170,6 @@ module.exports = {
   banner: {
     success: "Banner added successfully",
     required: "Banner is required",
-    no_played: "This game didn't get played"
+    no_played: "This game didn't get played",
   },
 };

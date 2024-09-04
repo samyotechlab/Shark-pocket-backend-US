@@ -1,4 +1,4 @@
-const FinalScore = require("../../models/FinalScore");
+const FinalScore = require("../../models/api/FinalScore");
 
 module.exports.finalscore = async function (req, res, next) {
   FinalScore.finalscore(req, res, function (data) {

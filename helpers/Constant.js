@@ -2,27 +2,27 @@ module.exports.activeStatus = 1;
 
 module.exports.deActiveStatus = 0;
 
-module.exports.deleteStatus = 2
+module.exports.deleteStatus = 2;
 
-module.exports.failStatus = 0
+module.exports.failStatus = 0;
 
-module.exports.successStatus = 1
+module.exports.successStatus = 1;
 
-module.exports.errorStatus = 2
+module.exports.errorStatus = 2;
 
-module.exports.walletRequestedPending = 0
+module.exports.walletRequestedPending = 0;
 
-module.exports.walletRequestedComplete = 1
+module.exports.walletRequestedComplete = 1;
 
-module.exports.walletRequestedReject = 2
+module.exports.walletRequestedReject = 2;
 
-module.exports.walletRequestedApprove = 5
+module.exports.walletRequestedApprove = 5;
 
-module.exports.completeStatus = 1
+module.exports.completeStatus = 1;
 
-module.exports.oneToOne = 10001
+module.exports.oneToOne = 10001;
 
-module.exports.broadcast = 10002
+module.exports.broadcast = 10002;
 
 module.exports.notVerified = 3;
 
@@ -40,49 +40,44 @@ module.exports.credit_winning_transaction_note = "Amount credit in earning";
 
 module.exports.debit_winning_transaction_note = "Amount debit in earning";
 
-module.exports.tdsDeduction = 0.3
+module.exports.tdsDeduction = 0.3;
 
-module.exports.transactionPending = 0
+module.exports.transactionPending = 0;
 
-module.exports.transactionComplete = 1
+module.exports.transactionComplete = 1;
 
-module.exports.transactionFailure = 2
+module.exports.transactionFailure = 2;
 
-module.exports.transactionNotFound = 3
+module.exports.transactionNotFound = 3;
 
-module.exports.redirectUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
+module.exports.redirectUrlTest =
+  "http://localhost:3001/phonePay/pay-return-url/";
 
-module.exports.callbackUrlTest = "http://localhost:3001/phonePay/pay-return-url/"
+module.exports.callbackUrlTest =
+  "http://localhost:3001/phonePay/pay-return-url/";
 
-module.exports.redirectUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
+module.exports.redirectUrlLive =
+  "https://api.sharkpocket.in/phonePay/pay-return-url/";
 
-module.exports.callbackUrlLive = "https://api.sharkpocket.in/phonePay/pay-return-url/"
+module.exports.callbackUrlLive =
+  "https://api.sharkpocket.in/phonePay/pay-return-url/";
 
-module.exports.merchantId = "M22C1UV1ZU22F" //"M110NES2UDXSUAT" //"PGTESTPAYUAT"
+module.exports.merchantId = "M22C1UV1ZU22F"; //"M110NES2UDXSUAT" //"PGTESTPAYUAT"
 
-module.exports.merchantUserId = "MUID123"
+module.exports.merchantUserId = "MUID123";
 
-module.exports.saltKey = "ba54e949-b17c-4e1b-8c73-3578383a8b7a" //"5afb2d8c-5572-47cf-a5a0-93bb79647ffa" //"099eb0cd-02cf-4e2a-8aca-3e6c6aff0399"
+module.exports.saltKey = "ba54e949-b17c-4e1b-8c73-3578383a8b7a"; //"5afb2d8c-5572-47cf-a5a0-93bb79647ffa" //"099eb0cd-02cf-4e2a-8aca-3e6c6aff0399"
 
-module.exports.saltIndex = 1
+module.exports.saltIndex = 1;
 
 // module.exports.mainUrl = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/pay"
-module.exports.mainUrl = "https://api.phonepe.com/apis/hermes/pg/v1/pay"
-
+module.exports.mainUrl = "https://api.phonepe.com/apis/hermes/pg/v1/pay";
 
 // module.exports.paymentStatus = "https://api-preprod.phonepe.com/apis/pg-sandbox/pg/v1/status/"
-module.exports.paymentStatus = "https://api.phonepe.com/apis/hermes/pg/v1/status/"
+module.exports.paymentStatus =
+  "https://api.phonepe.com/apis/hermes/pg/v1/status/";
 
 // module.exports.urlWithCode = "https://api.sharkpocket.in/phonePay/pay/"
-module.exports.urlWithCode = "https://api.sharkpocket.in/phonePay/pay/"
+module.exports.urlWithCode = "https://api.sharkpocket.in/phonePay/pay/";
 
-
-
-
-
-
-
-
-
-
-
+module.exports.status = "1";
