@@ -489,11 +489,12 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
     game_end_date: "$game.end_date",
     game_image: "$game.image",
     status: "$status",
+    score: "$score",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
 
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       {
         $lookup: {
@@ -525,7 +526,7 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("daat", data);
+      console.log("data", data);
       if (data && data.length > 0) {
         await data
           .reduce(function (promiesRes, row, index) {
