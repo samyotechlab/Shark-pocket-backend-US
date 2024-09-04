@@ -186,6 +186,7 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
     updated_at: "$updated_at",
     game_played_at: "$game_played_at",
     wrong_selection_score: "$wrong_selection_score",
+    score: "$score",
     bonus_point_score: "$bonus_point_score",
     prime_number: {
       selected: "$prime_number.selected",
