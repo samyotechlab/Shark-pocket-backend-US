@@ -15,12 +15,10 @@ const userHelper = require("../helpers/UserHelper");
 const env = process.env;
 
 module.exports.getAllById = function (id) {
-  console.log("id", id);
   return new Promise(function (resolve, reject) {
     Game.findOne()
       .where({ _id: mongoose.Types.ObjectId(id) })
       .then(async function (data, err) {
-        console.log("data=======", data);
         if (!data) {
           resolve(data);
           return;
@@ -29,7 +27,6 @@ module.exports.getAllById = function (id) {
       });
   });
 };
-
 module.exports.store = async function (req, res, next) {
   const isValid = GameValidator.store(req.body);
   if (isValid.fails()) {
@@ -60,8 +57,6 @@ module.exports.store = async function (req, res, next) {
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   });
-  console.log("start_date", gameData);
-
   if (req.body.image && req.body.image_name) {
     gameData.image = await UploadHelper.uploadImageUsingFS(
       locals.game_image.base_path,
@@ -91,7 +86,6 @@ module.exports.store = async function (req, res, next) {
     }
   });
 };
-
 module.exports.list = async function (req, res, next) {
   var s_data = {
     status: { $ne: 2 },
@@ -112,7 +106,6 @@ module.exports.list = async function (req, res, next) {
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
-      console.log("data", data);
       let total = await Game.aggregate([
         { $match: s_data },
         { $project: project },
@@ -202,14 +195,13 @@ module.exports.getById = function (_id, next) {
 };
 
 module.exports.update = async function (req, res, next) {
-  console.log("req.body", req.body);
-  // const isValid = GameValidator.update(req.body);
-  // if (isValid.fails()) {
-  //   return next({
-  //     status: 2,
-  //     message: CommonHelper.errorsValidate(isValid.errors.errors),
-  //   });
-  // }
+  const isValid = GameValidator.update(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: 2,
+      message: CommonHelper.errorsValidate(isValid.errors.errors),
+    });
+  }
   const gameData = {
     title: req.body.title,
     description: req.body.description,

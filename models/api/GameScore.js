@@ -257,7 +257,6 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
 
 module.exports.getByDate = function (req, res, next) {
   let s_data = {};
-
   if (
     req.body.start_date &&
     req.body.start_date != "" &&

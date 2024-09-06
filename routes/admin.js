@@ -219,9 +219,9 @@ router.post("/winnings/byUserId", Auth.userLogin, WinningsController.list);
 
 /*game Rule */
 const GameRuleController = require("../controllers/admin/GameRuleController.js");
-router.put("/numberSelection/:id", GameRuleController.storeNumberSeletion);
-router.put("/nagativePoint/:id", GameRuleController.storeNegativePoint);
-router.put("/superNumber/:id", GameRuleController.superNumberStore);
-router.put("/bonusPoint/:id", GameRuleController.storeBonusPoint);
+router.post("/numberSelection/:id", GameRuleController.storeNumberSelection);
+router.post("/negativePoint/:id", GameRuleController.storeNegativePoint);
+router.post("/superNumber/:id", GameRuleController.storeSuperNumber);
+router.post("/bonusPoint/:id", GameRuleController.storeBonusPoint);
 router.post("/playerRanking/:id", GameRuleController.storePlayerRanking);
 module.exports = router;
