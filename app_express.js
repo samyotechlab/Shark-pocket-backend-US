@@ -49,7 +49,13 @@ module.exports = function (mongoose) {
   };
   app.use(session(session_obj));
 
-  app.use(cors());
+  app.use(
+    cors({
+      origin: "*",
+      methods: "GET,POST,PUT,DELETE,",
+      credentials: true,
+    })
+  );
 
   app.use(function (req, res, next) {
     const allowedOrigins = ["*", "http://54.152.32.54:3000"];
@@ -67,16 +73,14 @@ module.exports = function (mongoose) {
     // Website you wish to allow to connect
 
     // Request methods you wish to allow
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "GET, POST, OPTIONS, PUT, PATCH, DELETE"
-    );
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
 
     // Request headers you wish to allow
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "X-Requested-With,content-type"
-    );
+    if (req.method === "OPTIONS")
+      res.setHeader(
+        "Access-Control-Allow-Headers",
+        "X-Requested-With,content-type,Authorization"
+      );
 
     // Set to true if you need the website to include cookies in the requests sent
     // to the API (e.g. in case you use sessions)

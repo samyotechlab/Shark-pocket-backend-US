@@ -3,6 +3,7 @@ const GameScore = require("./schemas/GameScore.js");
 const CommonHelper = require("../helpers/CommonHelper.js");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
+const FinalScore = require("./schemas/FinalScore.js");
 
 module.exports.list = async function (req, res, next) {
   let page =
@@ -30,30 +31,17 @@ module.exports.list = async function (req, res, next) {
     score: "$score",
     time_lapse: "$time_lapse",
     status: "$status",
-    wrong_selection: {
-      selected: "$wrong_selection.selected",
-      assignedScore: "$wrong_selection.assignedScore",
-      score: "$wrong_selection.score",
-    },
+    wrong_selection_score: "$wrong_selection_score",
+    bonus_point_score: "$bonus_point_score",
     prime_number: {
       selected: "$prime_number.selected",
       assignedScore: "$prime_number.assignedScore",
       score: "$prime_number.score",
     },
-    pair_first_number: {
-      selected: "$pair_first_number.selected",
-      assignedScore: "$pair_first_number.assignedScore",
-      score: "$pair_first_number.score",
-    },
-    pair_second_number: {
-      selected: "$pair_second_number.selected",
-      assignedScore: "$pair_second_number.assignedScore",
-      score: "$pair_second_number.score",
-    },
-    single_digit: {
-      selected: "$single_digit.selected",
-      assignedScore: "$single_digit.assignedScore",
-      score: "$single_digit.score",
+    super_number: {
+      selected: "$super_number.selected",
+      assignedScore: "$super_number.assignedScore",
+      score: "$super_number.score",
     },
     double_digit: {
       selected: "$double_digit.selected",
@@ -65,10 +53,15 @@ module.exports.list = async function (req, res, next) {
       assignedScore: "$triple_digit.assignedScore",
       score: "$triple_digit.score",
     },
+    quadruple_digit: {
+      selected: "$quadruple_digit.selected",
+      assignedScore: "$quadruple_digit.assignedScore",
+      score: "$quadruple_digit.score",
+    },
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       { $match: s_data },
       {
@@ -100,11 +93,11 @@ module.exports.list = async function (req, res, next) {
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
       { $sort: { score: -1 } },
       { $skip: Number(start) },
-      { $limit: Number(perPage) },
+      // { $limit: Number(perPage) },
       { $project: project },
     ],
     async function (err, data) {
-      let total = await GameScore.aggregate([
+      let total = await FinalScore.aggregate([
         { $match: s_data },
         { $project: project },
       ]);
