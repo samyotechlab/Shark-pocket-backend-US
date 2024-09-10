@@ -23,6 +23,7 @@ module.exports = {
   transaction_failed: "Transaction Failed",
   transaction_success: "Transaction Success",
   transaction_pending: "Transaction Pending",
+  doc_not_found: "Document not found",
   user: {
     not_found: "User not found",
     mobile_already_exists: "Mobile number already exists",

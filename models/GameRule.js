@@ -25,7 +25,7 @@ const storeNumberSelections = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: "Number selection document not found",
+        message: trans.lang("message.doc_not_found"),
       });
     }
     return res.json({
@@ -33,7 +33,6 @@ const storeNumberSelections = async function (req, res, next) {
       numberSelection: updatedDoc,
     });
   } catch (err) {
-    console.error("Error updating number selection:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: trans.lang("message.something_went_wrong"),
@@ -60,7 +59,7 @@ const storeNegativePoint = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: "Number selection document not found",
+        message: trans.lang("message.doc_not_found"),
       });
     }
     return res.json({
@@ -68,7 +67,6 @@ const storeNegativePoint = async function (req, res, next) {
       negativePoint: updatedDoc,
     });
   } catch (err) {
-    console.error("Error updating number selection:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: trans.lang("message.something_went_wrong"),
@@ -79,7 +77,6 @@ const storeNegativePoint = async function (req, res, next) {
 const storeSuperNumber = async function (req, res, next) {
   const { id } = req.params;
   const { points } = req.body;
-  console.log("points", points);
   try {
     const updatedDoc = await SuperNumber.findByIdAndUpdate(
       id,
@@ -91,7 +88,7 @@ const storeSuperNumber = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: "Negative point document not found",
+        message: trans.lang("message.doc_not_found"),
       });
     }
     return res.json({
@@ -133,20 +130,17 @@ const storeBonusPoint = async function (req, res, next) {
     const updatedDoc = await BonusPoint.findOneAndUpdate({ _id: id }, data, {
       new: true,
     });
-    console.log("updatedDoc", updatedDoc);
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: "Number selection document not found",
+        message: trans.lang("message.doc_not_found"),
       });
     }
-
     return res.json({
       status: ConstantJs.successStatus,
       bonusPoint: updatedDoc,
     });
-  } catch (err) {
-    console.error("Error updating number selection:", err);
+  } catch (error) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: trans.lang("message.something_went_wrong"),
@@ -163,9 +157,15 @@ const storePlayerRanking = async function (req, res, next) {
       { [ruleName]: status },
       { new: true }
     );
-    res.json(gameRules);
+    return res.json({
+      status: ConstantJs.successStatus,
+      gameRules: gameRules,
+    });
   } catch (error) {
-    res.status(500).send("Error updating game rule");
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: trans.lang("message.something_went_wrong"),
+    });
   }
 };
 
@@ -178,15 +178,22 @@ async function getListResults() {
     const bonuspoints = await BonusPoint.findOne();
     const palyerranking = await PlayerRanking.findOne();
 
-    if (!docs) {
+    if (
+      !docs &&
+      selected &&
+      supernumber &&
+      negativepoint &&
+      bonuspoints &&
+      palyerranking
+    ) {
       return {
         status: ConstantJs.failStatus,
-        message: "No documents found",
+        message: trans.lang("message.data_not_found"),
       };
     }
     return {
       status: ConstantJs.successStatus,
-      message: "Results",
+      message: trans.lang("message.loaded_success"),
       numbers: docs,
       oddSelection: selected,
       superNumber: supernumber,
@@ -197,10 +204,15 @@ async function getListResults() {
   } catch (err) {
     return {
       status: ConstantJs.failStatus,
-      message: "Something went wrong",
+      message: trans.lang("message.something_went_wrong"),
     };
   }
 }
+
+module.exports.list = async function (req, res, next) {
+  const result = await getListResults();
+  return res.json(result);
+};
 
 module.exports = {
   getListResults,
@@ -209,9 +221,4 @@ module.exports = {
   storeSuperNumber,
   storeBonusPoint,
   storePlayerRanking,
-};
-
-module.exports.list = async function (req, res, next) {
-  const result = await getListResults();
-  return res.json(result);
 };

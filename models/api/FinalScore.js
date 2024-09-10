@@ -4,8 +4,6 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 
 module.exports.finalscore = async function (req, res, next) {
-  console.log("request body", req.body);
-
   const {
     number,
     score,
@@ -31,8 +29,10 @@ module.exports.finalscore = async function (req, res, next) {
       .json({ error: "user_id, ticket_id, and game_id are required" });
   }
   const numberSeletion = await getListResults();
-
-  // console.log("numberSeletion", numberSeletion);
+  const odd_selection = numberSeletion.oddSelection;
+  const super_number = numberSeletion.superNumber;
+  const negative_point = numberSeletion.negativePoint;
+  const bonus_point = numberSeletion.bonusPoint;
 
   const digits = String(number).split(",").map(Number);
 
@@ -101,7 +101,6 @@ module.exports.finalscore = async function (req, res, next) {
   console.log("oddTwoDigitCount", oddTwoDigitCount);
   console.log("oddTwoDigitCount", oddThreeDigitCount);
   console.log("oddTwoDigitCount", oddFourDigitCount);
-
   console.log("superNumberMAtchCount", superNumberMatchCount);
 
   const bonusOddSelectionCount =
@@ -112,23 +111,23 @@ module.exports.finalscore = async function (req, res, next) {
   console.log("totalOddNumber", bonusOddSelectionCount);
 
   if (bonusOddSelectionCount >= 10 && bonusOddSelectionCount < 30) {
-    bonusPoints += 10;
+    bonusPoints += bonus_point.oddMoreThan10;
   } else if (bonusOddSelectionCount >= 30 && bonusOddSelectionCount < 70) {
-    bonusPoints += 50;
+    bonusPoints += bonus_point.oddMoreThan30;
   } else if (bonusOddSelectionCount >= 70 && bonusOddSelectionCount < 100) {
-    bonusPoints += 75;
+    bonusPoints += bonus_point.oddMoreThan70;
   } else if (bonusOddSelectionCount >= 100) {
-    bonusPoints += 150;
+    bonusPoints += bonus_point.oddMoreThan100;
   } else {
     console.log("no bonus point ");
   }
 
   if (superNumberMatchCount >= 5 && superNumberMatchCount < 10) {
-    superPoints += 10;
+    superPoints += bonus_point.superMoreThan5;
   } else if (superNumberMatchCount >= 10 && superNumberMatchCount < 20) {
-    superPoints += 30;
+    superPoints += bonus_point.superMoreThan10;
   } else if (superNumberMatchCount >= 20) {
-    superPoints += 50;
+    superPoints += bonus_point.superMoreThan20;
   } else {
     console.log("no super number point ");
   }
@@ -137,16 +136,19 @@ module.exports.finalscore = async function (req, res, next) {
   console.log("superPoints", superPoints);
 
   const oddNumberCalculate =
-    oddTwoDigitCount * 2 + oddThreeDigitCount * 3 + oddFourDigitCount * 4;
+    oddTwoDigitCount * odd_selection.twoDigit +
+    oddThreeDigitCount * odd_selection.threeDigit +
+    oddFourDigitCount * odd_selection.fourDigit;
   console.log("oddNumberCalculate", oddNumberCalculate);
   const negativeNumberCalculate =
-    evenTwoDigitCount * 0.3 +
-    evenThreeDigitCount * 0.45 +
-    evenFourDigitCount * 0.6;
+    evenTwoDigitCount * negative_point.negTwoDigit +
+    evenThreeDigitCount * negative_point.negThreeDigit +
+    evenFourDigitCount * negative_point.negFourDigit;
 
-  const superNumberCalculate = superNumberMatchCount * 5;
-
-  const primeNumberCalculate = primeCount * 10;
+  const superNumberCalculate = superNumberMatchCount * super_number.points;
+  console.log("superNumberCalculate", superNumberCalculate);
+  const primeNumberCalculate = primeCount * bonus_point.primeNumberPoints;
+  console.log("primeNumberCalculate", primeNumberCalculate);
 
   const totalScore =
     oddNumberCalculate -
@@ -158,10 +160,7 @@ module.exports.finalscore = async function (req, res, next) {
   const finalScore = totalScore + bonusPoints + superPoints;
 
   console.log("finalScore", finalScore);
-  // const matchingSuperNumber = JSON.stringify(matchingSuperNumbers);
   const matchingSuperNumber = matchingSuperNumbers.join(",");
-
-  // const primeNumbers = JSON.stringify(primeNumber);
   const primeNumbers = primeNumber.join(",");
 
   console.log("matchingSuperNumber", matchingSuperNumber);
@@ -205,8 +204,6 @@ module.exports.finalscore = async function (req, res, next) {
     });
 
     await finalResult.save(function (error, data) {
-      console.log("==================================>");
-      console.log("data", data);
       if (error) {
         return next(
           UtilJs.generateNormalOutput({
@@ -224,7 +221,6 @@ module.exports.finalscore = async function (req, res, next) {
       }
     });
   } catch (error) {
-    console.log("errroe", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
