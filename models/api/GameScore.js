@@ -134,9 +134,6 @@ module.exports.store = async function (req, res, next) {
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
-  // const checkTotal = GameScoreData.prime_number.score + GameScoreData.pair_first_number.score + GameScoreData.pair_second_number.score + GameScoreData.single_digit.score + GameScoreData.double_digit.score + GameScoreData.triple_digit.score;
-  // if (GameScoreData.score == checkTotal) {
-  //     console.log(GameScoreData.score == checkTotal, "if----")
   GameScoreData.save(function (error, data) {
     if (error) {
       return next(
@@ -154,19 +151,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
   });
-  // }
-  // else {
-  //     GameScoreData.score = checkTotal;
-  //     console.log(GameScoreData.score = checkTotal, "else----")
-
-  //     GameScoreData.save(function (error, data) {
-  //         if (error) {
-  //             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-  //         } else {
-  //             return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gameScore.add_success') }))
-  //         }
-  //     });
-  // }
 };
 
 module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
@@ -217,11 +201,9 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
   FinalScore.aggregate(
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
-      console.log("data", data);
       if (data && data.length > 0) {
         await data
           .reduce(function (promiesRes, row, index) {
-            console.log("row", row);
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
@@ -275,7 +257,6 @@ module.exports.getByDate = function (req, res, next) {
         { created_at: { $lte: parseInt(end_date) } },
       ],
     };
-
     s_data = Object.assign(s_data, obj);
   }
   var project = {
@@ -295,7 +276,7 @@ module.exports.getByDate = function (req, res, next) {
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       {
         $lookup: {
@@ -332,8 +313,9 @@ module.exports.getByDate = function (req, res, next) {
       { $sort: { score: -1 } },
     ],
     async function (err, data) {
+      console.log("data", data);
       if (data.length > 0) {
-        let total = await GameScore.aggregate([
+        let total = await FinalScore.aggregate([
           { $sort: { _id: -1 } },
           { $project: project },
           { $match: s_data },
@@ -410,7 +392,6 @@ module.exports.getByGameId = function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("data", data);
       if (data && data.length > 0) {
         let ranking = 1;
         await data
@@ -449,7 +430,6 @@ module.exports.getByGameId = function (req, res, next) {
 };
 
 module.exports.getPlayedGamesByUserId = function (req, res, next) {
-  console.log("req.body", req.body);
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
@@ -502,7 +482,6 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("data", data);
       if (data && data.length > 0) {
         await data
           .reduce(function (promiesRes, row, index) {

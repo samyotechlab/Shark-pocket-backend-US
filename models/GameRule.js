@@ -208,12 +208,6 @@ async function getListResults() {
     };
   }
 }
-
-module.exports.list = async function (req, res, next) {
-  const result = await getListResults();
-  return res.json(result);
-};
-
 module.exports = {
   getListResults,
   storeNumberSelections,
@@ -221,4 +215,9 @@ module.exports = {
   storeSuperNumber,
   storeBonusPoint,
   storePlayerRanking,
+};
+
+module.exports.list = async function (req, res, next) {
+  const result = await getListResults();
+  return res.json(result);
 };

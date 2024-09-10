@@ -1,5 +1,8 @@
 <!-- Latest compiled and minified CSS -->
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+<link
+  rel="stylesheet"
+  href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+/>
 
 <!-- jQuery library -->
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
@@ -7,77 +10,163 @@
 <!-- Latest compiled JavaScript -->
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+/>
 
 <style>
-    .row.bg-color {
-        background: red;
-        padding: 0px 30px
-    }
+  .bg-color {
+    background-color: #f8f9fa;
+    padding: 30px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+  }
 
-    .block h3 {
-        font-size: 44px;
-        line-height: 50px;
-        font-weight: 500;
-        color: #fff;
-        padding-left: 20px;
-    }
+  .header {
+    padding: 20px;
+    background-color: #ff4500;
+    color: white;
+    text-align: center;
+    border-radius: 5px;
+  }
 
-    .block {
-        display: inline-flex;
-    }
+  .header h3 {
+    margin: 0;
+    font-size: 20px;
+  }
 
-    .header {
-        padding: 26px 0px;
-        background: red;
-        vertical-align: middle;
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-    }
+  .input {
+    border-radius: 20px;
+    background: #dbd8d8;
+    padding: 10px;
+  }
 
-    .icon {
-        margin-top: 19px;
-    }
+  .faq h4 {
+    color: #ff4500;
+  }
 
-    .padding {
-        padding: 20px;
-    }
+  .faq .panel-heading {
+    cursor: pointer;
+  }
 
-    .flex {
-        display: flex;
-        align-items: center;
-    }
+  .contact-section {
+    background-color: #fff;
+    border-radius: 5px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  }
 
-    .input {
-        border-radius: 20px;
-        background: #dbd8d8ff;
-    }
+  .contact-section h3 {
+    font-weight: bold;
+  }
 </style>
 
 <div class="container-fluid">
-    <!-- <div class="row bg-color"> 
-        <div class="col-md-4 header">
-            <div class="block">
-                <h3><i class="fa fa-arrow-left"></i></h3>
+  <!-- Search Help -->
+  <div class="row bg-color">
+    <div class="col-md-12">
+      <h2>We're here to help you with anything related to the game</h2>
+      <p>
+        If you have questions about gameplay, account settings, or need
+        technical support, you're in the right place!
+      </p>
+      <div class="input-group">
+        <input
+          class="form-control input"
+          placeholder="Search help articles..."
+          type="text"
+        />
+        <span class="input-group-btn">
+          <button class="btn btn-default" type="button">
+            <i class="fa fa-search"></i>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQs Section -->
+  <div class="row">
+    <div class="col-md-12 faq">
+      <h4>Frequently Asked Questions</h4>
+
+      <div class="panel-group" id="faqAccordion">
+        <div class="panel panel-default">
+          <div
+            class="panel-heading"
+            data-toggle="collapse"
+            data-parent="#faqAccordion"
+            href="#faq1"
+          >
+            <h4 class="panel-title">How do I create an account?</h4>
+          </div>
+          <div id="faq1" class="panel-collapse collapse">
+            <div class="panel-body">
+              Creating an account is simple. Click on the "Sign Up" button on
+              the homepage, fill out your details, and you're all set to start
+              playing!
             </div>
-            <div class="block">
-            <h3>Helps And Support</h3>
-            </div>
+          </div>
         </div>
-    </div> -->
-    <div class="col-md-12 padding">
-        <h1><b>We're here to help you with anything and everything on kussbuss</b></h1>
-        <h3>Lorem ipsum dolor sit amet consectetur adipisicing elit. Odio earum ipsa voluptatibus dicta ullam, at fugiat
-            pariatur molestias dolores consequatur iure magnam, maiores minima quasi consectetur. Iure nesciunt facere
-            quasi.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi perspiciatis possimus, eaque nemo mollitia
-            ipsam odit laboriosam ipsum fuga porro iste saepe provident? Molestias impedit dolor animi dolore? Saepe,
-            vel.
+
+        <div class="panel panel-default">
+          <div
+            class="panel-heading"
+            data-toggle="collapse"
+            data-parent="#faqAccordion"
+            href="#faq2"
+          >
+            <h4 class="panel-title">How do I reset my password?</h4>
+          </div>
+          <div id="faq2" class="panel-collapse collapse">
+            <div class="panel-body">
+              You can reset your password by clicking on the "Forgot Password"
+              link on the login page. You'll receive an email to reset your
+              password.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel panel-default">
+          <div
+            class="panel-heading"
+            data-toggle="collapse"
+            data-parent="#faqAccordion"
+            href="#faq3"
+          >
+            <h4 class="panel-title">
+              How do I report a bug or technical issue?
+            </h4>
+          </div>
+          <div id="faq3" class="panel-collapse collapse">
+            <div class="panel-body">
+              If you encounter any issues while playing, you can report it by
+              visiting the "Contact Us" section or email us directly at
+              support@yourgame.com.
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="col-md-12 padding">
-        <label><i class="fa-solid fa-magnifying-glass"></i></label>
-        <input class="form-control input" placeholder="Search help" type="text" />
+  </div>
+
+  <!-- Contact Us Section -->
+  <div class="row">
+    <div class="col-md-12 contact-section">
+      <h3>Still Need Help?</h3>
+      <p>
+        If you couldn't find what you're looking for, feel free to reach out to
+        our support team.
+      </p>
+      <button class="btn btn-warning">
+        <i class="fa fa-envelope"></i> Contact Support
+      </button>
+      <p>
+        Or you can email us directly at
+        <a href="mailto:support@yourgame.com">support@yourgame.com</a>
+      </p>
     </div>
-</div>
+  </div>
 </div>
