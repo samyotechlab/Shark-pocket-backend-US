@@ -81,11 +81,11 @@ router.get("/termsAndCondition", TermsAndConditionController.index);
 
 /*HelpAndSupport*/
 const HelpAndSupportController = require("../controllers/admin/HelpAndSupportController.js");
-router.get("/refundPolicy", HelpAndSupportController.index);
+router.get("/helpAndSupport", HelpAndSupportController.index);
 
 /*Refund Policy*/
 const RefundPolicyController = require("../controllers/admin/RefundPolicyController.js");
-router.get("/helpAndSupport", RefundPolicyController.index);
+router.get("/refundPolicy", RefundPolicyController.index);
 
 /* Ticket */
 const TicketController = require("../controllers/admin/TicketController.js");
