@@ -44,7 +44,7 @@ module.exports.list = async function (req, res, next) {
       { $sort: { created_at: -1 } },
       { $sort: { status: 1 } },
       { $skip: Number(start) },
-      { $limit: Number(perPage) },
+      // { $limit: Number(perPage) },
       { $match: s_data },
       { $project: project },
     ],
