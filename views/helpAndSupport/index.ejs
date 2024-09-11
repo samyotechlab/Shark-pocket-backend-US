@@ -18,27 +18,19 @@
 <style>
   .bg-color {
     background-color: #f8f9fa;
-    padding: 30px;
+    padding: 20px;
     border-radius: 5px;
     margin-bottom: 20px;
-    height: 50%;
-  }
-  .faq-section {
-    background-color: tan;
-    height: 30%;
-    display: flex;
-    align-items: center;
   }
   .input {
     border-radius: 20px;
     background: #dbd8d8;
     padding: 10px;
-    height: 10%;
   }
 
   .faq h4 {
     color: #ff641a;
-    font-size: 30px;
+    font-size: 18px;
   }
 
   .faq .panel-heading {
@@ -48,29 +40,68 @@
   .contact-section {
     background-color: #fff;
     border-radius: 5px;
-    padding: 20px;
+    padding: 15px;
     margin-top: 20px;
     box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
   }
 
   .contact-section h3 {
     font-weight: bold;
-    font-size: 30px;
+    font-size: 24px;
   }
   .contact-section p {
-    font-size: 30px;
+    font-size: 16px;
   }
-  .container-fluid {
-    height: 100%;
-    margin: 10px;
-  }
+
   #text h2 {
-    font-size: 60px;
+    font-size: 28px;
     text-align: center;
   }
+
   #text p {
-    font-size: 40px;
+    font-size: 16px;
     text-align: center;
+  }
+
+  .btn-warning {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  @media (max-width: 768px) {
+    .bg-color {
+      padding: 15px;
+    }
+
+    #text h2 {
+      font-size: 28px;
+      text-align: center;
+    }
+
+    #text p {
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .contact-section h3 {
+      font-size: 25px;
+    }
+
+    .contact-section p {
+      font-size: 20px;
+    }
+
+    #text h2 {
+      font-size: 30px;
+    }
+
+    #text p {
+      font-size: 20px;
+    }
+
+    .faq h4 {
+      font-size: 25px;
+    }
   }
 </style>
 
@@ -99,7 +130,7 @@
   </div>
 
   <!-- FAQs Section -->
-  <div class="row faq-section">
+  <div class="row">
     <div class="col-md-12 faq">
       <h4>Frequently Asked Questions</h4>
 
