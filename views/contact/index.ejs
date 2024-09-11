@@ -1,3 +1,4 @@
+<!-- Bootstrap CSS -->
 <link
   rel="stylesheet"
   href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
@@ -9,23 +10,35 @@
 <!-- Latest compiled JavaScript -->
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 
+<!-- Font Awesome -->
 <link
   rel="stylesheet"
   href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
 />
 
 <style>
-  .contact-header {
-    background-color: #1a1a1a;
-    color: #fff;
-    text-align: center;
-    padding: 50px 0;
-    margin-bottom: 30px;
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: #f4f4f4;
   }
 
-  .contact-header h1 {
-    font-size: 48px;
-    font-weight: bold;
+  .contact-container {
+    padding: 20px;
+    background-color: #f5f5f5;
+    border-radius: 10px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
   }
 
   .contact-info {
@@ -33,48 +46,72 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    margin-bottom: 20px;
   }
 
   .contact-info div {
     display: flex;
     align-items: center;
     margin-bottom: 20px;
-    font-size: 24px;
+    font-size: 18px;
   }
 
   .contact-info i {
-    font-size: 32px;
+    font-size: 28px;
     color: #ff641a;
-    margin-right: 15px;
+    margin-right: 10px;
   }
 
   .contact-text {
-    font-size: 18px;
+    font-size: 28px;
     color: #666;
-    text-align: center;
-    margin: 20px 0;
-  }
-
-  .contact-container {
-    padding: 30px;
-    background-color: #f5f5f5;
-    border-radius: 10px;
-    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
   }
 
   .game-theme {
     background-color: #222;
     color: #ff641a;
-    text-align: center;
     padding: 15px;
     border-radius: 10px;
-    margin-top: 30px;
+    margin-top: 20px;
+    width: 100%;
+  }
+
+  #contact-fluid {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+
+  /* Responsive Design for Mobile */
+  @media (max-width: 576px) {
+    .contact-container {
+      padding: 15px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .contact-info div {
+      font-size: 25px;
+    }
+
+    .contact-info i {
+      font-size: 35px;
+      margin-right: 8px;
+    }
+
+    .contact-text {
+      font-size: 25px;
+    }
+
+    .game-theme p {
+      font-size: 25px;
+    }
   }
 </style>
-
-<div class="container-fluid">
-  <!-- Header Section -->
-
+<div class="container-fluid" id="contact-fluid">
   <!-- Contact Information -->
   <div class="contact-container">
     <p class="contact-text">
