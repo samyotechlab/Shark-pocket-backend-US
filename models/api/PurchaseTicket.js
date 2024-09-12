@@ -25,6 +25,7 @@ const Ticket = require("../Ticket");
 // };
 
 module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
+  console.log("---------------------->", user_id);
   return new Promise(function (resolve, reject) {
     PurchaseTicket.aggregate(
       [
@@ -42,6 +43,7 @@ module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
         },
       ],
       async function (err, data) {
+        console.log("purchase data", data);
         return resolve(data && data.length > 0 ? data[0].totalEntries : 0);
       }
     );

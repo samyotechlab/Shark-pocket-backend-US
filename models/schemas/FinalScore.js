@@ -35,5 +35,6 @@ const FinalScoreSchema = mongoose.Schema({
   game_played_at: { type: Date, required: false },
   created_at: { type: Number, required: true, default: 0 },
   updated_at: { type: Number, required: false, default: 0 },
+  is_played: { type: Number, required: false, default: 0 },
 });
 module.exports = mongoose.model("FinalScore", FinalScoreSchema);

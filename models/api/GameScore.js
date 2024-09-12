@@ -35,13 +35,14 @@ module.exports.getById = (user_id, ticket_id) => {
 
 module.exports.getCountByUserIdAndTicketId = (user_id, ticket_id) => {
   return new Promise(function (resolve, reject) {
-    GameScore.count(
+    FinalScore.count(
       {
         user_id: mongoose.Types.ObjectId(user_id),
         ticket_id: mongoose.Types.ObjectId(ticket_id),
         is_played: 0,
       },
       async function (err, data) {
+        console.log("DATA", data);
         return resolve(data ? data : 0);
       }
     );
@@ -50,7 +51,7 @@ module.exports.getCountByUserIdAndTicketId = (user_id, ticket_id) => {
 
 module.exports.getPlayedCountByUserIdAndTicketId = (user_id, ticket_id) => {
   return new Promise(function (resolve, reject) {
-    GameScore.count(
+    FinalScore.count(
       {
         user_id: mongoose.Types.ObjectId(user_id),
         ticket_id: mongoose.Types.ObjectId(ticket_id),
@@ -65,7 +66,7 @@ module.exports.getPlayedCountByUserIdAndTicketId = (user_id, ticket_id) => {
 
 module.exports.updateScoreByUserIdAndTicketId = (user_id, ticket_id) => {
   return new Promise(function (resolve, reject) {
-    GameScore.updateMany(
+    FinalScore.updateMany(
       {
         user_id: mongoose.Types.ObjectId(user_id),
         ticket_id: mongoose.Types.ObjectId(ticket_id),
@@ -312,6 +313,7 @@ module.exports.getByDate = function (req, res, next) {
       { $project: project },
       { $sort: { score: -1 } },
     ],
+
     async function (err, data) {
       console.log("data", data);
       if (data.length > 0) {
@@ -320,9 +322,12 @@ module.exports.getByDate = function (req, res, next) {
           { $project: project },
           { $match: s_data },
         ]);
+        console.log("total", total);
         total = total ? total.length : 0;
+
         await data
           .reduce(function (promiesRes, row, index) {
+            console.log("row", row);
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
                 if (row.userAvatar && row.userAvatar.length > 0) {

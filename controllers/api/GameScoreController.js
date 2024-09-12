@@ -12,6 +12,12 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
   });
 };
 
+module.exports.example = async function (req, res, next) {
+  GameScore.example(req, res, function (data) {
+    res.send(data);
+  });
+};
+
 module.exports.getByDate = async function (req, res, next) {
   GameScore.getByDate(req, res, function (data) {
     res.send(data);

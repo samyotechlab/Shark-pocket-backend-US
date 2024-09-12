@@ -62,8 +62,16 @@ router.post(
 /* Purchase Ticket */
 const PurchaseController = require("../controllers/api/PurchaseController.js");
 router.post("/purchase_ticket/store", Auth.userLogin, PurchaseController.store);
-// router.post('/purchase_ticket/delete', Auth.userLogin,PurchaseController.delete);
-// router.post('/purchase_ticket/update', Auth.userLogin,PurchaseController.update);
+router.post(
+  "/purchase_ticket/delete",
+  Auth.userLogin,
+  PurchaseController.delete
+);
+router.post(
+  "/purchase_ticket/update",
+  Auth.userLogin,
+  PurchaseController.update
+);
 router.post(
   "/purchase_ticket/by_user_id",
   Auth.userLogin,
