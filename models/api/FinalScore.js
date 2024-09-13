@@ -162,6 +162,7 @@ module.exports.finalscore = async function (req, res, next) {
     primeNumberCalculate;
   console.log("finalScore", totalScore);
   console.log("negativeNumberCalculate", negativeNumberCalculate);
+  const bonusPoint = bonusPoints + superPoints;
   const finalScore = totalScore + bonusPoints + superPoints;
 
   console.log("finalScore", finalScore);
@@ -177,7 +178,7 @@ module.exports.finalscore = async function (req, res, next) {
       game_id: game_id,
       score: finalScore,
       wrong_selection_score: negativeNumberCalculate,
-      bonus_point_score: bonusPoints,
+      bonus_point_score: bonusPoint,
       prime_number: {
         selected: primeCount,
         assignedScore: 10,
