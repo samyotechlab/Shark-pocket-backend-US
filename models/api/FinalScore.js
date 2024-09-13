@@ -40,6 +40,7 @@ module.exports.finalscore = async function (req, res, next) {
   let oddTwoDigitCount = 0;
   let oddThreeDigitCount = 0;
   let oddFourDigitCount = 0;
+  let evenOneDigitCount = 0;
   let evenTwoDigitCount = 0;
   let evenThreeDigitCount = 0;
   let evenFourDigitCount = 0;
@@ -89,6 +90,9 @@ module.exports.finalscore = async function (req, res, next) {
         primeNumber.push(strNum);
       }
     } else {
+      if (strNum.length === 1) {
+        evenOneDigitCount++;
+      }
       if (strNum.length === 2) {
         evenTwoDigitCount++;
       } else if (strNum.length === 3) {
@@ -141,6 +145,7 @@ module.exports.finalscore = async function (req, res, next) {
     oddFourDigitCount * odd_selection.fourDigit;
   console.log("oddNumberCalculate", oddNumberCalculate);
   const negativeNumberCalculate =
+    evenOneDigitCount * 0.15 +
     evenTwoDigitCount * negative_point.negTwoDigit +
     evenThreeDigitCount * negative_point.negThreeDigit +
     evenFourDigitCount * negative_point.negFourDigit;
