@@ -1,226 +1,347 @@
-const mongoose = require('mongoose');
-const Wallet = require('../schemas/Wallet.js');
-const User = require('../schemas/User.js');
-const BankAccount = require('../BankAccount.js')
-const WalletValidators = require('./validators/WalletValidators.js');
-const CommonHelper = require('../../helpers/CommonHelper.js');
-const UploadHelper = require('../../helpers/UploadHelper');
-const userHelper = require('../../helpers/UserHelper');
-const ConstantJs = require('../../helpers/Constant.js')
-const UtilJs = require('../../helpers/Util.js');
-var axios = require('axios');
-var sha256 = require('sha256');
-
+const mongoose = require("mongoose");
+const Wallet = require("../schemas/Wallet.js");
+const User = require("../schemas/User.js");
+const BankAccount = require("../BankAccount.js");
+const WalletValidators = require("./validators/WalletValidators.js");
+const CommonHelper = require("../../helpers/CommonHelper.js");
+const UploadHelper = require("../../helpers/UploadHelper");
+const userHelper = require("../../helpers/UserHelper");
+const ConstantJs = require("../../helpers/Constant.js");
+const UtilJs = require("../../helpers/Util.js");
+var axios = require("axios");
+var sha256 = require("sha256");
 
 module.exports.getById = function (id) {
-    return new Promise(function (resolve, reject) {
-        User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
-            if (!data) {
-                resolve(data); return;
-            }
-            resolve(data);
-        });
-    });
+  return new Promise(function (resolve, reject) {
+    User.findOne()
+      .where({ _id: mongoose.Types.ObjectId(id) })
+      .then(async function (data, err) {
+        if (!data) {
+          resolve(data);
+          return;
+        }
+        resolve(data);
+      });
+  });
 };
 
-
 module.exports.credit = async function (req, res, next) {
-    console.log(req, "red....")
-    const isValid = WalletValidators.store(req.body);
-    if (isValid.fails()) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
-    }
-    const bankData = await BankAccount.getAllById(req.body.user_id)
-    if (bankData) {
-        const walletData = new Wallet({
-            user_id: req.body.user_id,
-            transaction_amount: req.body.transaction_amount,
-            type: 1,
-            transaction_note: ConstantJs.credit_winning_transaction_note,
-            transaction_id: CommonHelper.generateCustomId(),
-            status: ConstantJs.activeStatus,
-            created_at: moment.utc().valueOf(),
-            updated_at: moment.utc().valueOf(),
-        });
-        walletData.save(async (error, data) => {
-            if (error) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-            } else {
-                await User.updateOne(
-                    { _id: req.body.user_id },
-                    { $inc: { total_balance: Number(req.body.transaction_amount) } }
-                )
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
-            }
-        });
-    } else {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.bankAccount.not_found') }))
-    }
-
+  console.log(req, "red....");
+  const isValid = WalletValidators.store(req.body);
+  if (isValid.fails()) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: CommonHelper.errorsValidate(isValid.errors.errors),
+      })
+    );
+  }
+  const bankData = await BankAccount.getAllById(req.body.user_id);
+  if (bankData) {
+    const walletData = new Wallet({
+      user_id: req.body.user_id,
+      transaction_amount: req.body.transaction_amount,
+      type: 1,
+      transaction_note: ConstantJs.credit_winning_transaction_note,
+      transaction_id: CommonHelper.generateCustomId(),
+      status: ConstantJs.activeStatus,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+    walletData.save(async (error, data) => {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      } else {
+        await User.updateOne(
+          { _id: req.body.user_id },
+          { $inc: { total_balance: Number(req.body.transaction_amount) } }
+        );
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.wallet.credit"),
+          })
+        );
+      }
+    });
+  } else {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.bankAccount.not_found"),
+      })
+    );
+  }
 };
 
 module.exports.userCredit = async function (req) {
-    const isValid = WalletValidators.store(req);
-    if (isValid.fails()) {
-        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
+  const isValid = WalletValidators.store(req);
+  if (isValid.fails()) {
+    return UtilJs.generateNormalOutput({
+      status: ConstantJs.failStatus,
+      message: CommonHelper.errorsValidate(isValid.errors.errors),
+    });
+  }
+  const walletData = new Wallet({
+    user_id: req.user_id,
+    transaction_amount: req.transaction_amount,
+    type: 1,
+    transaction_note: ConstantJs.credit_winning_transaction_note,
+    transaction_id: CommonHelper.generateCustomId(),
+    status: ConstantJs.activeStatus,
+    created_at: moment.utc().valueOf(),
+    updated_at: moment.utc().valueOf(),
+  });
+  await walletData.save(async (error, data) => {
+    if (error) {
+      return UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      });
+    } else {
+      await User.updateOne(
+        { _id: req.user_id },
+        { $inc: { total_balance: Number(req.transaction_amount) } }
+      );
+      return UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: trans.lang("message.wallet.credit"),
+      });
     }
-    const walletData = new Wallet({
-        user_id: req.user_id,
-        transaction_amount: req.transaction_amount,
-        type: 1,
-        transaction_note: ConstantJs.credit_winning_transaction_note,
-        transaction_id: CommonHelper.generateCustomId(),
-        status: ConstantJs.activeStatus,
-        created_at: moment.utc().valueOf(),
-        updated_at: moment.utc().valueOf(),
-    });
-    await walletData.save(async (error, data) => {
-        if (error) {
-            return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        } else {
-            await User.updateOne(
-                { _id: req.user_id },
-                { $inc: { total_balance: Number(req.transaction_amount) } }
-            )
-            return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.credit') }))
-        }
-    });
+  });
 };
 
 module.exports.debit = async function (req, res, next) {
-    const isValid = WalletValidators.store(req.body);
-    if (isValid.fails()) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
+  const isValid = WalletValidators.store(req.body);
+  if (isValid.fails()) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: CommonHelper.errorsValidate(isValid.errors.errors),
+      })
+    );
+  }
+  const walletData = new Wallet({
+    user_id: req.body.user_id,
+    transaction_amount: req.body.transaction_amount,
+    type: 0,
+    transaction_note: ConstantJs.debit_transaction_note,
+    transaction_id: CommonHelper.generateCustomId(),
+    status: ConstantJs.activeStatus,
+    created_at: moment.utc().valueOf(),
+    updated_at: moment.utc().valueOf(),
+  });
+
+  walletData.save(async (error, data) => {
+    if (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    } else {
+      await User.updateOne(
+        { _id: req.body.user_id },
+        { $inc: { total_balance: -Number(req.body.transaction_amount) } }
+      );
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.wallet.debit"),
+        })
+      );
     }
-    const walletData = new Wallet({
-        user_id: req.body.user_id,
-        transaction_amount: req.body.transaction_amount,
-        type: 0,
-        transaction_note: ConstantJs.debit_transaction_note,
-        transaction_id: CommonHelper.generateCustomId(),
-        status: ConstantJs.activeStatus,
-        created_at: moment.utc().valueOf(),
-        updated_at: moment.utc().valueOf(),
-    });
-
-    walletData.save(async (error, data) => {
-        if (error) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        } else {
-            await User.updateOne(
-                { _id: req.body.user_id },
-                { $inc: { total_balance: -Number(req.body.transaction_amount) } }
-            )
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.wallet.debit') }))
-        }
-    });
-
+  });
 };
 
 module.exports.list = async function (req, res, next) {
-    let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    let perPage = locals.pages;
-    let start = parseInt(page * perPage) - perPage;
+  let page =
+    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
+  let perPage = locals.pages;
+  let start = parseInt(page * perPage) - perPage;
 
-    var s_data = {
-        user_id: mongoose.Types.ObjectId(req.body.user_id),
-    };
-    if (req.body.type !== undefined) {
-        s_data = Object.assign(s_data, { type: Number(req.body.type) })
-    }
-    const amount = await this.getById(req.body.user_id);
-    var project = {
-        "_id": "$_id",
-        "user_id": "$user_id",
-        "game_id": "$_game._id",
-        "game_title": "$_game.title",
-        "ticket_id": "$ticket_id",
-        "ticket_title": "$_ticket.title",
-        "transaction_amount": "$transaction_amount",
-        "type": "$type",
-        "transaction_note": "$transaction_note",
-        "transaction_id": "$transaction_id",
-        "type": "$type",
-        "status": "$status",
-        "created_at": "$created_at",
-        "updated_at": "$updated_at",
-    };
-    Wallet.aggregate([
-        { $lookup: { from: "tickets", localField: "ticket_id", foreignField: "_id", as: "_ticket" } },
-        { $unwind: { "path": "$_ticket", "preserveNullAndEmptyArrays": true } },
-        { $lookup: { from: "games", localField: "_ticket.game_id", foreignField: "_id", as: "_game" } },
-        { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": true } },
+  var s_data = {
+    user_id: mongoose.Types.ObjectId(req.body.user_id),
+  };
+  if (req.body.type !== undefined) {
+    s_data = Object.assign(s_data, { type: Number(req.body.type) });
+  }
+  const amount = await this.getById(req.body.user_id);
+  var project = {
+    _id: "$_id",
+    user_id: "$user_id",
+    game_id: "$_game._id",
+    game_title: "$_game.title",
+    ticket_id: "$ticket_id",
+    ticket_title: "$_ticket.title",
+    transaction_amount: "$transaction_amount",
+    type: "$type",
+    transaction_note: "$transaction_note",
+    transaction_id: "$transaction_id",
+    type: "$type",
+    status: "$status",
+    created_at: "$created_at",
+    updated_at: "$updated_at",
+  };
+  Wallet.aggregate(
+    [
+      {
+        $lookup: {
+          from: "tickets",
+          localField: "ticket_id",
+          foreignField: "_id",
+          as: "_ticket",
+        },
+      },
+      { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: "games",
+          localField: "_ticket.game_id",
+          foreignField: "_id",
+          as: "_game",
+        },
+      },
+      { $unwind: { path: "$_game", preserveNullAndEmptyArrays: true } },
+      { $match: s_data },
+      { $sort: { created_at: -1 } },
+      { $skip: Number(start) },
+      { $limit: Number(perPage) },
+      { $project: project },
+    ],
+    async function (err, data) {
+      let total = await Wallet.aggregate([
         { $match: s_data },
-        { $sort: { created_at: -1 } },
-        { $skip: Number(start) },
-        { $limit: Number(perPage) },
         { $project: project },
-    ], async function (err, data) {
-        let total = await Wallet.aggregate([
-            { $match: s_data },
-            { $project: project },
-        ]);
-        total = total ? total.length : 0;
-        if (data && data.length > 0) {
-            await data.reduce(function (promiesRes, row, index) {
-                return promiesRes.then(function (data_d) {
-                    return new Promise(async function (resolve, reject) {
-                        row.created_at = moment(row.created_at).format('DD-MM-YYYY hh:mm:ss');
-                        row.updated_at = moment(row.updated_at).format('DD-MM-YYYY hh:mm:ss');
-                        resolve(row);
-                    });
-                });
-            },
-                Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total, totalAmount: amount.total_balance });
-                });
-        }
-        else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.wallet.not_found'), totalRecords: 0 }))
-        }
-    });
-}
+      ]);
+      total = total ? total.length : 0;
+      if (data && data.length > 0) {
+        await data
+          .reduce(function (promiesRes, row, index) {
+            return promiesRes.then(function (data_d) {
+              return new Promise(async function (resolve, reject) {
+                row.created_at = moment(row.created_at).format(
+                  "DD-MM-YYYY hh:mm:ss"
+                );
+                row.updated_at = moment(row.updated_at).format(
+                  "DD-MM-YYYY hh:mm:ss"
+                );
+                resolve(row);
+              });
+            });
+          }, Promise.resolve(null))
+          .then(function (arrayOfResults) {
+            return next({
+              status: 1,
+              message: trans.lang("message.loaded_success"),
+              data: data,
+              totalRecords: total,
+              totalAmount: amount.total_balance,
+            });
+          });
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.wallet.not_found"),
+            totalRecords: 0,
+          })
+        );
+      }
+    }
+  );
+};
 
 module.exports.checkStatus = async function (req, res, next) {
-    try {
-        let saltKey = ConstantJs.saltKey;
-        let saltIndex = ConstantJs.saltIndex;
-        let surl = ConstantJs.paymentStatus + ConstantJs.merchantId + "/" + req.body.merchantTransactionId;
-        console.log(surl, "surl");
-        let string = "/pg/v1/status/" + ConstantJs.merchantId + "/" + req.body.merchantTransactionId + saltKey;
-        let sha256_val = sha256(string);
-        let checksum = sha256_val + '###' + saltIndex;
-        console.log(checksum, "checksum----");
+  try {
+    let saltKey = ConstantJs.saltKey;
+    let saltIndex = ConstantJs.saltIndex;
+    let surl =
+      ConstantJs.paymentStatus +
+      ConstantJs.merchantId +
+      "/" +
+      req.body.merchantTransactionId;
+    console.log(surl, "surl");
+    let string =
+      "/pg/v1/status/" +
+      ConstantJs.merchantId +
+      "/" +
+      req.body.merchantTransactionId +
+      saltKey;
+    let sha256_val = sha256(string);
+    let checksum = sha256_val + "###" + saltIndex;
+    console.log(checksum, "checksum----");
 
-        const response = await axios.get(surl, {
-            headers: {
-                'Content-Type': 'application/json',
-                'X-VERIFY': checksum,
-                'X-MERCHANT-ID': ConstantJs.merchantId,
-                'accept': 'application/json'
-            }
-        });
-        // Types of code
-        //PAYMENT_PENDING
-        //PAYMENT_ERROR
-        //PAYMENT_SUCCESS
-        //TRANSACTION_NOT_FOUND
-        if (response.data.code == "TRANSACTION_NOT_FOUND") {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_not_found'), paymentStatus: ConstantJs.transactionNotFound }));
-        }
-        if (response.data.code == "PAYMENT_PENDING") {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_pending'), paymentStatus: ConstantJs.transactionPending }));
-        }
-        if (response.data.code == "PAYMENT_ERROR") {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_failed'), paymentStatus: ConstantJs.transactionFailure }));
-        }
-        if (response.data.code == "PAYMENT_SUCCESS") {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.transaction_success'), paymentStatus: ConstantJs.transactionComplete }));
-        }
-        else {
-            res.json(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.something_went_wrong'), paymentStatus: ConstantJs.transactionFailure }));
-        }
-    } catch (error) {
-        res.status(500).json(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), error: error.message }));
+    const response = await axios.get(surl, {
+      headers: {
+        "Content-Type": "application/json",
+        "X-VERIFY": checksum,
+        "X-MERCHANT-ID": ConstantJs.merchantId,
+        accept: "application/json",
+      },
+    });
+    // Types of code
+    //PAYMENT_PENDING
+    //PAYMENT_ERROR
+    //PAYMENT_SUCCESS
+    //TRANSACTION_NOT_FOUND
+    if (response.data.code == "TRANSACTION_NOT_FOUND") {
+      res.json(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.transaction_not_found"),
+          paymentStatus: ConstantJs.transactionNotFound,
+        })
+      );
     }
-}
+    if (response.data.code == "PAYMENT_PENDING") {
+      res.json(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.transaction_pending"),
+          paymentStatus: ConstantJs.transactionPending,
+        })
+      );
+    }
+    if (response.data.code == "PAYMENT_ERROR") {
+      res.json(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.transaction_failed"),
+          paymentStatus: ConstantJs.transactionFailure,
+        })
+      );
+    }
+    if (response.data.code == "PAYMENT_SUCCESS") {
+      res.json(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.transaction_success"),
+          paymentStatus: ConstantJs.transactionComplete,
+        })
+      );
+    } else {
+      res.json(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.something_went_wrong"),
+          paymentStatus: ConstantJs.transactionFailure,
+        })
+      );
+    }
+  } catch (error) {
+    res.status(500).json(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+        error: error.message,
+      })
+    );
+  }
+};

@@ -190,32 +190,19 @@ module.exports.getByUserId = function (req, res, next) {
     gameTitle: "$_game.title",
     game_id: "$game_id",
     score: "$score",
-    time_lapse: "$time_lapse",
+    // time_lapse: "$time_lapse",
     status: "$status",
-    wrong_selection: {
-      selected: "$wrong_selection.selected",
-      assignedScore: "$wrong_selection.assignedScore",
-      score: "$wrong_selection.score",
-    },
+    wrong_selection_score: "$wrong_selection_score",
+    bonus_point_score: "$bonus_point_score",
     prime_number: {
       selected: "$prime_number.selected",
       assignedScore: "$prime_number.assignedScore",
       score: "$prime_number.score",
     },
-    pair_first_number: {
-      selected: "$pair_first_number.selected",
-      assignedScore: "$pair_first_number.assignedScore",
-      score: "$pair_first_number.score",
-    },
-    pair_second_number: {
-      selected: "$pair_second_number.selected",
-      assignedScore: "$pair_second_number.assignedScore",
-      score: "$pair_second_number.score",
-    },
-    single_digit: {
-      selected: "$single_digit.selected",
-      assignedScore: "$single_digit.assignedScore",
-      score: "$single_digit.score",
+    super_number: {
+      selected: "$super_number.selected",
+      assignedScore: "$super_number.assignedScore",
+      score: "$super_number.score",
     },
     double_digit: {
       selected: "$double_digit.selected",
@@ -227,10 +214,15 @@ module.exports.getByUserId = function (req, res, next) {
       assignedScore: "$triple_digit.assignedScore",
       score: "$triple_digit.score",
     },
+    quadruple_digit: {
+      selected: "$quadruple_digit.selected",
+      assignedScore: "$quadruple_digit.assignedScore",
+      score: "$quadruple_digit.score",
+    },
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       {
         $lookup: {
@@ -255,6 +247,7 @@ module.exports.getByUserId = function (req, res, next) {
     ],
     async function (err, data) {
       if (data && data.length > 0) {
+        console.log("data", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {

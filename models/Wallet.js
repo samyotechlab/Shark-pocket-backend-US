@@ -29,7 +29,7 @@ module.exports.list = async function (req, res, next) {
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
-  console.log("s_data", s_data);
+
   if (req.body.type !== undefined) {
     s_data = Object.assign(s_data, { type: Number(req.body.type) });
   }

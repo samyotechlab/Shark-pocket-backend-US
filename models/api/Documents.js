@@ -294,7 +294,6 @@ module.exports.update = async function (req, res, next) {
       max_file: 1,
     },
   ];
-  console.log("req.body.file_data", req.body.file_data);
   const respUpload = await UploadHelper.uploadMultiFile(req, res);
   if (respUpload.error != undefined) {
     return res.json({ status: 0, message: "Something went wrong" });
