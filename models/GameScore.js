@@ -4,6 +4,7 @@ const CommonHelper = require("../helpers/CommonHelper.js");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const FinalScore = require("./schemas/FinalScore.js");
+const BonuPoints = require("./schemas/BonuPoints.js");
 
 module.exports.list = async function (req, res, next) {
   let page =
@@ -18,6 +19,7 @@ module.exports.list = async function (req, res, next) {
       game_id: mongoose.Types.ObjectId(req.body.game_id),
     });
   }
+  console.log("s_data", s_data);
   var project = {
     _id: "$_id",
     ticket_id: "$ticket_id",
@@ -32,7 +34,10 @@ module.exports.list = async function (req, res, next) {
     time_lapse: "$time_lapse",
     status: "$status",
     wrong_selection_score: "$wrong_selection_score",
-    bonus_point_score: "$bonus_point_score",
+    bonus_point_score: {
+      bonusPoints: "$bonus_point_score.bonusPoints",
+      superPoints: "$bonus_point_score.superPoints",
+    },
     prime_number: {
       selected: "$prime_number.selected",
       assignedScore: "$prime_number.assignedScore",
@@ -97,10 +102,12 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
+      console.log("data", data);
       let total = await FinalScore.aggregate([
         { $match: s_data },
         { $project: project },
       ]);
+      // console.log("total", total);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
         let ranking = 1;
@@ -289,30 +296,19 @@ module.exports.getByGameId = function (req, res, next) {
     gameTitle: "$_game.title",
     game_id: "$game_id",
     score: "$score",
-    wrong_selection: {
-      selected: "$wrong_selection.selected",
-      assignedScore: "$wrong_selection.assignedScore",
-      score: "$wrong_selection.score",
-    },
+    winning_amount: "$winning_amount",
+    is_displayed: "$is_displayed",
+    wrong_selection_score: "$wrong_selection_score",
+    bonus_point_score: "$bonus_point_score",
     prime_number: {
       selected: "$prime_number.selected",
       assignedScore: "$prime_number.assignedScore",
       score: "$prime_number.score",
     },
-    pair_first_number: {
-      selected: "$pair_first_number.selected",
-      assignedScore: "$pair_first_number.assignedScore",
-      score: "$pair_first_number.score",
-    },
-    pair_second_number: {
-      selected: "$pair_second_number.selected",
-      assignedScore: "$pair_second_number.assignedScore",
-      score: "$pair_second_number.score",
-    },
-    single_digit: {
-      selected: "$single_digit.selected",
-      assignedScore: "$single_digit.assignedScore",
-      score: "$single_digit.score",
+    super_number: {
+      selected: "$super_number.selected",
+      assignedScore: "$super_number.assignedScore",
+      score: "$super_number.score",
     },
     double_digit: {
       selected: "$double_digit.selected",
@@ -324,11 +320,16 @@ module.exports.getByGameId = function (req, res, next) {
       assignedScore: "$triple_digit.assignedScore",
       score: "$triple_digit.score",
     },
+    quadruple_digit: {
+      selected: "$quadruple_digit.selected",
+      assignedScore: "$quadruple_digit.assignedScore",
+      score: "$quadruple_digit.score",
+    },
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  GameScore.aggregate(
+  FinalScore.aggregate(
     [
       {
         $lookup: {

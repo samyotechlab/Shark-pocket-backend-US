@@ -220,6 +220,11 @@ router.post("/banner/delete", Auth.adminLogin, BannerController.delete);
 /*Winnings */
 const WinningsController = require("../controllers/admin/WinningsController.js");
 router.post("/winnings/byUserId", Auth.userLogin, WinningsController.list);
+router.post(
+  "/winningsAmount/:id",
+  Auth.adminLogin,
+  WinningsController.addAmount
+);
 
 /*game Rule */
 const GameRuleController = require("../controllers/admin/GameRuleController.js");

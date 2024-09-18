@@ -1,4 +1,5 @@
 var mongoose = require("mongoose");
+const BonuPoints = require("./BonuPoints");
 
 const FinalScoreSchema = mongoose.Schema({
   game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
@@ -6,7 +7,11 @@ const FinalScoreSchema = mongoose.Schema({
   ticket_id: { type: mongoose.Schema.Types.ObjectId, required: false },
   score: { type: Number, required: false },
   wrong_selection_score: { type: Number, required: false },
-  bonus_point_score: { type: Number, required: false },
+  // bonus_point_score: { type: Number, required: false },
+  bonus_point_score: {
+    bonusPoints: { type: Number, required: false },
+    superPoints: { type: Number, required: false },
+  },
   prime_number: {
     selected: { type: Number, required: false },
     assignedScore: { type: Number, required: false },
@@ -36,5 +41,10 @@ const FinalScoreSchema = mongoose.Schema({
   created_at: { type: Number, required: true, default: 0 },
   updated_at: { type: Number, required: false, default: 0 },
   is_played: { type: Number, required: false, default: 0 },
+  winning_amount: { type: Number, required: false, default: 0 },
+  is_displayed: { type: Number, required: false },
+
+  // 0 - false
+  // 1 - true
 });
 module.exports = mongoose.model("FinalScore", FinalScoreSchema);

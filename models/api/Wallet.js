@@ -26,7 +26,6 @@ module.exports.getById = function (id) {
 };
 
 module.exports.credit = async function (req, res, next) {
-  console.log(req, "red....");
   const isValid = WalletValidators.store(req.body);
   if (isValid.fails()) {
     return next(
@@ -286,6 +285,7 @@ module.exports.checkStatus = async function (req, res, next) {
         accept: "application/json",
       },
     });
+    console.log("response", response);
     // Types of code
     //PAYMENT_PENDING
     //PAYMENT_ERROR
@@ -301,7 +301,7 @@ module.exports.checkStatus = async function (req, res, next) {
       );
     }
     if (response.data.code == "PAYMENT_PENDING") {
-      res.json(
+      return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction_pending"),
@@ -310,7 +310,7 @@ module.exports.checkStatus = async function (req, res, next) {
       );
     }
     if (response.data.code == "PAYMENT_ERROR") {
-      res.json(
+      return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction_failed"),
@@ -319,7 +319,7 @@ module.exports.checkStatus = async function (req, res, next) {
       );
     }
     if (response.data.code == "PAYMENT_SUCCESS") {
-      res.json(
+      return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction_success"),
@@ -327,7 +327,7 @@ module.exports.checkStatus = async function (req, res, next) {
         })
       );
     } else {
-      res.json(
+      return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.something_went_wrong"),
@@ -336,7 +336,7 @@ module.exports.checkStatus = async function (req, res, next) {
       );
     }
   } catch (error) {
-    res.status(500).json(
+    return res.status(500).json(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: trans.lang("message.something_went_wrong"),
