@@ -25,7 +25,6 @@ module.exports.taxInvoice = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
   });
   taxInvoiceData.save(async function (err, data) {
-    console.log("data", data);
     if (err) {
       return next(
         UtilJs.generateNormalOutput({

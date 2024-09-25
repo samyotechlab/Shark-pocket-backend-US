@@ -15,7 +15,7 @@ module.exports = function (mongoose) {
   app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
   app.use(cookieParser());
   app.use(bodyParser.json({ limit: "50mb" }));
-
+  app.use("/docs", express.static(path.join(__dirname, "docs")));
   app.use("/public", express.static("public"));
   app.use(express.json());
   // app.get("/layouts/", function (req, res) {
