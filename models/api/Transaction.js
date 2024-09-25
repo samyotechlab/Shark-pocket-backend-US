@@ -6,6 +6,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 
 module.exports.getDataByMerchantTransactioId = (merchant_transaction_id) => {
+  console.log("merchant_transaction_id", merchant_transaction_id);
   return new Promise(function (resolve, reject) {
     Transaction.findOne()
       .where({ merchant_transaction_id: merchant_transaction_id })
@@ -16,15 +17,16 @@ module.exports.getDataByMerchantTransactioId = (merchant_transaction_id) => {
 };
 
 module.exports.store = async function (req, res, next) {
-  // const isValid = TicketValidator.store(req.body);
-  // if (isValid.fails()) {
-  //     return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
-  // }
+  const { transaction_amount } = req.body;
+  const actual_amt = (transaction_amount * 100) / 128;
+  const gst_amt = transaction_amount - actual_amt;
   const ticketData = new Transaction({
     transaction_id: "",
     merchant_transaction_id: CommonHelper.generateCustomId(),
     user_id: req.body.user_id,
     transaction_amount: req.body.transaction_amount,
+    actual_amount: actual_amt,
+    gst_amount: gst_amt,
     transaction_note: ConstantJs.credit_transaction_note,
     status: ConstantJs.transactionPending,
     created_at: moment.utc().valueOf(),
@@ -39,13 +41,14 @@ module.exports.store = async function (req, res, next) {
         })
       );
     } else {
-      console.log(data, "data-");
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction.add_success"),
           merchant_transaction_id: data.merchant_transaction_id,
           url: ConstantJs.urlWithCode + data.merchant_transaction_id,
+          actualAmount: data.actual_amount,
+          GST: data.gst_amount,
         })
       );
     }
@@ -64,6 +67,7 @@ module.exports.update = async function (
       status: status,
       updated_at: moment.utc().valueOf(),
     };
+
     Transaction.findOneAndUpdate(
       { merchant_transaction_id: merchant_transaction_id },
       transactionData,

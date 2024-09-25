@@ -44,6 +44,11 @@ router.post(
   Auth.userLogin,
   WalletController.checkStatus
 );
+router.post(
+  "/wallet/transactionDetail/:_id",
+  Auth.userLogin,
+  WalletController.transactionDetails
+);
 
 /*Bank Account*/
 const BankAccountController = require("../controllers/api/BankAccountController.js");
@@ -177,4 +182,8 @@ router.get("/getGameRules/list", GameRuleController.list);
 /*Final Score */
 const FinalScoreController = require("../controllers/api/FinalScoreController");
 router.post("/finalScore", FinalScoreController.finalscore);
+
+/* Tax Invoice*/
+const TaxInvoiceController = require("../controllers/api/TaxInvoice.js");
+router.post("/taxInvoice", Auth.userLogin, TaxInvoiceController.taxInvoice);
 module.exports = router;

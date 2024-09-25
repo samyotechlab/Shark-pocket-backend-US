@@ -79,6 +79,7 @@ module.exports.credit = async function (req, res, next) {
 };
 
 module.exports.userCredit = async function (req) {
+  console.log("wallet data", req);
   const isValid = WalletValidators.store(req);
   if (isValid.fails()) {
     return UtilJs.generateNormalOutput({
@@ -103,9 +104,10 @@ module.exports.userCredit = async function (req) {
         message: trans.lang("message.something_went_wrong"),
       });
     } else {
+      console.log("wallet data", data);
       await User.updateOne(
         { _id: req.user_id },
-        { $inc: { total_balance: Number(req.transaction_amount) } }
+        { $inc: { total_balance: +Number(req.transaction_amount) } }
       );
       return UtilJs.generateNormalOutput({
         status: ConstantJs.successStatus,
@@ -341,6 +343,60 @@ module.exports.checkStatus = async function (req, res, next) {
         status: ConstantJs.failStatus,
         message: trans.lang("message.something_went_wrong"),
         error: error.message,
+      })
+    );
+  }
+};
+
+module.exports.transactionDetails = async function (_id, next) {
+  var s_data = { _id: mongoose.Types.ObjectId(_id) };
+  console.log("s_data", s_data);
+  try {
+    var project = {
+      transaction_id: "$transaction_id",
+      transaction_amount: "$transaction_amount",
+      status: "$status",
+      source: "$source",
+    };
+    Wallet.aggregate(
+      [{ $match: s_data }, { $project: project }],
+      async function (err, data) {
+        console.log("data", data);
+        if (data && data.length > 0) {
+          await data
+            .reduce(function (promiesRes, row, index) {
+              return promiesRes.then(function (data_d) {
+                return new Promise(async function (resolve, reject) {
+                  row.request_raised = moment(row.created_at).format(
+                    "DD-MM-YYYY hh:mm:ss"
+                  );
+                  row.deposite_date = moment(row.updated_at).format(
+                    "DD-MM-YYYY hh:mm:ss"
+                  );
+                  row.actual_amt = (row.transaction_amount * 100) / 128;
+                  row.gst_amt = row.transaction_amount - row.actual_amt;
+                  resolve(row);
+                });
+              });
+            }, Promise.resolve(null))
+            .then(function (arrayOfResults) {
+              return next(UtilJs.generateOutput(data, err));
+            });
+        } else {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.ticket.not_found"),
+            })
+          );
+        }
+      }
+    );
+  } catch (error) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
       })
     );
   }

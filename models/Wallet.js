@@ -177,6 +177,7 @@ module.exports.getTotalDepositBalance = async function (userId) {
       },
     },
   ]);
+  console.log("getTotalDepositBalance", totalDepositBalance);
   return totalDepositBalance.length > 0 ? totalDepositBalance[0].total : 0;
   // } catch (e) {
   //     console.log("err--", e);

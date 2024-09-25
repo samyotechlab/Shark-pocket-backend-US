@@ -233,4 +233,13 @@ router.post("/negativePoint/:id", GameRuleController.storeNegativePoint);
 router.post("/superNumber/:id", GameRuleController.storeSuperNumber);
 router.post("/bonusPoint/:id", GameRuleController.storeBonusPoint);
 router.post("/playerRanking/:id", GameRuleController.storePlayerRanking);
+
+const TaxInvoiceController = require("../controllers/admin/TaxInvoiceController.js");
+router.get("/taxInvoice/list", Auth.userLogin, TaxInvoiceController.list);
+router.post("/download/:id", Auth.userLogin, TaxInvoiceController.generatePdf);
+router.get(
+  "/taxInvoiceById/:id",
+  Auth.userLogin,
+  TaxInvoiceController.taxInvoiceById
+);
 module.exports = router;
