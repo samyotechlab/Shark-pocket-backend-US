@@ -310,6 +310,7 @@ module.exports.userLogin = async function (req, res, next) {
   User.findOne()
     .where(where)
     .then(async function (data, err) {
+      console.log("data", data);
       if (err) {
         return next(
           UtilJs.generateNormalOutput({
@@ -327,31 +328,45 @@ module.exports.userLogin = async function (req, res, next) {
         );
       }
       if (data.is_mobile_verified == 0) {
+        console.log("data.is_mobile_verified ", data.is_mobile_verified);
         const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
         const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
         console.log(dataOTP, "dataOTP---");
         return next(
           UtilJs.returnJson({
-            status: ConstantJs.notVerified,
+            status: ConstantJs.status,
             message: trans.lang("message.not_verified"),
-            otp: data.otp,
-            user_id: data._id,
-            mobile: data.mobile,
+            // otp: data.otp,
+            // user_id: data._id,
+            // mobile: data.mobile,
+            data: [
+              {
+                user_id: data._id,
+                mobile: data.mobile,
+                otp: otp,
+              },
+            ],
           })
         );
       }
       if (data.is_mobile_verified == 1) {
+        console.log("login", data.is_mobile_verified);
         var otp = await CommonHelper.generateOTP();
         const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+        console.log("msg", msg);
         await SmsHelper.sendSms(data.mobile, msg, otp);
         await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
         return next(
           UtilJs.returnJson({
-            status: ConstantJs.notVerified,
+            status: ConstantJs.status,
             message: "OTP sent successfully",
-            otp: otp,
-            user_id: data._id,
-            mobile: data.mobile,
+            data: [
+              {
+                user_id: data._id,
+                mobile: data.mobile,
+                otp: otp,
+              },
+            ],
           })
         );
       }
