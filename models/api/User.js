@@ -336,16 +336,16 @@ module.exports.userLogin = async function (req, res, next) {
           UtilJs.returnJson({
             status: ConstantJs.status,
             message: trans.lang("message.not_verified"),
-            // otp: data.otp,
-            // user_id: data._id,
-            // mobile: data.mobile,
-            data: [
-              {
-                user_id: data._id,
-                mobile: data.mobile,
-                otp: otp,
-              },
-            ],
+            otp: data.otp,
+            user_id: data._id,
+            mobile: data.mobile,
+            // data: [
+            //   {
+            //     user_id: data._id,
+            //     mobile: data.mobile,
+            //     otp: otp,
+            //   },
+            // ],
           })
         );
       }
@@ -360,13 +360,9 @@ module.exports.userLogin = async function (req, res, next) {
           UtilJs.returnJson({
             status: ConstantJs.status,
             message: "OTP sent successfully",
-            data: [
-              {
-                user_id: data._id,
-                mobile: data.mobile,
-                otp: otp,
-              },
-            ],
+            otp: data.otp,
+            user_id: data._id,
+            mobile: data.mobile,
           })
         );
       }
