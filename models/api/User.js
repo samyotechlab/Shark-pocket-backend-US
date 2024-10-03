@@ -242,16 +242,17 @@ module.exports.signUp = async function (req, res, next) {
   }
   const mobile = String(req.body.mobile);
   const isExistsUser = await self.isMobileExists(mobile);
-  var salt_pass = CommonHelper.hashPassword(req.body.password);
+  // var salt_pass = CommonHelper.hashPassword(req.body.password);
   var otp = await CommonHelper.generateOTP();
+  console.log("otp", otp);
   if (!isExistsUser) {
     const userObjData = new User({
       name: req.body.name,
       state: req.body.state,
       gender: req.body.gender,
       mobile: String(req.body.mobile),
-      password: salt_pass.hash,
-      salt: salt_pass.salt,
+      // password: salt_pass.hash,
+      // salt: salt_pass.salt,
       otp: otp,
       avatar: "",
       created_at: moment.utc().valueOf(),
