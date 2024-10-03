@@ -334,7 +334,7 @@ module.exports.userLogin = async function (req, res, next) {
         console.log(dataOTP, "dataOTP---");
         return next(
           UtilJs.returnJson({
-            status: ConstantJs.status,
+            status: ConstantJs.notVerified,
             message: trans.lang("message.not_verified"),
             otp: data.otp,
             user_id: data._id,
@@ -358,7 +358,7 @@ module.exports.userLogin = async function (req, res, next) {
         await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
         return next(
           UtilJs.returnJson({
-            status: ConstantJs.status,
+            status: ConstantJs.notVerified,
             message: "OTP sent successfully",
             otp: data.otp,
             user_id: data._id,
