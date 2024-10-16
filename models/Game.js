@@ -27,8 +27,25 @@ module.exports.getAllById = function (id) {
       });
   });
 };
+
 module.exports.store = async function (req, res, next) {
-  const isValid = GameValidator.store(req.body);
+  console.log("req.body", req.body);
+  req.body.file_data = [
+    {
+      file_name: "image",
+      file_path: locals.game_image.base_path,
+      max_file: 1,
+    },
+  ];
+
+  const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  if (respUpload.error != undefined) {
+    return res.json({ status: 0, message: "Something went wrong" });
+  }
+
+  const _body = respUpload.body;
+  console.log("------>", respUpload.body);
+  const isValid = GameValidator.store(_body);
   if (isValid.fails()) {
     return next(
       UtilJs.generateNormalOutput({
@@ -39,35 +56,29 @@ module.exports.store = async function (req, res, next) {
   }
   const today = moment().utc().valueOf();
   const gameData = new Game({
-    title: req.body.title,
-    description: req.body.description,
+    title: _body.title,
+    description: _body.description,
     start_date: new Date(
-      req.body.start_date.split("-")[0],
-      req.body.start_date.split("-")[1] - 1,
-      req.body.start_date.split("-")[2]
+      _body.start_date.split("-")[0],
+      _body.start_date.split("-")[1] - 1,
+      _body.start_date.split("-")[2]
     ).valueOf(),
     end_date: new Date(
-      req.body.end_date.split("-")[0],
-      req.body.end_date.split("-")[1] - 1,
-      req.body.end_date.split("-")[2]
+      _body.end_date.split("-")[0],
+      _body.end_date.split("-")[1] - 1,
+      _body.end_date.split("-")[2]
     ).valueOf(),
-    winning_cost: req.body.winning_cost,
-    enroll_cost: req.body.enroll_cost,
+    winning_cost: _body.winning_cost,
+    enroll_cost: _body.enroll_cost,
     status: ConstantJs.successStatus,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   });
-  if (req.body.image && req.body.image_name) {
-    gameData.image = await UploadHelper.uploadImageUsingFS(
-      locals.game_image.base_path,
-      req.body.image,
-      req.body.image_name
-    );
-  } else {
-    gameData.image = "";
-  }
-
+  console.log("respUpload.files", respUpload.files);
+  gameData.image = respUpload.files?.image?.[0]?.filename || "";
+  gameData.image_name = respUpload.files?.image?.[0]?.originalname;
   gameData.save(function (error, data) {
+    console.log("data", data);
     if (error) {
       return next(
         UtilJs.generateNormalOutput({
@@ -98,6 +109,7 @@ module.exports.list = async function (req, res, next) {
     winning_cost: "$winning_cost",
     enroll_cost: "$enroll_cost",
     image: "$image",
+    image_name: "$image_name",
     end_date: "$end_date",
     status: "$status",
     created_at: "$created_at",
@@ -106,6 +118,7 @@ module.exports.list = async function (req, res, next) {
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
+      console.log("data", data);
       let total = await Game.aggregate([
         { $match: s_data },
         { $project: project },
@@ -195,7 +208,21 @@ module.exports.getById = function (_id, next) {
 };
 
 module.exports.update = async function (req, res, next) {
-  const isValid = GameValidator.update(req.body);
+  req.body.file_data = [
+    {
+      file_name: "image",
+      file_path: locals.game_image.base_path,
+      max_file: 1,
+    },
+  ];
+  const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  if (respUpload.error != undefined) {
+    return res.json({ status: 0, message: "Something went wrong" });
+  }
+
+  const _body = respUpload.body;
+
+  const isValid = GameValidator.update(_body);
   if (isValid.fails()) {
     return next({
       status: 2,
@@ -203,28 +230,18 @@ module.exports.update = async function (req, res, next) {
     });
   }
   const gameData = {
-    title: req.body.title,
-    description: req.body.description,
-    image_name: req.body.image_name,
-    start_date: moment(req.body.start_date).valueOf(),
-    end_date: moment(req.body.end_date).valueOf(),
-    winning_cost: req.body.winning_cost,
+    title: _body.title,
+    description: _body.description,
+    image_name: _body.image_name,
+    start_date: moment(_body.start_date).valueOf(),
+    end_date: moment(_body.end_date).valueOf(),
+    winning_cost: _body.winning_cost,
     updated_at: moment.utc().valueOf(),
   };
-
-  const data = await this.getAllById(req.body._id);
-  if (req.body.image && req.body.image_name) {
-    gameData.image = await UploadHelper.uploadImageUsingFS(
-      locals.game_image.base_path,
-      req.body.image,
-      req.body.image_name
-    );
-  } else {
-    gameData.image = "";
-  }
-
+  gameData.image = respUpload.files?.image?.[0]?.filename || "";
+  gameData.image_name = respUpload.files?.image?.[0]?.originalname;
   Game.findOneAndUpdate(
-    { _id: mongoose.Types.ObjectId(req.body._id) },
+    { _id: mongoose.Types.ObjectId(_body._id) },
     gameData,
     async function (err, data) {
       if (err) {

@@ -318,35 +318,7 @@ module.exports.update = async function (req, res, next) {
   documentsData.aadhar_back =
     respUpload.files?.aadhar_back?.[0]?.filename || "";
   documentsData.pancard = respUpload.files?.pancard?.[0]?.filename || "";
-  // const userKycdata = await this.getAllById(req.body._id);
-  // console.log("userKycdata", userKycdata);
-  // if (req.body.aadhar_front && req.body.aadhar_front_name) {
-  //   documentsData.aadhar_front = await UploadHelper.uploadImageUsingFS(
-  //     locals.documents_image.base_path,
-  //     req.body.aadhar_front,
-  //     req.body.aadhar_front_name
-  //   );
-  // } else {
-  //   documentsData.aadhar_front = userKycdata.aadhar_front;
-  // }
-  // if (req.body.aadhar_back && req.body.aadhar_back_name) {
-  //   documentsData.aadhar_back = await UploadHelper.uploadImageUsingFS(
-  //     locals.documents_image.base_path,
-  //     req.body.aadhar_back,
-  //     req.body.aadhar_back_name
-  //   );
-  // } else {
-  //   documentsData.aadhar_back = userKycdata.aadhar_back;
-  // }
-  // if (req.body.pancard && req.body.pancard_name) {
-  //   documentsData.pancard = await UploadHelper.uploadImageUsingFS(
-  //     locals.documents_image.base_path,
-  //     req.body.pancard,
-  //     req.body.pancard_name
-  //   );
-  // } else {
-  //   documentsData.pancard = userKycdata.pancard;
-  // }
+
   Documents.findOneAndUpdate(
     { _id: mongoose.Types.ObjectId(req.body._id) },
     documentsData,

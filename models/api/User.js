@@ -304,6 +304,7 @@ module.exports.signUp = async function (req, res, next) {
 };
 
 module.exports.userLogin = async function (req, res, next) {
+  console.log("userlogin", req.body.mobile);
   const where = {
     mobile: req.body.mobile,
   };

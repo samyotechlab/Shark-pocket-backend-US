@@ -23,12 +23,13 @@ module.exports.store = async function (req, res, next) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
   const _body = respUpload.body;
-
+  console.log("------>", _body);
   const bannerData = new Banner({
     status: ConstantJs.successStatus,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   });
+  console.log("respUpload.files", respUpload.files.banner);
   bannerData.banner = respUpload.files?.banner?.[0]?.filename || "";
   bannerData.save(function (error, data) {
     if (error) {
