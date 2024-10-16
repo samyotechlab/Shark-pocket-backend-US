@@ -118,7 +118,6 @@ module.exports.list = async function (req, res, next) {
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
-      console.log("data", data);
       let total = await Game.aggregate([
         { $match: s_data },
         { $project: project },
