@@ -23,6 +23,7 @@ router.post("/get_details", Auth.userLogin, AuthController.getDetails);
 /* Game */
 const GameController = require("../controllers/api/GameController.js");
 router.post("/game/list", Auth.adminLogin, GameController.list);
+router.post("/availableGame/list", Auth.adminLogin, GameController.gameList);
 
 /* State */
 const StateController = require("../controllers/api/StateController.js");

@@ -113,10 +113,6 @@ module.exports.finalscore = async function (req, res, next) {
 
   const superNumberScore = counts.superMatch * superNumberData.points;
   const primeScore = counts.prime * bonusPoint.primeNumberPoints;
-  // console.log("oddNumberScore", oddNumberScore);
-  // console.log("negativeScore", negativeScore);
-  // console.log("superNumberScore", superNumberScore);
-  // console.log("primeScore", primeScore);
 
   const superNumberMatches = digits.filter((number) => number == superNumber);
   if (superNumberMatches.length > 0) {
@@ -125,9 +121,8 @@ module.exports.finalscore = async function (req, res, next) {
 
   const totalScore =
     oddNumberScore - negativeScore + superNumberScore + primeScore;
-  // console.log("totalScore", totalScore);
+
   const finalScore = totalScore + bonusPoints + superPoints + superNumberMatche;
-  // console.log("finalScore", finalScore);
 
   try {
     const finalResult = new FinalScore({
