@@ -4,6 +4,7 @@ const CommonHelper = require("../../helpers/CommonHelper.js");
 const userHelper = require("../../helpers/UserHelper.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const sha256 = require("sha256");
 
 module.exports.getDataByMerchantTransactioId = (merchant_transaction_id) => {
   console.log("merchant_transaction_id", merchant_transaction_id);
@@ -20,15 +21,55 @@ module.exports.store = async function (req, res, next) {
   const { transaction_amount } = req.body;
   const actual_amt = (transaction_amount * 100) / 128;
   const gst_amt = transaction_amount - actual_amt;
+  const transactionId = CommonHelper.generateCustomId();
+  const environment_type = "PRODUCTION";
+
+  let requestBody = {
+    merchantId: ConstantJs.merchantId,
+    merchantTransactionId: transactionId,
+    merchantUserId: ConstantJs.merchantUserId,
+    amount: actual_amt * 100,
+    // redirectUrl: ConstantJs.redirectUrlTest,
+    redirectUrl: ConstantJs.redirectUrlLive,
+    redirectMode: "POST",
+    // callbackUrl: ConstantJs.callbackUrlTest,
+    callbackUrl: ConstantJs.callbackUrlLive,
+    mobileNumber: 9876464847,
+    paymentInstrument: {
+      type: "PAY_PAGE",
+    },
+  };
+
+  let saltKey = ConstantJs.saltKey;
+  let saltIndex = ConstantJs.saltIndex;
+  //++++++++++++++++++++++++++++++++++++++++++++++++++++++
+  let bufferObj = Buffer.from(JSON.stringify(requestBody), "utf8");
+  // console.log(bufferObj, "bufferObj");
+
+  let base64String = bufferObj.toString("base64");
+
+  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
+  //console.log(base64String)
+  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
+  let string = base64String + "/pg/v1/pay" + saltKey;
+
+  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
+  let sha256_val = sha256(string);
+
+  let checksum = sha256_val + "###" + saltIndex;
+
   const ticketData = new Transaction({
     transaction_id: "",
-    merchant_transaction_id: CommonHelper.generateCustomId(),
+    merchant_transaction_id: transactionId,
     user_id: req.body.user_id,
     transaction_amount: req.body.transaction_amount,
     actual_amount: actual_amt,
     gst_amount: gst_amt,
     transaction_note: ConstantJs.credit_transaction_note,
     status: ConstantJs.transactionPending,
+    base64: base64String,
+    checksum: checksum,
+    environment_type: environment_type,
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
@@ -45,10 +86,15 @@ module.exports.store = async function (req, res, next) {
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction.add_success"),
-          merchant_transaction_id: data.merchant_transaction_id,
-          url: ConstantJs.urlWithCode + data.merchant_transaction_id,
-          actualAmount: data.actual_amount,
-          GST: data.gst_amount,
+          transaction_id: data.merchant_transaction_id,
+          // url: ConstantJs.urlWithCode + data.merchant_transaction_id,
+          // actual_amount: data.actual_amount,
+          // gst: data.gst_amount,
+          base64: base64String,
+          checksum: checksum,
+          environment_type: environment_type,
+          merchant_id: ConstantJs.merchantId,
+          callBack_url: ConstantJs.callbackUrlLive,
         })
       );
     }

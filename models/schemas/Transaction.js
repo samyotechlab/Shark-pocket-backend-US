@@ -9,10 +9,13 @@ const TransactionSchema = mongoose.Schema({
   merchant_transaction_id: { type: String, required: false },
   transaction_note: { type: String, required: false },
   status: { type: Number, required: false }, //0-pending, 1- confirm, 2- cancel
+  base64: { type: String, required: false },
+  checksum: { type: String, required: false },
   created_at: { type: Number, required: false },
   created_by: { type: String, required: false },
   updated_at: { type: Number, required: false },
   updated_by: { type: String, required: false },
+
   source: { type: String, required: false, default: "Phone Pay" },
 });
 
