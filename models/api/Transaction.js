@@ -28,7 +28,7 @@ module.exports.store = async function (req, res, next) {
     merchantId: ConstantJs.merchantId,
     merchantTransactionId: transactionId,
     merchantUserId: ConstantJs.merchantUserId,
-    amount: actual_amt * 100,
+    amount: transaction_amount * 100,
     // redirectUrl: ConstantJs.redirectUrlTest,
     redirectUrl: ConstantJs.redirectUrlLive,
     redirectMode: "POST",
@@ -44,12 +44,11 @@ module.exports.store = async function (req, res, next) {
   let saltIndex = ConstantJs.saltIndex;
   //++++++++++++++++++++++++++++++++++++++++++++++++++++++
   let bufferObj = Buffer.from(JSON.stringify(requestBody), "utf8");
-  // console.log(bufferObj, "bufferObj");
 
   let base64String = bufferObj.toString("base64");
 
   //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-  //console.log(base64String)
+  console.log(base64String);
   //+++++++++++++++++++++++++++++++++++++++++++++++++++++
   let string = base64String + "/pg/v1/pay" + saltKey;
 
@@ -90,6 +89,7 @@ module.exports.store = async function (req, res, next) {
           // url: ConstantJs.urlWithCode + data.merchant_transaction_id,
           // actual_amount: data.actual_amount,
           // gst: data.gst_amount,
+          transaction_amount: data.transaction_amount,
           base64: base64String,
           checksum: checksum,
           environment_type: environment_type,
