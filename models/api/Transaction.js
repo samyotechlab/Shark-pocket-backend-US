@@ -5,8 +5,12 @@ const userHelper = require("../../helpers/UserHelper.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const sha256 = require("sha256");
+var axios = require("axios");
+const WalletModel = require("./Wallet.js");
 
-module.exports.getDataByMerchantTransactioId = (merchant_transaction_id) => {
+module.exports.getDataByMerchantTransactioId = async (
+  merchant_transaction_id
+) => {
   console.log("merchant_transaction_id", merchant_transaction_id);
   return new Promise(function (resolve, reject) {
     Transaction.findOne()
@@ -101,77 +105,161 @@ module.exports.store = async function (req, res, next) {
   });
 };
 
+module.exports.checkPaymentStatus = async function (req, res, next) {
+  try {
+    if (req.body.transactionId) {
+      console.log(req.body.transactionId, "req.body.transactionId-----");
+
+      if (req.body.transactionId) {
+        let saltKey = ConstantJs.saltKey;
+        let saltIndex = ConstantJs.saltIndex;
+        let surl =
+          ConstantJs.paymentStatus +
+          ConstantJs.merchantId +
+          "/" +
+          req.body.transactionId;
+        console.log(surl, "surl");
+        let string =
+          "/pg/v1/status/" +
+          ConstantJs.merchantId +
+          "/" +
+          req.body.transactionId +
+          saltKey;
+        let sha256_val = sha256(string);
+        let checksum = sha256_val + "###" + saltIndex;
+        console.log(checksum, "checksumm----");
+
+        axios
+          .get(surl, {
+            headers: {
+              "Content-Type": "application/json",
+              "X-VERIFY": checksum,
+              "X-MERCHANT-ID": ConstantJs.merchantId,
+              accept: "application/json",
+            },
+          })
+          .then(async function (response) {
+            console.log("reponse ==== > ", response.data);
+
+            if (response.data.data.state == "COMPLETED") {
+              console.log("if  ====== >");
+              const transactionData =
+                await module.exports.getDataByMerchantTransactioId(
+                  response.data.data.merchantTransactionId
+                );
+              const data = await module.exports.update(
+                transactionData._id,
+                response.data.data.merchantTransactionId,
+                response.data.data.transactionId,
+                ConstantJs.transactionComplete,
+                response.data.data.paymentInstrument
+              );
+              console.log("updateData", data);
+              const obj = {
+                user_id: transactionData.user_id,
+                transaction_amount: transactionData.transaction_amount,
+              };
+              const walletData = await WalletModel.userCredit(obj);
+              return next(
+                UtilJs.generateNormalOutput({
+                  status: ConstantJs.successStatus,
+                  message: trans.lang("message.transaction.add_success"),
+                })
+              );
+            } else {
+              console.log("else");
+              const data = await update(
+                transactionData._id,
+                response.data.data.merchantTransactionId,
+                response.data.data.transactionId,
+                ConstantJs.transactionFailure
+              );
+            }
+          })
+          .catch(async function (error) {
+            return next(
+              UtilJs.generateNormalOutput({
+                status: ConstantJs.failStatus,
+                message: trans.lang("message.something_went_wrong"),
+              })
+            );
+          });
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    }
+  } catch (error) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      })
+    );
+  }
+};
+
 module.exports.update = async function (
   _id,
   merchant_transaction_id,
   transaction_id,
-  status
+  status,
+  paymentInstrument
 ) {
   try {
-    const transactionData = {
-      transaction_id: transaction_id,
-      status: status,
-      updated_at: moment.utc().valueOf(),
-    };
-
-    Transaction.findOneAndUpdate(
-      { merchant_transaction_id: merchant_transaction_id },
-      transactionData,
-      async function (err, data) {
-        if (err) {
-          return UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          });
+    return new Promise(function (resolve, reject) {
+      const transactionData = {
+        transaction_id: transaction_id,
+        status: status,
+        paymentInstrument: paymentInstrument,
+        updated_at: moment.utc().valueOf(),
+      };
+      Transaction.findOneAndUpdate(
+        { merchant_transaction_id: merchant_transaction_id },
+        transactionData,
+        async function (err, data) {
+          if (err) {
+            return resolve(
+              UtilJs.generateNormalOutput({
+                status: ConstantJs.failStatus,
+                message: trans.lang("message.something_went_wrong"),
+              })
+            );
+          }
+          if (!data) {
+            return resolve(
+              UtilJs.generateNormalOutput({
+                status: ConstantJs.failStatus,
+                message: trans.lang("message.something_went_wrong"),
+              })
+            );
+          }
+          if (data) {
+            return resolve(
+              UtilJs.generateNormalOutput({
+                status: ConstantJs.successStatus,
+                message: trans.lang("message.update_success"),
+              })
+            );
+          }
         }
-        if (!data) {
-          return UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          });
-        }
-        if (data) {
-          return UtilJs.generateNormalOutput({
-            status: ConstantJs.successStatus,
-            message: trans.lang("message.update_success"),
-          });
-        }
-      }
-    );
-    // return(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }));
+      );
+    });
   } catch (error) {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: "Errorrr",
+      message: trans.lang("message.something_went_wrong"),
     });
   }
 };
-
-// module.exports.update = async function (req, res, next) {
-
-//     const isValid = TicketValidator.update(req.body);
-//     if (isValid.fails()) {
-//         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-//     }
-//     const ticketData = {
-//         title: req.body.title,
-//         price: req.body.price,
-//         entries: req.body.entries,
-//         game_id: req.body.game_id,
-//         status: ConstantJs.successStatus,
-//         created_at: moment.utc().valueOf(),
-//         updated_at: moment.utc().valueOf(),
-//     }
-//     Transaction.findOneAndUpdate({ _id: mongoose.Types.ObjectId(req.body._id) }, ticketData, async function (err, data) {
-
-//         if (err) {
-//             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-//         }
-//         if (!data) {
-//             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-//         }
-//         if (data) {
-//             return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }))
-//         }
-//     });
-// };

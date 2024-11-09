@@ -78,42 +78,49 @@ module.exports.credit = async function (req, res, next) {
   }
 };
 
-module.exports.userCredit = async function (req) {
+module.exports.userCredit = async function (req, res, next) {
   console.log("wallet data", req);
-  const isValid = WalletValidators.store(req);
-  if (isValid.fails()) {
-    return UtilJs.generateNormalOutput({
-      status: ConstantJs.failStatus,
-      message: CommonHelper.errorsValidate(isValid.errors.errors),
-    });
-  }
-  const walletData = new Wallet({
-    user_id: req.user_id,
-    transaction_amount: req.transaction_amount,
-    type: 1,
-    transaction_note: ConstantJs.credit_winning_transaction_note,
-    transaction_id: CommonHelper.generateCustomId(),
-    status: ConstantJs.activeStatus,
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-  });
-  await walletData.save(async (error, data) => {
-    if (error) {
-      return UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
-      });
-    } else {
-      console.log("wallet data", data);
-      await User.updateOne(
-        { _id: req.user_id },
-        { $inc: { total_balance: +Number(req.transaction_amount) } }
+  return new Promise(async function (resolve, reject) {
+    const isValid = WalletValidators.store(req);
+    if (isValid.fails()) {
+      resolve(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: CommonHelper.errorsValidate(isValid.errors.errors),
+        })
       );
-      return UtilJs.generateNormalOutput({
-        status: ConstantJs.successStatus,
-        message: trans.lang("message.wallet.credit"),
-      });
     }
+    const walletData = new Wallet({
+      user_id: req.user_id,
+      transaction_amount: req.transaction_amount,
+      type: 1,
+      transaction_note: ConstantJs.credit_winning_transaction_note,
+      transaction_id: CommonHelper.generateCustomId(),
+      status: ConstantJs.activeStatus,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+    await walletData.save(async (error, data) => {
+      if (error) {
+        resolve(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      } else {
+        await User.updateOne(
+          { _id: req.user_id },
+          { $inc: { total_balance: +Number(req.transaction_amount) } }
+        );
+        resolve(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.wallet.credit"),
+          })
+        );
+      }
+    });
   });
 };
 

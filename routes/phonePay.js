@@ -2,7 +2,6 @@ var express = require("express");
 var router = express.Router();
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++
 var store = require("store");
-var axios = require("axios");
 var sha256 = require("sha256");
 var uniqid = require("uniqid");
 var path = process.env.BASE_URL;
@@ -10,6 +9,8 @@ const TransactionModel = require("../models/api/Transaction");
 const UserModel = require("../models/api/User");
 const WalletModel = require("../models/api/Wallet");
 const ConstantJs = require("../helpers/Constant");
+const UtilJs = require("../helpers/Util.js");
+var axios = require("axios");
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++
 /* GET home page. */
@@ -147,9 +148,6 @@ router.all("/pay-return-url", async function (req, res) {
       let sha256_val = sha256(string);
       let checksum = sha256_val + "###" + saltIndex;
       console.log(checksum, "checksumm----");
-      //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-      //console.log(checksum);
-      //+++++++++++++++++++++++++++++++++++++++++++++++++++++
       axios
         .get(surl, {
           headers: {
@@ -213,124 +211,107 @@ router.all("/pay-return-url", async function (req, res) {
   }
 });
 
-// router.all("/pay-return-url", async function (req, res) {
+// router.post("/checkPaymentStatus", async function (req, res, next) {
 //   console.log(req.body, "req.body----");
-//   if (
-//     req.body.code == "PAYMENT_SUCCESS" &&
-//     req.body.merchantId &&
-//     req.body.transactionId &&
-//     req.body.providerReferenceId
-//   ) {
-//     console.log(req.body.merchantId, "req.body.merchantId-----");
-//     console.log(req.body.transactionId, "req.body.transactionId-----");
-//     //++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//     // 1.In the live please match the amount you get byamount you send also so that hacker can't pass static value.
-//     // 2.Don't take Marchent ID directly validate it with yoir Marchent ID
-//     //++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//     // if (req.body.transactionId == store.get('uuid').tx && req.body.merchantId == 'PGTESTPAYUAT' && req.body.amount == 1000) {
+//   try {
 //     if (req.body.transactionId) {
-//       //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       let saltKey = ConstantJs.saltKey;
-//       let saltIndex = ConstantJs.saltIndex;
-//       //++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       let surl =
-//         ConstantJs.paymentStatus +
-//         ConstantJs.merchantId +
-//         "/" +
-//         req.body.transactionId;
-//       console.log(surl, "surl");
-//       //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       let string =
-//         "/pg/v1/status/" +
-//         ConstantJs.merchantId +
-//         "/" +
-//         req.body.transactionId +
-//         saltKey;
-//       //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       let sha256_val = sha256(string);
-//       let checksum = sha256_val + "###" + saltIndex;
-//       console.log(checksum, "checksumm----");
-//       //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       //console.log(checksum);
-//       //+++++++++++++++++++++++++++++++++++++++++++++++++++++
-//       // axios
-//       //   .get(surl, {
-//       //     headers: {
-//       //       "Content-Type": "application/json",
-//       //       "X-VERIFY": checksum,
-//       //       "X-MERCHANT-ID": ConstantJs.merchantId,
-//       //       accept: "application/json",
-//       //     },
-//       //   })
-//       //   .then(async function (response) {
-//       //     //+++++++++++++++++++++++++++++++++++++++++++++++++
-//       //     //DB OPERATION
-//       //     //+++++++++++++++++++++++++++++++++++++++++++++++++
-//       //     //{PLease add your code.}
-//       //     //+++++++++++++++++++++++++++++++++++++++++++++++++
-//       //     //RETURN TO VIEW
-//       //     //+++++++++++++++++++++++++++++++++++++++++++++++++
-//       //     // console.log(response, "response--------");
-//       //     console.log(
-//       //       response.data.data.merchantId,
-//       //       "response.data.merchantId----"
-//       //     );
-//       //     console.log(response.data, "response.data");
-//       //     const transactionData =
-//       //       await TransactionModel.getDataByMerchantTransactioId(
-//       //         response.data.data.merchantTransactionId
-//       //       );
-//       //     console.log("transctaion", transactionData);
-//       //     const data = await TransactionModel.update(
-//       //       transactionData._id,
-//       //       response.data.data.merchantTransactionId,
-//       //       response.data.data.transactionId,
-//       //       ConstantJs.transactionComplete
-//       //     );
-//       //     const obj = {
-//       //       user_id: transactionData.user_id,
-//       //       transaction_amount: transactionData.transaction_amount,
-//       //     };
-//       //     const walletData = await WalletModel.userCredit(obj);
-//       //     // res.render('index', { page_respond_data: JSON.stringify(response.data) });
-//       //   })
-//       //   .catch(async function (error) {
-//       //     console.log(error, "error--------");
-//       //     const data = await TransactionModel.update(
-//       //       transactionData._id,
-//       //       response.data.data.merchantTransactionId,
-//       //       response.data.data.transactionId,
-//       //       ConstantJs.transactionFailure
-//       //     );
-//       //     // res.render('index', { page_respond_data: JSON.stringify(error) });
-//       //   });
-//       const transactionData =
-//         await TransactionModel.getDataByMerchantTransactioId("88ZF68IB");
-//       console.log("transctaion", transactionData);
-//       const data = await TransactionModel.update(
-//         transactionData._id,
-//         transactionData.merchant_transaction_id,
-//         "WUYE387",
-//         ConstantJs.transactionComplete
-//       );
-//       const obj = {
-//         user_id: transactionData.user_id,
-//         transaction_amount: transactionData.transaction_amount,
-//       };
-//       const walletData = await WalletModel.userCredit(obj);
-//       console.log("walletData", walletData);
-//     } else {
-//       console.log("error--------111");
+//       console.log(req.body.transactionId, "req.body.transactionId-----");
 
-//       // res.render('index', { page_respond_data: "Sorry!! Error1" });
+//       if (req.body.transactionId) {
+//         let saltKey = ConstantJs.saltKey;
+//         let saltIndex = ConstantJs.saltIndex;
+//         let surl =
+//           ConstantJs.paymentStatus +
+//           ConstantJs.merchantId +
+//           "/" +
+//           req.body.transactionId;
+//         console.log(surl, "surl");
+//         let string =
+//           "/pg/v1/status/" +
+//           ConstantJs.merchantId +
+//           "/" +
+//           req.body.transactionId +
+//           saltKey;
+//         let sha256_val = sha256(string);
+//         let checksum = sha256_val + "###" + saltIndex;
+//         console.log(checksum, "checksumm----");
+
+//         axios
+//           .get(surl, {
+//             headers: {
+//               "Content-Type": "application/json",
+//               "X-VERIFY": checksum,
+//               "X-MERCHANT-ID": ConstantJs.merchantId,
+//               accept: "application/json",
+//             },
+//           })
+//           .then(async function (response) {
+//             console.log("reponse ==== > ", response.data);
+
+//             if (response.data.data.state == "COMPLETED") {
+//               console.log("if  ====== >");
+//               const transactionData =
+//                 await TransactionModel.getDataByMerchantTransactioId(
+//                   response.data.data.merchantTransactionId
+//                 );
+// const data = await TransactionModel.update(
+//                 transactionData._id,
+//                 response.data.data.merchantTransactionId,
+//                 response.data.data.transactionId,
+//                 ConstantJs.transactionComplete,
+//                 response.data.data.paymentInstrument
+//               );
+//               console.log("updateData", data);
+//               const obj = {
+//                 user_id: transactionData.user_id,
+//                 transaction_amount: transactionData.transaction_amount,
+//               };
+//               const walletData = await WalletModel.userCredit(obj);
+//             } else {
+//               console.log("else");
+//               const data = await TransactionModel.update(
+//                 transactionData._id,
+//                 response.data.data.merchantTransactionId,
+//                 response.data.data.transactionId,
+//                 ConstantJs.transactionFailure
+//               );
+//             }
+//           })
+//           .catch(async function (error) {
+//             return next(
+//               UtilJs.generateNormalOutput({
+//                 status: ConstantJs.failStatus,
+//                 message: trans.lang("message.something_went_wrong"),
+//               })
+//             );
+//           });
+//       } else {
+//         return next(
+//           UtilJs.generateNormalOutput({
+//             status: ConstantJs.failStatus,
+//             message: trans.lang("message.something_went_wrong"),
+//           })
+//         );
+//       }
+//     } else {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: trans.lang("message.something_went_wrong"),
+//         })
+//       );
 //     }
-//     // }
-//   } else {
-//     console.log("error--------111");
-//     // res.render('index', { page_respond_data: "Sorry!! Error2" });
+//   } catch (error) {
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.failStatus,
+//         message: trans.lang("message.something_went_wrong"),
+//       })
+//     );
 //   }
 // });
 
+const returnFail = () => {};
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++
 module.exports = router;
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++

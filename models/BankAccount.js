@@ -8,7 +8,7 @@ const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
 const env = process.env;
 
-module.exports.getAllById = function (user_id) {
+module.exports.getAllById = async function (user_id) {
   return new Promise(function (resolve, reject) {
     BankAccount.findOne()
       .where({ user_id: mongoose.Types.ObjectId(user_id) })

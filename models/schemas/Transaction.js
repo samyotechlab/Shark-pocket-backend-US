@@ -11,6 +11,7 @@ const TransactionSchema = mongoose.Schema({
   status: { type: Number, required: false }, //0-pending, 1- confirm, 2- cancel
   base64: { type: String, required: false },
   checksum: { type: String, required: false },
+  paymentInstrument: { type: Object, required: false },
   created_at: { type: Number, required: false },
   created_by: { type: String, required: false },
   updated_at: { type: Number, required: false },

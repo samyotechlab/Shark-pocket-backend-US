@@ -171,6 +171,7 @@ router.post(
 /*Transactions*/
 const TransactionController = require("../controllers/api/TransactionController.js");
 router.post("/transaction/store", TransactionController.store);
+router.post("/checkPaymentStatus", TransactionController.checkPaymentStatus);
 
 /*Banner */
 const BannerController = require("../controllers/api/BannerController.js");
