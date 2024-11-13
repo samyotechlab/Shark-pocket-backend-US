@@ -131,7 +131,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   const verification = req.body;
   const { otp, ref_id, status, user_id } = verification;
-
+  console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
     return next(
       UtilJs.generateNormalOutput({
