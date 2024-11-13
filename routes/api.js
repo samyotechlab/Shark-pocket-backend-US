@@ -188,4 +188,17 @@ router.post("/finalScore", FinalScoreController.finalscore);
 /* Tax Invoice*/
 const TaxInvoiceController = require("../controllers/api/TaxInvoice.js");
 router.post("/taxInvoice", Auth.userLogin, TaxInvoiceController.taxInvoice);
+
+// addhar verification
+const AadharVerificationController = require("../controllers/api/AadharVerificationController.js");
+router.post(
+  "/AadharVerificationSendOtp",
+  // Auth.userLogin,
+  AadharVerificationController.AadharVerificationSendOtp
+);
+router.post(
+  "/AadharVerificationVerifyOtp",
+  // Auth.userLogin,
+  AadharVerificationController.AadharVerificationVerifyOtp
+);
 module.exports = router;

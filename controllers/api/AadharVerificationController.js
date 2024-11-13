@@ -1,0 +1,13 @@
+const AadharVerification = require("../../models/api/AadharVerification");
+
+exports.AadharVerificationSendOtp = function (req, res, next) {
+  AadharVerification.AadharVerificationSendOtp(req, res, function (data) {
+    res.send(data);
+  });
+};
+
+exports.AadharVerificationVerifyOtp = function (req, res, next) {
+  AadharVerification.AadharVerificationVerifyOtp(req, res, function (data) {
+    res.send(data);
+  });
+};
