@@ -132,78 +132,78 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   const { otp, ref_id, status, user_id } = req.body.verificationData;
 
   console.log("otp, ref_id, status, user_id", otp, ref_id, status, user_id);
-  if (status !== "SUCCESS") {
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: trans.lang("message.invalid_status"),
-      })
-    );
-  }
+  //   if (status !== "SUCCESS") {
+  //     return next(
+  //       UtilJs.generateNormalOutput({
+  //         status: ConstantJs.failStatus,
+  //         message: trans.lang("message.invalid_status"),
+  //       })
+  //     );
+  //   }
 
-  try {
-    const options = {
-      method: "POST",
-      url: verify_otp_url,
-      headers: {
-        x_client_id,
-        x_client_secret,
-        "Content-Type": "application/json",
-      },
-      data: { otp, ref_id },
-    };
+  //   try {
+  //     const options = {
+  //       method: "POST",
+  //       url: verify_otp_url,
+  //       headers: {
+  //         x_client_id,
+  //         x_client_secret,
+  //         "Content-Type": "application/json",
+  //       },
+  //       data: { otp, ref_id },
+  //     };
 
-    const response = await axios(options);
-    const userData = response.data;
+  //     const response = await axios(options);
+  //     const userData = response.data;
 
-    if (userData?.status === "VALID") {
-      const aadharData = new AadharDetails({
-        user_id,
-        row_data: userData,
-        created_at: moment.utc().valueOf(),
-        updated_at: moment.utc().valueOf(),
-      });
+  //     if (userData?.status === "VALID") {
+  //       const aadharData = new AadharDetails({
+  //         user_id,
+  //         row_data: userData,
+  //         created_at: moment.utc().valueOf(),
+  //         updated_at: moment.utc().valueOf(),
+  //       });
 
-      await aadharData.save();
+  //       await aadharData.save();
 
-      const updatedUser = {
-        name: userData.name,
-        dob: userData.dob,
-        yob: userData.year_of_birth,
-        is_aadhar_verified: 1,
-        updated_at: moment.utc().valueOf(),
-      };
+  //       const updatedUser = {
+  //         name: userData.name,
+  //         dob: userData.dob,
+  //         yob: userData.year_of_birth,
+  //         is_aadhar_verified: 1,
+  //         updated_at: moment.utc().valueOf(),
+  //       };
 
-      const userUpdateResult = await User.findOneAndUpdate(
-        { _id: mongoose.Types.ObjectId(user_id) },
-        updatedUser
-      );
+  //       const userUpdateResult = await User.findOneAndUpdate(
+  //         { _id: mongoose.Types.ObjectId(user_id) },
+  //         updatedUser
+  //       );
 
-      if (userUpdateResult) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.successStatus,
-            message: "Adhar verified sucessfully",
-          })
-        );
-      } else {
-        throw new Error("User update failed");
-      }
-    } else {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Adhar verification failed",
-        })
-      );
-    }
-  } catch (error) {
-    console.error("Error in Aadhar Verification:", error.message);
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: "message.something_went_wrong",
-      })
-    );
-  }
+  //       if (userUpdateResult) {
+  //         return next(
+  //           UtilJs.generateNormalOutput({
+  //             status: ConstantJs.successStatus,
+  //             message: "Adhar verified sucessfully",
+  //           })
+  //         );
+  //       } else {
+  //         throw new Error("User update failed");
+  //       }
+  //     } else {
+  //       return next(
+  //         UtilJs.generateNormalOutput({
+  //           status: ConstantJs.failStatus,
+  //           message: "Adhar verification failed",
+  //         })
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Error in Aadhar Verification:", error.message);
+  //     return next(
+  //       UtilJs.generateNormalOutput({
+  //         status: ConstantJs.failStatus,
+  //         message: "message.something_went_wrong",
+  //       })
+  //     );
+  //   }
 };
