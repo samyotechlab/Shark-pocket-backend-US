@@ -53,7 +53,11 @@ router.post(
 
 /*Bank Account*/
 const BankAccountController = require("../controllers/api/BankAccountController.js");
-router.post("/bank_account/store", Auth.userLogin, BankAccountController.store);
+router.post(
+  "/bank_account/store",
+  // Auth.userLogin,
+  BankAccountController.store
+);
 router.post(
   "/bank_account/byId",
   Auth.userLogin,

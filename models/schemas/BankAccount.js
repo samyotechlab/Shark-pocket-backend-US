@@ -1,12 +1,17 @@
-var mongoose = require('mongoose');
+var mongoose = require("mongoose");
 
 const BankAccountSchema = mongoose.Schema({
-    user_id: { type: mongoose.Schema.Types.ObjectId, required: false, default: "" },
-    bank_name: { type: String, required: false, default: "" },
-    ifsc_code: { type: String, required: false, default: "" },
-    account_no: { type: Number, required: false, default: "" },
-    status: { type: Number, required: false, default: "" },
-  
+  user_id: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: false,
+    default: "",
+  },
+  row_data: {
+    type: mongoose.Schema.Types.Mixed,
+    required: true,
+  },
+  created_at: { type: Number, required: false },
+  updated_at: { type: Number, required: false },
 });
 
-module.exports = mongoose.model('BankAccount', BankAccountSchema);
+module.exports = mongoose.model("BankAccount", BankAccountSchema);
