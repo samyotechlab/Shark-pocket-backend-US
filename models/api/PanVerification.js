@@ -20,6 +20,7 @@ module.exports.PanVerifications = async function (req, res, next) {
   let verification = req.body.verificationData;
   // verification = JSON.parse(verification);
   const { pan, name, user_id } = verification;
+  console.log("pan, name, user_id", pan, name, user_id);
   const options = {
     method: "POST",
     url: pan_url,
