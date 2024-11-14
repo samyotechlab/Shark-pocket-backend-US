@@ -16,9 +16,10 @@ const x_client_secret =
 const pan_url = "https://api.cashfree.com/verification/pan";
 
 module.exports.PanVerifications = async function (req, res, next) {
-  console.log("hello");
-  console.log("hello", req.body);
-  const { pan, name, user_id } = req.body;
+  console.log("req.body", req.body);
+  let verification = req.body.verificationData;
+  // verification = JSON.parse(verification);
+  const { pan, name, user_id } = verification;
   const options = {
     method: "POST",
     url: pan_url,
