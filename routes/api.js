@@ -201,4 +201,13 @@ router.post(
   // Auth.userLogin,
   AadharVerificationController.AadharVerificationVerifyOtp
 );
+
+// Pan Verification
+
+const PanVerificationController = require("../controllers/api/PanVerificationController.js");
+router.post(
+  "/PanVerification",
+  // Auth.userLogin,
+  PanVerificationController.PanVerification
+);
 module.exports = router;
