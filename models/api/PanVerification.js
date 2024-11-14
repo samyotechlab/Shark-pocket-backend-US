@@ -45,6 +45,12 @@ module.exports.PanVerifications = async function (req, res, next) {
 
       const panData2 = await panData.save();
       console.log(panData2, "panData2");
+
+      const userUpdateResult = await User.findOneAndUpdate(
+        { _id: mongoose.Types.ObjectId(user_id) },
+        { is_pan_verified: 1 }
+      );
+      console.log("userUpdateResult", userUpdateResult);
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
