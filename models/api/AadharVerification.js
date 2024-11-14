@@ -32,6 +32,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   };
   const response = await axios(options);
   if (response) {
+    console.log("response", response);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.successStatus,
