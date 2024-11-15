@@ -81,3 +81,16 @@ module.exports.paymentStatus =
 module.exports.urlWithCode = "https://api.sharkpocket.in/phonePay/pay/";
 
 module.exports.status = "1";
+
+module.exports.x_client_id = "CF769595CSPGUSE2FDJC73D11MR0";
+module.exports.x_client_secret =
+  "cfsk_ma_prod_67d03cd1b7e4a63723b2540b32ed82ae_6da8d36e";
+module.exports.send_otp_url =
+  "https://api.cashfree.com/verification/offline-aadhaar/otp";
+module.exports.verify_otp_url =
+  "https://api.cashfree.com/verification/offline-aadhaar/verify";
+
+module.exports.pan_url = "https://api.cashfree.com/verification/pan";
+
+module.exports.verify_Account_url =
+  "https://api.cashfree.com/verification/bank-account/sync";

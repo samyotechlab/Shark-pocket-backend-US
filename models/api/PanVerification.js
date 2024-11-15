@@ -10,11 +10,6 @@ const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const PanDetails = require("../schemas/PanDetails.js");
 
-const x_client_id = "CF769595CSPGUSE2FDJC73D11MR0";
-const x_client_secret =
-  "cfsk_ma_prod_67d03cd1b7e4a63723b2540b32ed82ae_6da8d36e";
-const pan_url = "https://api.cashfree.com/verification/pan";
-
 module.exports.PanVerifications = async function (req, res, next) {
   console.log("req.body", req.body);
   let verification = req.body.verificationData;
@@ -23,10 +18,10 @@ module.exports.PanVerifications = async function (req, res, next) {
   console.log("pan, name, user_id", pan, name, user_id);
   const options = {
     method: "POST",
-    url: pan_url,
+    url: ConstantJs.pan_url,
     headers: {
-      x_client_id: x_client_id,
-      x_client_secret: x_client_secret,
+      x_client_id: ConstantJs.x_client_id,
+      x_client_secret: ConstantJs.x_client_secret,
       "Content-Type": "application/json",
     },
     data: { pan, name },

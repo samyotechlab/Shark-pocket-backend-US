@@ -12,16 +12,8 @@ const { default: axios } = require("axios");
 const User = require("../schemas/User.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
 
-const x_client_id = "CF769595CSPGUSE2FDJC73D11MR0";
-const x_client_secret =
-  "cfsk_ma_prod_67d03cd1b7e4a63723b2540b32ed82ae_6da8d36e";
-const verify_Account_url =
-  "https://api.cashfree.com/verification/bank-account/sync";
-
 module.exports.store = async function (req, res, next) {
-  console.log("req.body", req.body);
   let verification = req.body.verificationData;
-
   const { bank_account, ifsc, name, phone, user_id } = verification;
 
   console.log("verification", bank_account, ifsc, name, phone, user_id);
@@ -29,10 +21,10 @@ module.exports.store = async function (req, res, next) {
   try {
     const options = {
       method: "POST",
-      url: verify_Account_url,
+      url: ConstantJs.verify_Account_url,
       headers: {
-        x_client_id,
-        x_client_secret,
+        x_client_id: ConstantJs.x_client_id,
+        x_client_secret: ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { bank_account, ifsc, name, phone },
