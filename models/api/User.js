@@ -276,7 +276,7 @@ module.exports.signUp = async function (req, res, next) {
         );
       } else {
         const msg = `${otp} is your OTP to signup with Shark Pocket, Thank You.`;
-        await SmsHelper.sendSms(req.body.mobile, msg, otp);
+        // await SmsHelper.sendSms(req.body.mobile, msg, otp);
         return next(
           UtilJs.returnJson({
             status: ConstantJs.successStatus,
