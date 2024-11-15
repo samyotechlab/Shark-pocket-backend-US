@@ -26,10 +26,10 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   if (response) {
     console.log("response", response);
 
-    const userUpdateResult = await User.findOneAndUpdate(
-      { _id: mongoose.Types.ObjectId(user_id) },
-      { adhar: req.body.aadhaar_number }
-    );
+    // const userUpdateResult = await User.findOneAndUpdate(
+    //   { _id: mongoose.Types.ObjectId(user_id) },
+    //   { adhar: req.body.aadhaar_number }
+    // );
 
     return next(
       UtilJs.generateNormalOutput({
@@ -49,7 +49,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 };
 
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
-  console.log("req.body", req.body);
+  // console.log("req.body", req.body);
   let verification = req.body.verificationData;
   const { otp, ref_id, status, user_id } = verification;
 
@@ -66,10 +66,10 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   try {
     const options = {
       method: "POST",
-      url: verify_otp_url,
+      url: ConstantJs.verify_otp_url,
       headers: {
-        x_client_id,
-        x_client_secret,
+        x_client_id: ConstantJs.x_client_id,
+        x_client_secret: ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { otp, ref_id },
