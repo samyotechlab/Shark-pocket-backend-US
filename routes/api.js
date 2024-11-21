@@ -112,7 +112,7 @@ router.post(
 );
 router.post(
   "/game_score/byDate",
-  Auth.userLogin,
+  // Auth.userLogin,
   GameScoreController.getByDate
 );
 router.post(

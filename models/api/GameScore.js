@@ -276,6 +276,7 @@ module.exports.getByDate = function (req, res, next) {
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
+    ranking: "$ranking",
   };
   FinalScore.aggregate(
     [
@@ -324,7 +325,7 @@ module.exports.getByDate = function (req, res, next) {
         ]);
         console.log("total", total);
         total = total ? total.length : 0;
-
+        let ranking = 1;
         await data
           .reduce(function (promiesRes, row, index) {
             console.log("row", row);
@@ -340,7 +341,7 @@ module.exports.getByDate = function (req, res, next) {
                 }
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-
+                row.ranking = ranking++;
                 resolve(row);
               });
             });
