@@ -1,172 +1,212 @@
-<!-- Latest compiled and minified CSS -->
-<link
-  rel="stylesheet"
-  href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
-/>
+<!DOCTYPE html>
+<html lang="en">
 
-<!-- jQuery library -->
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Help Section</title>
 
-<!-- Latest compiled JavaScript -->
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+  <!-- Latest compiled and minified CSS -->
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
 
-<link
-  rel="stylesheet"
-  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
-/>
+  <!-- jQuery library -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
 
-<style>
-  .bg-color {
-    background-color: #f8f9fa;
-    padding: 30px;
-    border-radius: 5px;
-    margin-bottom: 20px;
-  }
-  .input {
-    border-radius: 20px;
-    background: #dbd8d8;
-    padding: 10px;
-    height: 20%;
-  }
-  .faq {
-    padding: 30px;
-  }
+  <!-- Latest compiled JavaScript -->
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
 
-  .faq h4 {
-    color: #ff641a;
-    font-size: 30px;
-  }
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
 
-  .faq .panel-heading {
-    cursor: pointer;
-  }
-  .faq .panel-body {
-    font-size: 20px;
-  }
-  .contact-section {
-    background-color: #fff;
-    border-radius: 5px;
-    padding: 30px;
-    margin-top: 20px;
-    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-  }
+  <style>
+    .bg-color {
+      background-color: #f8f9fa;
+      padding: 30px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
 
-  .contact-section h3 {
-    font-weight: bold;
-    font-size: 30px;
-  }
-  .contact-section p {
-    font-size: 20px;
-  }
+    .input {
+      border-radius: 20px;
+      background: #dbd8d8;
+      padding: 10px;
+      height: 20%;
+    }
 
-  #text h2 {
-    font-size: 30px;
-    text-align: center;
-  }
+    .faq {
+      padding: 30px;
+    }
 
-  #text p {
-    font-size: 20px;
-    text-align: center;
-  }
+    .faq h4 {
+      color: #ff641a;
+      font-size: 30px;
+    }
 
-  .btn-warning {
-    margin-top: 10px;
-    font-size: 20px;
-  }
-</style>
+    .faq .panel-heading {
+      cursor: pointer;
+    }
 
-<div class="container-fluid">
-  <!-- Search Help -->
-  <div class="row bg-color">
-    <div class="col-md-12" id="text">
-      <h2>We're here to help you with anything related to the game</h2>
-      <p>
-        If you have questions about gameplay, account settings, or need
-        technical support, you're in the right place!
-      </p>
+    .faq .panel-body {
+      font-size: 20px;
+    }
+
+    .contact-section {
+      background-color: #fff;
+      border-radius: 5px;
+      padding: 30px;
+      margin-top: 20px;
+      box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-section h3 {
+      font-weight: bold;
+      font-size: 30px;
+    }
+
+    .contact-section p {
+      font-size: 20px;
+    }
+
+    #text h2 {
+      font-size: 30px;
+      text-align: center;
+    }
+
+    #text p {
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .btn-warning {
+      margin-top: 10px;
+      font-size: 20px;
+    }
+
+    /* Mobile Responsive Styling */
+    @media (max-width: 767px) {
+      .bg-color {
+        padding: 20px;
+      }
+
+      .faq h4 {
+        font-size: 24px;
+      }
+
+      .faq .panel-body {
+        font-size: 16px;
+      }
+
+      .contact-section h3 {
+        font-size: 26px;
+      }
+
+      .contact-section p {
+        font-size: 16px;
+      }
+
+      .btn-warning {
+        font-size: 16px;
+      }
+
+      #text h2 {
+        font-size: 24px;
+      }
+
+      #text p {
+        font-size: 16px;
+      }
+    }
+
+    /* For smaller screens, make the button look better */
+    .btn-warning a {
+      color: #fff;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid">
+    <!-- Search Help -->
+    <div class="row bg-color">
+      <div class="col-xs-12" id="text">
+        <h2>We're here to help you with anything related to the game</h2>
+        <p>
+          If you have questions about gameplay, account settings, or need
+          technical support, you're in the right place!
+        </p>
+      </div>
     </div>
-  </div>
-  <!-- FAQs Section -->
-  <div class="row">
-    <div class="col-md-12 faq">
-      <h4>Frequently Asked Questions</h4>
+    <!-- FAQs Section -->
+    <div class="row">
+      <div class="col-xs-12 faq">
+        <h4>Frequently Asked Questions</h4>
 
-      <div class="panel-group" id="faqAccordion">
-        <div class="panel panel-default">
-          <div
-            class="panel-heading"
-            data-toggle="collapse"
-            data-parent="#faqAccordion"
-            href="#faq1"
-          >
-            <h4 class="panel-title">How do I create an account?</h4>
-          </div>
-          <div id="faq1" class="panel-collapse collapse">
-            <div class="panel-body">
-              Creating an account is simple. Click on the "Sign Up" button on
-              the homepage, fill out your details, and you're all set to start
-              playing!
+        <div class="panel-group" id="faqAccordion">
+          <div class="panel panel-default">
+            <div class="panel-heading" data-toggle="collapse" data-parent="#faqAccordion" href="#faq1">
+              <h4 class="panel-title">How do I create an account?</h4>
+            </div>
+            <div id="faq1" class="panel-collapse collapse">
+              <div class="panel-body">
+                Creating an account is simple. Click on the "Sign Up" button on
+                the homepage, fill out your details, and you're all set to start
+                playing!
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="panel panel-default">
-          <div
-            class="panel-heading"
-            data-toggle="collapse"
-            data-parent="#faqAccordion"
-            href="#faq2"
-          >
-            <h4 class="panel-title">What are the accepted payment methods?</h4>
-          </div>
-          <div id="faq2" class="panel-collapse collapse">
-            <div class="panel-body">
-              We accept payments through credit cards, debit cards, and PayPal.
-              You can view all the accepted payment methods during the checkout
-              process.
+          <div class="panel panel-default">
+            <div class="panel-heading" data-toggle="collapse" data-parent="#faqAccordion" href="#faq2">
+              <h4 class="panel-title">What are the accepted payment methods?</h4>
+            </div>
+            <div id="faq2" class="panel-collapse collapse">
+              <div class="panel-body">
+                We accept payments through credit cards, debit cards, and PayPal.
+                You can view all the accepted payment methods during the checkout
+                process.
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="panel panel-default">
-          <div
-            class="panel-heading"
-            data-toggle="collapse"
-            data-parent="#faqAccordion"
-            href="#faq3"
-          >
-            <h4 class="panel-title">
-              How do I report a bug or technical issue?
-            </h4>
-          </div>
-          <div id="faq3" class="panel-collapse collapse">
-            <div class="panel-body">
-              If you encounter any issues while playing, you can report it by
-              visiting the "Contact Us" section or email us directly at
-              sharkpocketapp@gmail.com .
+          <div class="panel panel-default">
+            <div class="panel-heading" data-toggle="collapse" data-parent="#faqAccordion" href="#faq3">
+              <h4 class="panel-title">
+                How do I report a bug or technical issue?
+              </h4>
+            </div>
+            <div id="faq3" class="panel-collapse collapse">
+              <div class="panel-body">
+                If you encounter any issues while playing, you can report it by
+                visiting the "Contact Us" section or email us directly at
+                sharkpocketapp@gmail.com .
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Contact Us Section -->
-  <div class="row">
-    <div class="col-md-12 contact-section">
-      <h3>Still Need Help?</h3>
-      <p>
-        If you couldn't find what you're looking for, feel free to reach out to
-        our support team.
-      </p>
-      <button class="btn btn-warning">
-        <i class="fa fa-envelope"></i>
-        <a href="https://api.sharkpocket.in/contactUs">Contact Support</a>
-      </button>
-      <p>
-        Or you can email us directly at
-        <a href="mailto:sharkpocketapp@gmail.com">sharkpocketapp@gmail.com</a>
-      </p>
+    <!-- Contact Us Section -->
+    <div class="row">
+      <div class="col-xs-12 contact-section">
+        <h3>Still Need Help?</h3>
+        <p>
+          If you couldn't find what you're looking for, feel free to reach out to
+          our support team.
+        </p>
+        <button class="btn btn-warning">
+          <i class="fa fa-envelope"></i>
+          <a href="https://api.sharkpocket.in/contactUs">Contact Support</a>
+        </button>
+        <p>
+          Or you can email us directly at
+          <a href="mailto:sharkpocketapp@gmail.com">sharkpocketapp@gmail.com</a>
+        </p>
+      </div>
     </div>
   </div>
-</div>
+</body>
+
+</html>
