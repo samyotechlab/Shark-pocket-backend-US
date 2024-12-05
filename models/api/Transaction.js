@@ -78,7 +78,9 @@ module.exports.store = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
   });
   ticketData.save(function (error, data) {
+    console.log("daat------>",data)
     if (error) {
+     
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -90,16 +92,7 @@ module.exports.store = async function (req, res, next) {
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction.add_success"),
-          transaction_id: data.merchant_transaction_id,
-          // url: ConstantJs.urlWithCode + data.merchant_transaction_id,
-          actual_amount: data.actual_amount,
-          gst: data.gst_amount,
-          transaction_amount: data.transaction_amount,
-          base64: base64String,
-          checksum: checksum,
-          environment_type: environment_type,
-          merchant_id: ConstantJs.merchantId,
-          callBack_url: ConstantJs.callbackUrlLive,
+          data:data
         })
       );
     }
