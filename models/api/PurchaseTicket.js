@@ -63,93 +63,99 @@ module.exports.deleteTicketWhenEntriesZero = (user_id, ticket_id) => {
   );
 };
 
-module.exports.store = async function (req, res, next) {
-  const isValid = PurchaseTicketValidator.store(req.body);
-  if (isValid.fails()) {
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: CommonHelper.errorsValidate(isValid.errors.errors),
-      })
-    );
-  }
-  // const purchasedTickets =await this.checkTicketsById(req.body.user_id,req.body.ticket_id);
-  // if(purchasedTickets){
-  //     return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.already_purchase')}))
-  // }
-  const PurchaseTicketData = new PurchaseTicket({
-    user_id: req.body.user_id,
-    ticket_id: req.body.ticket_id,
-    game_id: req.body.game_id,
-    transaction_id: CommonHelper.generateCustomId(),
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-    status: ConstantJs.activeStatus,
-  });
+// module.exports.store = async function (req, res, next) {
+//   const isValid = PurchaseTicketValidator.store(req.body);
+//   if (isValid.fails()) {
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.failStatus,
+//         message: CommonHelper.errorsValidate(isValid.errors.errors),
+//       })
+//     );
+//   }
+//   // const purchasedTickets =await this.checkTicketsById(req.body.user_id,req.body.ticket_id);
+//   // if(purchasedTickets){
+//   //     return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.purchaseTicket.already_purchase')}))
+//   // }
+//   const PurchaseTicketData = new PurchaseTicket({
+//     user_id: req.body.user_id,
+//     ticket_id: req.body.ticket_id,
+//     game_id: req.body.game_id,
+//     transaction_id: CommonHelper.generateCustomId(),
+//     created_at: moment.utc().valueOf(),
+//     updated_at: moment.utc().valueOf(),
+//     status: ConstantJs.activeStatus,
+//   });
 
-  const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
-  (PurchaseTicketData.ticket_price = ticketData.price),
-    (PurchaseTicketData.entries = ticketData.entries);
+//   const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
+//   (PurchaseTicketData.ticket_price = ticketData.price),
+//     (PurchaseTicketData.entries = ticketData.entries);
 
-  const walletData = new WalletSchema({
-    user_id: PurchaseTicketData.user_id,
-    transaction_amount: PurchaseTicketData.ticket_price,
-    ticket_id: PurchaseTicketData.ticket_id,
-    type: 0,
-    transaction_note: ConstantJs.debit_transaction_note,
-    transaction_id: PurchaseTicketData.transaction_id,
-    status: ConstantJs.activeStatus,
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-  });
+//   const walletData = new WalletSchema({
+//     user_id: PurchaseTicketData.user_id,
+//     transaction_amount: PurchaseTicketData.ticket_price,
+//     ticket_id: PurchaseTicketData.ticket_id,
+//     type: 0,
+//     transaction_note: ConstantJs.debit_transaction_note,
+//     transaction_id: PurchaseTicketData.transaction_id,
+//     status: ConstantJs.activeStatus,
+//     created_at: moment.utc().valueOf(),
+//     updated_at: moment.utc().valueOf(),
+//   });
 
-  const userData = await UserModel.getById(PurchaseTicketData.user_id);
-  if (userData.total_balance >= PurchaseTicketData.ticket_price) {
-    PurchaseTicketData.save(function (error, data) {
-      if (error) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          })
-        );
-      } else {
-        walletData.save(async (error, data) => {
-          if (error) {
-            return next(
-              UtilJs.generateNormalOutput({
-                status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
-              })
-            );
-          } else {
-            await User.updateOne(
-              { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
-              {
-                $inc: {
-                  total_balance: -Number(PurchaseTicketData.ticket_price),
-                },
-              }
-            );
-          }
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.successStatus,
-              message: trans.lang("message.purchaseTicket.add_success"),
-            })
-          );
-        });
-      }
-    });
-  } else {
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: trans.lang("message.wallet.insufficient"),
-      })
-    );
-  }
-};
+//   const userData = await UserModel.getById(PurchaseTicketData.user_id);
+
+//   if (
+//     (userData.total_balance || 0) +
+//       (userData.total_earning || 0) +
+//       (userData.bonus_wallet || 0) >=
+//     PurchaseTicketData.ticket_price
+//   ) {
+//     PurchaseTicketData.save(function (error, data) {
+//       if (error) {
+//         return next(
+//           UtilJs.generateNormalOutput({
+//             status: ConstantJs.failStatus,
+//             message: trans.lang("message.something_went_wrong"),
+//           })
+//         );
+//       } else {
+//         walletData.save(async (error, data) => {
+//           if (error) {
+//             return next(
+//               UtilJs.generateNormalOutput({
+//                 status: ConstantJs.failStatus,
+//                 message: trans.lang("message.something_went_wrong"),
+//               })
+//             );
+//           } else {
+//             await User.updateOne(
+//               { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
+//               {
+//                 $inc: {
+//                   total_balance: -Number(PurchaseTicketData.ticket_price),
+//                 },
+//               }
+//             );
+//           }
+//           return next(
+//             UtilJs.generateNormalOutput({
+//               status: ConstantJs.successStatus,
+//               message: trans.lang("message.purchaseTicket.add_success"),
+//             })
+//           );
+//         });
+//       }
+//     });
+//   } else {
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.failStatus,
+//         message: trans.lang("message.wallet.insufficient"),
+//       })
+//     );
+//   }
+// };
 
 module.exports.getById = function (req, res, next) {
   var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
@@ -312,4 +318,124 @@ module.exports.getUserActiveTickets = async function (req, res, next) {
       }
     }
   );
+};
+
+module.exports.store = async function (req, res, next) {
+  const isValid = PurchaseTicketValidator.store(req.body);
+  if (isValid.fails()) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: CommonHelper.errorsValidate(isValid.errors.errors),
+      })
+    );
+  }
+  const PurchaseTicketData = new PurchaseTicket({
+    user_id: req.body.user_id,
+    ticket_id: req.body.ticket_id,
+    game_id: req.body.game_id,
+    transaction_id: CommonHelper.generateCustomId(),
+    created_at: moment.utc().valueOf(),
+    updated_at: moment.utc().valueOf(),
+    status: ConstantJs.activeStatus,
+  });
+
+  const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
+  PurchaseTicketData.ticket_price = ticketData.price;
+  PurchaseTicketData.entries = ticketData.entries;
+
+  const walletData = new WalletSchema({
+    user_id: PurchaseTicketData.user_id,
+    transaction_amount: PurchaseTicketData.ticket_price,
+    ticket_id: PurchaseTicketData.ticket_id,
+    type: 0,
+    transaction_note: ConstantJs.debit_transaction_note,
+    transaction_id: PurchaseTicketData.transaction_id,
+    status: ConstantJs.activeStatus,
+    created_at: moment.utc().valueOf(),
+    updated_at: moment.utc().valueOf(),
+  });
+
+  const userData = await UserModel.getById(PurchaseTicketData.user_id);
+  const totalBalance = userData.total_balance || 0;
+  const totalEarning = userData.total_earning || 0;
+  const bonusWallet = userData.bonus_wallet || 0;
+
+  if (
+    totalBalance + totalEarning + bonusWallet >=
+    PurchaseTicketData.ticket_price
+  ) {
+    let remainingAmount = PurchaseTicketData.ticket_price;
+
+    const balanceUpdates = {};
+
+    if (totalBalance >= remainingAmount) {
+      balanceUpdates.total_balance = -remainingAmount;
+      remainingAmount = 0;
+    } else {
+      balanceUpdates.total_balance = -totalBalance;
+      remainingAmount -= totalBalance;
+    }
+
+    if (remainingAmount > 0 && totalEarning > 0) {
+      if (totalEarning >= remainingAmount) {
+        balanceUpdates.total_earning = -remainingAmount;
+        remainingAmount = 0;
+      } else {
+        balanceUpdates.total_earning = -totalEarning;
+        remainingAmount -= totalEarning;
+      }
+    }
+
+    if (remainingAmount > 0 && bonusWallet > 0) {
+      if (bonusWallet >= remainingAmount) {
+        balanceUpdates.bonus_wallet = -remainingAmount;
+        remainingAmount = 0;
+      } else {
+        balanceUpdates.bonus_wallet = -bonusWallet;
+        remainingAmount -= bonusWallet;
+      }
+    }
+
+    PurchaseTicketData.save(async (error, data) => {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+
+      walletData.save(async (error, data) => {
+        if (error) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
+        }
+
+        await User.updateOne(
+          { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
+          { $inc: balanceUpdates }
+        );
+
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.purchaseTicket.add_success"),
+          })
+        );
+      });
+    });
+  } else {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.wallet.insufficient"),
+      })
+    );
+  }
 };
