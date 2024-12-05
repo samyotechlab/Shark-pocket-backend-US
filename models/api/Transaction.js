@@ -8,6 +8,8 @@ const sha256 = require("sha256");
 var axios = require("axios");
 const WalletModel = require("./Wallet.js");
 const BonusWallet = require("../schemas/BonusWallet.js");
+const { bonusWallet } = require("../../controllers/api/TransactionController.js");
+const User = require("../schemas/User.js");
 
 module.exports.getDataByMerchantTransactioId = async (
   merchant_transaction_id
@@ -78,7 +80,6 @@ module.exports.store = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
   });
   ticketData.save(function (error, data) {
-    console.log("daat------>",data)
     if (error) {
      
       return next(
@@ -153,7 +154,13 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
                 user_id: transactionData.user_id,
                 transaction_amount: transactionData.transaction_amount,
               };
+
+              const transData = {
+                _id : transactionData.user_id,
+                gst_amount : transactionData.gst_amount
+              }
               const walletData = await WalletModel.userCredit(obj);
+              await module.exports.updateBonusWallet(transData);
               return next(
                 UtilJs.generateNormalOutput({
                   status: ConstantJs.successStatus,
@@ -163,7 +170,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             } else {
               console.log("else");
               const data = await update(
-                transactionData._id,
+                response.data.data._id,
                 response.data.data.merchantTransactionId,
                 response.data.data.transactionId,
                 ConstantJs.transactionFailure
@@ -205,15 +212,13 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
 };
 
 module.exports.bonusWallet = async function(req,res,next){
-     const {user_id,game_id,ticket_id,transaction_id,actual_amt,gst_amt} = req.body
-
+  console.log("request ",req.body)
+     const {user_id,transaction_id,actual_amt,gst_amt} = req.body
      const bonus_wallet = BonusWallet({
        user_id : user_id,
-       game_id:game_id,
        transaction_id:transaction_id,
-       ticket_id:ticket_id,
-       actual_amt:actual_amt,
-       gst_amt:gst_amt,
+       actual_amount:actual_amt,
+       gst_amount:gst_amt,
        type:1,
        note:"bonus wallet debit successfully",
        created_at: moment.utc().valueOf(),
@@ -292,3 +297,27 @@ module.exports.update = async function (
     });
   }
 };
+
+module.exports.updateBonusWallet = async function(req,res,next){
+  console.log("updateBonusWallet",req)
+  try{
+    return new Promise(async function (resolve, reject) {
+      await User.updateOne(
+        { _id: req._id },
+        { $inc: { bonus_wallet: +Number(req.gst_amount) } }
+      );
+      resolve(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.wallet.credit"),
+        })
+      );
+    });
+  }
+  catch(error){
+    return UtilJs.generateNormalOutput({
+      status: ConstantJs.failStatus,
+      message: trans.lang("message.something_went_wrong"),
+    });
+  }
+}

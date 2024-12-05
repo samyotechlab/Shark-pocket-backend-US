@@ -579,6 +579,7 @@ module.exports.getDetails = function (req, res, next) {
     is_verified: "$is_verified",
     total_balance: "$total_balance",
     total_earning: "$total_earning",
+    bonus_wallet:"$bonus_wallet",
     wallet: "$wallet",
     status: "$status",
     avatar: "$avatar",

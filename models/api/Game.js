@@ -198,6 +198,7 @@ module.exports.gameList = async function (req, res, next) {
 // };
 
 module.exports.list = async function (req, res, next) {
+  console.log("helooooo----->")
   try {
     // Step 1: Fetch the Game data
     var game_s_data = {
@@ -346,3 +347,135 @@ module.exports.list = async function (req, res, next) {
     });
   }
 };
+
+// module.exports.list = async (req, res, next) => {
+//   try {
+//     const { user_id, page = 1 } = req.body;
+//     const perPage = locals.pages;
+//     const start = (page - 1) * perPage;
+
+//     // Helper function to format dates
+//     const formatDates = (row) => {
+//       row.start_date = moment(row.start_date).format("DD-MM-YYYY");
+//       row.end_date = moment(row.end_date).format("DD-MM-YYYY");
+//       row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+//       row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+//       return row;
+//     };
+
+//     // Helper function to process images
+//     const processImages = async (rows, imageField, helperFn) => {
+//       await Promise.all(
+//         rows.map(async (row) => {
+//           if (row[imageField]?.length) {
+//             row[imageField][0] = await userHelper[helperFn](row[imageField][0]);
+//           }
+//           return formatDates(row);
+//         })
+//       );
+//     };
+
+//     // Fetch Game Data
+//     const gameQuery = { status: { $nin: [2, 4] } };
+//     const gameProjection = {
+//       _id: 1,
+//       title: 1,
+//       description: 1,
+//       start_date: 1,
+//       winning_cost: 1,
+//       enroll_cost: 1,
+//       image: 1,
+//       end_date: 1,
+//       status: 1,
+//       created_at: 1,
+//       updated_at: 1,
+//     };
+//     const gameData = await Game.aggregate([
+//       { $match: gameQuery },
+//       { $sort: { _id: -1 } },
+//       { $project: gameProjection },
+//     ]);
+//     console.log("gameData",gameData)
+//     const gameTotal = gameData.length;
+//     await processImages(gameData, "image", "gameImage");
+
+//     // Fetch User's Active Tickets
+//     var ticket_s_data = {
+//             status: { $ne: 2 },
+//             user_id: mongoose.Types.ObjectId(req.body.user_id),
+//           };
+//     var ticket_project = {
+//       _id: "$_id",
+//       game_id: "$game_id",
+//       game_title: "$game.title",
+//       game_image: "$game.image",
+//       game_winning_cost: "$game.winning_cost",
+//       game_description: "$game.description",
+//       game_start_date: "$game.start_date",
+//       game_end_date: "$game.end_date",
+//     };
+//     let ticketData = await PurchaseTicket.aggregate([
+//       {
+//         $lookup: {
+//           from: "tickets",
+//           localField: "ticket_id",
+//           foreignField: "_id",
+//           as: "_ticket",
+//         },
+//       },
+//       { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: false } },
+//       {
+//         $lookup: {
+//           from: "games",
+//           localField: "game_id",
+//           foreignField: "_id",
+//           as: "game",
+//         },
+//       },
+//       { $unwind: { path: "$game", preserveNullAndEmptyArrays: true } },
+//       { $match: ticket_s_data },
+//       { $sort: { _id: -1 } },
+//       {
+//         $group: {
+//           _id: "$game_id",
+//           game: { $first: "$game" },
+//         },
+//       },
+//       { $skip: Number(start) },
+//       { $limit: Number(perPage) },
+//       { $project: ticket_project },
+//     ]);
+
+//     console.log("ticket_data",ticketData)
+//     const ticketTotal = ticketData.length;
+//     await processImages(ticketData, "game.image", "gameImage");
+
+//     // Fetch Banners
+//     const bannerQuery = { status: { $ne: 2 } };
+//     const bannerData = await Banner.aggregate([
+//       { $match: bannerQuery },
+//       { $sort: { created_at: -1 } },
+//     ]);
+//     console.log("bannerData",bannerData)
+//     const bannerTotal = bannerData.length;
+//     await processImages(bannerData, "banner", "bannerImage");
+
+//     // Response
+//     return next({
+//       status: 1,
+//       message: trans.lang("message.loaded_success"),
+//       data: gameData,
+//       myGames: ticketData,
+//       banner: bannerData,
+//       totalRecords: gameTotal,
+//       tickets: ticketTotal,
+//       banners: bannerTotal,
+//     });
+//   } catch (err) {
+//     return next({
+//       status: 0,
+//       message: trans.lang("message.error_occurred"),
+//       error: err.message,
+//     });
+//   }
+// };
