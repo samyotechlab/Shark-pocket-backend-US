@@ -14,6 +14,8 @@ module.exports.list = async function (req, res, next) {
     var s_data = {
         user_id: mongoose.Types.ObjectId(req.body.user_id),
     };
+
+    console.log("S__data",s_data)
     var project = {
         "_id": "$_id",
         "user_id": "$user_id",
@@ -35,6 +37,7 @@ module.exports.list = async function (req, res, next) {
         { $match: s_data },
         { $project: project },
     ], async function (err, data) {
+        console.log("data",data)
         let total = await Winnings.aggregate([
             { $match: s_data },
             { $project: project },

@@ -8,6 +8,7 @@ module.exports = {
   sms_not_send: "SMS Not Send",
   something_went_wrong: "Something went wrong.",
   add_success: "Successfully Created",
+  data_add_successfully:"Data Added Successfully",
   edit_success: "Successfully Updated",
   status_success: "Status Update Successfully",
   data_not_found: "Data not found",

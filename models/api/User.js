@@ -411,56 +411,71 @@ module.exports.userLogin = async function (req, res, next) {
 }; */
 
 module.exports.profileUpdate = async function (req, res, next) {
-  req.body.file_data = [
-    {
-      file_name: "avatar",
-      file_path: locals.user_avatar.base_path,
-      max_file: 1,
-    },
-  ];
-  var respUpload = await UploadHelper.uploadMultiFile(req, res);
 
-  if (respUpload.error != undefined) {
-    return next({ status: 0, message: "Something went wrong" });
+  try {
+    req.body.file_data = [
+      {
+        file_name: "avatar",
+        file_path: locals.user_avatar.base_path,
+        max_file: 1,
+      },
+    ];
+    const respUpload = await UploadHelper.uploadMultiFile(req, res);
+
+    if (respUpload.error) {
+      return next({ status: 0, message: "Something went wrong" });
+    }
+
+    const _body = respUpload.body;
+    console.log("req.body",_body)
+    // Validate the input data
+    const isValid = UserValidator.userUpdateProfile(_body);
+    if (isValid.fails()) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: CommonHelper.errorsValidate(isValid.errors.errors),
+        })
+      );
+    }
+
+    // Prepare user data for update
+    const user_data = {
+      user_id: _body.user_id,
+      updated_at: moment.utc().valueOf(),
+      name: _body.name || "",
+      contact_number: _body.contact_number || "",
+      state: _body.state || "",
+    };
+
+    // Handle avatar upload
+    if (
+      respUpload.files &&
+      respUpload.files.avatar &&
+      respUpload.files.avatar[0]?.filename
+    ) {
+      user_data.avatar = respUpload.files.avatar[0].filename;
+    }
+
+    // Update user data in the database
+    await User.updateOne({ _id: _body.user_id }, user_data);
+
+    // Retrieve updated user data
+    const userData = await this.getById(_body.user_id);
+    const avatar = await UserHelper.userAvatar(userData.avatar);
+
+    CommonHelper.sessionrefresh(req);
+    return next({
+      status: 1,
+      message: trans.lang("message.user.success_update_profile"),
+      data: {
+        ...userData.toObject(),
+        avatar,
+      },
+    });
+  } catch (error) {
+    return next({ status: 0, message: error.message });
   }
-  const self = this;
-
-  const _body = respUpload.body;
-  const isValid = UserValidator.userUpdateProfile(_body);
-  if (isValid.fails()) {
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: CommonHelper.errorsValidate(isValid.errors.errors),
-      })
-    );
-  }
-
-  let user_data = {
-    user_id: _body.user_id,
-    updated_at: moment.utc().valueOf(),
-  };
-
-  if (
-    respUpload.files &&
-    respUpload.files.avatar &&
-    respUpload.files.avatar[0].filename !== undefined &&
-    respUpload.files.avatar !== ""
-  ) {
-    user_data.avatar = respUpload.files.avatar[0].filename;
-  } else {
-    user_data.avatar = "";
-  }
-  await User.updateOne({ _id: _body.user_id }, user_data);
-  userData = await self.getById(_body.user_id);
-  avatar = await UserHelper.userAvatar(userData.avatar);
-
-  CommonHelper.sessionrefresh(req);
-  return next({
-    status: 1,
-    message: trans.lang("message.user.success_update_profile"),
-    data: avatar,
-  });
 };
 
 module.exports.changePasswordUpdate = async function (req, res, next) {

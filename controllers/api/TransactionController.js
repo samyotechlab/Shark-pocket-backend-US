@@ -16,3 +16,10 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
     res.send(data);
   });
 };
+
+module.exports.bonusWallet = async function (req, res, next) {
+  Transaction.bonusWallet(req, res, function (data) {
+    res.send(data);
+  });
+};
+

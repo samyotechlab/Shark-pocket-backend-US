@@ -7,6 +7,7 @@ const UtilJs = require("../../helpers/Util.js");
 const sha256 = require("sha256");
 var axios = require("axios");
 const WalletModel = require("./Wallet.js");
+const BonusWallet = require("../schemas/BonusWallet.js");
 
 module.exports.getDataByMerchantTransactioId = async (
   merchant_transaction_id
@@ -91,8 +92,8 @@ module.exports.store = async function (req, res, next) {
           message: trans.lang("message.transaction.add_success"),
           transaction_id: data.merchant_transaction_id,
           // url: ConstantJs.urlWithCode + data.merchant_transaction_id,
-          // actual_amount: data.actual_amount,
-          // gst: data.gst_amount,
+          actual_amount: data.actual_amount,
+          gst: data.gst_amount,
           transaction_amount: data.transaction_amount,
           base64: base64String,
           checksum: checksum,
@@ -209,6 +210,41 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
     );
   }
 };
+
+module.exports.bonusWallet = async function(req,res,next){
+     const {user_id,game_id,ticket_id,transaction_id,actual_amt,gst_amt} = req.body
+
+     const bonus_wallet = BonusWallet({
+       user_id : user_id,
+       game_id:game_id,
+       transaction_id:transaction_id,
+       ticket_id:ticket_id,
+       actual_amt:actual_amt,
+       gst_amt:gst_amt,
+       type:1,
+       note:"bonus wallet debit successfully",
+       created_at: moment.utc().valueOf(),
+       updated_at: moment.utc().valueOf(),
+     })
+     bonus_wallet.save(function (error,data){
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+      else{
+        return next(
+          UtilJs.generateNormalOutput({
+            status:ConstantJs.successStatus,
+            message:trans.lang("message.data_add_successfully")
+          })
+        )
+      }
+     })
+}
 
 module.exports.update = async function (
   _id,
