@@ -31,6 +31,7 @@ function response(req, res) {
 }
 
 module.exports.userLogin = function(req, res, next) {
+    
     try {
         const decoded = jwt.verify(req.headers.token, 'secret');
         req.tokendata = decoded;

@@ -17,13 +17,14 @@ module.exports = function (mongoose) {
   app.use(bodyParser.json({ limit: "50mb" }));
   app.use("/docs", express.static(path.join(__dirname, "docs")));
   app.use("/public", express.static("public"));
-  app.use(express.json());
+  app.use(express.json())
   // app.get("/layouts/", function (req, res) {
   //   res.render("view", { extractScripts: true });
   // });
 
   var expressLayouts = require("express-ejs-layouts");
   app.set("views", path.join(__dirname, "views"));
+  console.log()
   app.set("view engine", "ejs");
   app.use(expressLayouts);
 
@@ -48,6 +49,8 @@ module.exports = function (mongoose) {
     cookie: { expires: new Date(cookieTime), maxAge: cookieTime },
   };
   app.use(session(session_obj));
+
+
 
   app.use(
     cors({

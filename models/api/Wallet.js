@@ -95,7 +95,7 @@ module.exports.userCredit = async function (req, res, next) {
       transaction_amount: req.transaction_amount,
       type: 1,
       transaction_note: ConstantJs.credit_winning_transaction_note,
-      transaction_id: CommonHelper.generateCustomId(),
+      transaction_id: req.transaction_id,
       status: ConstantJs.activeStatus,
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
@@ -169,18 +169,9 @@ module.exports.debit = async function (req, res, next) {
 };
 
 module.exports.list = async function (req, res, next) {
-  let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
-  let start = parseInt(page * perPage) - perPage;
-
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
-  if (req.body.type !== undefined) {
-    s_data = Object.assign(s_data, { type: Number(req.body.type) });
-  }
-  const amount = await this.getById(req.body.user_id);
   var project = {
     _id: "$_id",
     user_id: "$user_id",
@@ -219,8 +210,6 @@ module.exports.list = async function (req, res, next) {
       { $unwind: { path: "$_game", preserveNullAndEmptyArrays: true } },
       { $match: s_data },
       { $sort: { created_at: -1 } },
-      { $skip: Number(start) },
-      { $limit: Number(perPage) },
       { $project: project },
     ],
     async function (err, data) {
@@ -250,7 +239,6 @@ module.exports.list = async function (req, res, next) {
               message: trans.lang("message.loaded_success"),
               data: data,
               totalRecords: total,
-              totalAmount: amount.total_balance,
             });
           });
       } else {
@@ -408,3 +396,8 @@ module.exports.transactionDetails = async function (_id, next) {
     );
   }
 };
+module.exports.transactionDepositeDetails = async function(req,res,next){
+  console.log("id=============>>>>")
+  console.log("request======>")
+
+}

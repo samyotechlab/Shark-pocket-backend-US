@@ -29,3 +29,9 @@ module.exports.transactionDetails = async function (req, res, next) {
     res.send(data);
   });
 };
+
+module.exports.transactionDepositeDetails = async function (req, res, next) {
+  Wallet.transactionDepositeDetails(req,res, function (data) {
+    res.send(data);
+  });
+};

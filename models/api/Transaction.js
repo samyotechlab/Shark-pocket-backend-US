@@ -36,10 +36,8 @@ module.exports.store = async function (req, res, next) {
     merchantTransactionId: transactionId,
     merchantUserId: ConstantJs.merchantUserId,
     amount: transaction_amount * 100,
-    // redirectUrl: ConstantJs.redirectUrlTest,
     redirectUrl: ConstantJs.redirectUrlLive,
     redirectMode: "POST",
-    // callbackUrl: ConstantJs.callbackUrlTest,
     callbackUrl: ConstantJs.callbackUrlLive,
     mobileNumber: 9876464847,
     paymentInstrument: {
@@ -49,17 +47,13 @@ module.exports.store = async function (req, res, next) {
 
   let saltKey = ConstantJs.saltKey;
   let saltIndex = ConstantJs.saltIndex;
-  //++++++++++++++++++++++++++++++++++++++++++++++++++++++
   let bufferObj = Buffer.from(JSON.stringify(requestBody), "utf8");
 
   let base64String = bufferObj.toString("base64");
 
-  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
   console.log(base64String);
-  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
   let string = base64String + "/pg/v1/pay" + saltKey;
 
-  //+++++++++++++++++++++++++++++++++++++++++++++++++++++
   let sha256_val = sha256(string);
 
   let checksum = sha256_val + "###" + saltIndex;
@@ -80,8 +74,8 @@ module.exports.store = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
   });
   ticketData.save(function (error, data) {
+    console.log("data", data)
     if (error) {
-     
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -93,7 +87,17 @@ module.exports.store = async function (req, res, next) {
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.transaction.add_success"),
-          data:data
+          transaction_id: data.merchant_transaction_id,
+          actual_amount: data.actual_amount,
+          gst: data.gst_amount,
+          transaction_amount: data.transaction_amount,
+          base64: base64String,
+          checksum: checksum,
+          environment_type: environment_type,
+          merchant_id: ConstantJs.merchantId,
+          callBack_url: ConstantJs.callbackUrlLive,
+          _id:data._id,
+          user_id:data.user_id,
         })
       );
     }
@@ -102,9 +106,6 @@ module.exports.store = async function (req, res, next) {
 
 module.exports.checkPaymentStatus = async function (req, res, next) {
   try {
-    if (req.body.transactionId) {
-      console.log(req.body.transactionId, "req.body.transactionId-----");
-
       if (req.body.transactionId) {
         let saltKey = ConstantJs.saltKey;
         let saltIndex = ConstantJs.saltIndex;
@@ -123,7 +124,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
         let sha256_val = sha256(string);
         let checksum = sha256_val + "###" + saltIndex;
         console.log(checksum, "checksumm----");
-
         axios
           .get(surl, {
             headers: {
@@ -134,10 +134,9 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             },
           })
           .then(async function (response) {
-            console.log("reponse ==== > ", response.data);
+            console.log("reponse ==== > ", response.data.data);
 
             if (response.data.data.state == "COMPLETED") {
-              console.log("if  ====== >");
               const transactionData =
                 await module.exports.getDataByMerchantTransactioId(
                   response.data.data.merchantTransactionId
@@ -147,17 +146,16 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
                 response.data.data.merchantTransactionId,
                 response.data.data.transactionId,
                 ConstantJs.transactionComplete,
-                response.data.data.paymentInstrument
+                response.data.data.paymentInstrument.cardType
               );
-              console.log("updateData", data);
               const obj = {
                 user_id: transactionData.user_id,
                 transaction_amount: transactionData.transaction_amount,
+                transaction_id:response.data.data.merchantTransactionId
               };
-
               const transData = {
-                _id : transactionData.user_id,
-                gst_amount : transactionData.gst_amount
+                _id: transactionData.user_id,
+                gst_amount: transactionData.gst_amount
               }
               const walletData = await WalletModel.userCredit(obj);
               await module.exports.updateBonusWallet(transData);
@@ -169,11 +167,25 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               );
             } else {
               console.log("else");
-              const data = await update(
-                response.data.data._id,
+              const transactionData =
+                await module.exports.getDataByMerchantTransactioId(
+                  response.data.data.merchantTransactionId
+                );
+
+              const data1= await module.exports.update(
+                transactionData._id,
                 response.data.data.merchantTransactionId,
                 response.data.data.transactionId,
-                ConstantJs.transactionFailure
+                ConstantJs.transactionFailure,
+                response.data.data.paymentInstrument.cardType
+              );
+              console.log("data1",data1)
+              return next(
+                UtilJs.generateNormalOutput({
+                  status: ConstantJs.successStatus,
+                  message: trans.lang("message.transaction.add_success"),
+                  data:  data1.data
+                })
               );
             }
           })
@@ -193,14 +205,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
           })
         );
       }
-    } else {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
-        })
-      );
-    }
   } catch (error) {
     return next(
       UtilJs.generateNormalOutput({
@@ -211,37 +215,36 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
   }
 };
 
-module.exports.bonusWallet = async function(req,res,next){
-  console.log("request ",req.body)
-     const {user_id,transaction_id,actual_amt,gst_amt} = req.body
-     const bonus_wallet = BonusWallet({
-       user_id : user_id,
-       transaction_id:transaction_id,
-       actual_amount:actual_amt,
-       gst_amount:gst_amt,
-       type:1,
-       note:"bonus wallet debit successfully",
-       created_at: moment.utc().valueOf(),
-       updated_at: moment.utc().valueOf(),
-     })
-     bonus_wallet.save(function (error,data){
-      if (error) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          })
-        );
-      }
-      else{
-        return next(
-          UtilJs.generateNormalOutput({
-            status:ConstantJs.successStatus,
-            message:trans.lang("message.data_add_successfully")
-          })
-        )
-      }
-     })
+module.exports.bonusWallet = async function (req, res, next) {
+  const { user_id, transaction_id, actual_amt, gst_amt } = req.body
+  const bonus_wallet = BonusWallet({
+    user_id: user_id,
+    transaction_id: transaction_id,
+    actual_amount: actual_amt,
+    gst_amount: gst_amt,
+    type: 1,
+    note: "bonus wallet debit successfully",
+    created_at: moment.utc().valueOf(),
+    updated_at: moment.utc().valueOf(),
+  })
+  bonus_wallet.save(function (error, data) {
+    if (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    }
+    else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.data_add_successfully")
+        })
+      )
+    }
+  })
 }
 
 module.exports.update = async function (
@@ -251,17 +254,23 @@ module.exports.update = async function (
   status,
   paymentInstrument
 ) {
+  console.log("merchant_transaction_id",
+    _id,
+    merchant_transaction_id,
+    transaction_id,
+    status,
+    paymentInstrument)
   try {
     return new Promise(function (resolve, reject) {
-      const transactionData = {
-        transaction_id: transaction_id,
-        status: status,
-        paymentInstrument: paymentInstrument,
-        updated_at: moment.utc().valueOf(),
-      };
       Transaction.findOneAndUpdate(
         { merchant_transaction_id: merchant_transaction_id },
-        transactionData,
+        {
+          transaction_id: transaction_id,
+          status: status,
+          paymentInstrument: paymentInstrument,
+          updated_at: Date.now(), // Use native Date API
+        },
+        { new: true, upsert: false },
         async function (err, data) {
           if (err) {
             return resolve(
@@ -284,6 +293,7 @@ module.exports.update = async function (
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
                 message: trans.lang("message.update_success"),
+                data:data
               })
             );
           }
@@ -298,9 +308,9 @@ module.exports.update = async function (
   }
 };
 
-module.exports.updateBonusWallet = async function(req,res,next){
-  console.log("updateBonusWallet",req)
-  try{
+module.exports.updateBonusWallet = async function (req, res, next) {
+  console.log("updateBonusWallet", req)
+  try {
     return new Promise(async function (resolve, reject) {
       await User.updateOne(
         { _id: req._id },
@@ -314,7 +324,7 @@ module.exports.updateBonusWallet = async function(req,res,next){
       );
     });
   }
-  catch(error){
+  catch (error) {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
       message: trans.lang("message.something_went_wrong"),

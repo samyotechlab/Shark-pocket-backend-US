@@ -50,6 +50,11 @@ router.post(
   Auth.userLogin,
   WalletController.transactionDetails
 );
+router.post(
+  "/wallet/transactionDepositeDetails",
+  Auth.userLogin,
+  WalletController.transactionDepositeDetails
+);
 
 /*Bank Account*/
 const BankAccountController = require("../controllers/api/BankAccountController.js");
