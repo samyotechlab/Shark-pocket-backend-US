@@ -10,6 +10,8 @@ module.exports.successStatus = 1;
 
 module.exports.errorStatus = 2;
 
+module.exports.alreadyGeneratedStatus =2;
+
 module.exports.walletRequestedPending = 0;
 
 module.exports.walletRequestedComplete = 1;

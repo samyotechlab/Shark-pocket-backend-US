@@ -24,7 +24,6 @@ module.exports = function (mongoose) {
 
   var expressLayouts = require("express-ejs-layouts");
   app.set("views", path.join(__dirname, "views"));
-  console.log()
   app.set("view engine", "ejs");
   app.use(expressLayouts);
 

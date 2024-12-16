@@ -71,10 +71,8 @@ module.exports.list = function (req, res, next) {
 };
 
 module.exports.taxInvoiceById = async (req, res, next) => {
-  console.log("helooo");
   const id = req.params.id;
   const s_data = { _id: mongoose.Types.ObjectId(id) };
-  console.log("s_data", s_data);
   try {
     const project = {
       _id: "$_id",
@@ -131,7 +129,6 @@ module.exports.generatePdf = async (req, res, next) => {
   const filename = `${Math.random()}_doc.pdf`;
   const pdfPath = path.join(__dirname, "../docs/", filename);
 
-  console.log("path", pdfPath);
   try {
     const project = {
       _id: "$_id",
@@ -198,29 +195,25 @@ module.exports.generatePdf = async (req, res, next) => {
           data: {
             products: obj,
           },
-          // path: pdfPath,
           path: pdfPath,
         };
-        console.log("documnets", document);
         await pdf.create(document, options);
 
         const invoiceRecord = {
-          // file_path: pdfPath,
           file_path: filename,
           status: 1,
           updated_at: moment.utc().valueOf(),
         };
         const invoiceData = await TaxInvoice.findOneAndUpdate(
           { _id: data[0]._id },
-          invoiceRecord
+          invoiceRecord,
+          {new: true}
         );
-        console.log("data", invoiceData);
         if (invoiceData) {
           return next({
             status: 1,
             message: "pdf Generated Successfully",
-            // file_path: pdfPath,
-            file_path: pdfPath,
+            data: invoiceData,
           });
         }
       }

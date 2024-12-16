@@ -51,7 +51,7 @@ router.post(
   WalletController.transactionDetails
 );
 router.post(
-  "/wallet/transactionDepositeDetails",
+  "/wallet/transactionDepositeDetails/:transaction_id",
   Auth.userLogin,
   WalletController.transactionDepositeDetails
 );

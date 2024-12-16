@@ -10,6 +10,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 var axios = require("axios");
 var sha256 = require("sha256");
+const Transaction = require("../schemas/Transaction.js");
 
 module.exports.getById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -396,8 +397,80 @@ module.exports.transactionDetails = async function (_id, next) {
     );
   }
 };
-module.exports.transactionDepositeDetails = async function(req,res,next){
-  console.log("id=============>>>>")
-  console.log("request======>")
+module.exports.transactionDepositeDetails = async function (req,res, next) {
+  const { user_id } = req.body;
+  const {transaction_id} =req.params
 
-}
+
+  console.log("s_data", transaction_id);
+
+  try {
+    const project = {
+      transaction_id: 1,
+      transaction_amount: 1,
+      actual_amount: 1,
+      merchant_transaction_id:1,
+      gst_amount: 1,
+      source: 1,
+      created_at: 1,
+      updated_at: 1,
+
+    };
+    Transaction.aggregate(
+      [
+        {
+          $match: {
+            $and: [
+              { user_id: mongoose.Types.ObjectId(user_id)},
+              { merchant_transaction_id: transaction_id },
+            ],
+          },
+        },
+        { $project: project },
+      ],
+      async function (err, data) {
+        console.log("data",data)
+        if (err) {
+          console.error("Error:", err);
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: "An error occurred while fetching data",
+            })
+          );
+        }
+        if (data && data.length > 0) {
+          console.log("data",data)
+          const row = data[0]; 
+          row.request_raised = moment(row.created_at).format(
+            "DD-MM-YYYY hh:mm:ss"
+          );
+          row.deposite_date = moment(row.updated_at).format(
+            "DD-MM-YYYY hh:mm:ss"
+          );
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.successStatus,
+              message: "Transaction found",
+              data:row
+            })
+          );
+        } else {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: "Transaction not found",
+            })
+          );
+        }
+      }
+    );
+  } catch (error) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      })
+    );
+  }
+};
