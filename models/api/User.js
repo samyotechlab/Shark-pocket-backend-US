@@ -303,75 +303,77 @@ module.exports.signUp = async function (req, res, next) {
   }
 };
 
-module.exports.userLogin = async function (req, res, next) {
-  console.log("userlogin", req.body.mobile);
-  const where = {
-    mobile: req.body.mobile,
-  };
-  User.findOne()
-    .where(where)
-    .then(async function (data, err) {
-      console.log("data", data);
-      if (err) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          })
-        );
-      }
-      if (!data) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.auth_fail"),
-          })
-        );
-      }
-      if (data.is_mobile_verified == 0) {
-        console.log("data.is_mobile_verified ", data.is_mobile_verified);
-        const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
-        const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
-        console.log(dataOTP, "dataOTP---");
-        return next(
-          UtilJs.returnJson({
-            status: ConstantJs.notVerified,
-            message: trans.lang("message.not_verified"),
-            otp: data.otp,
-            user_id: data._id,
-            mobile: data.mobile,
-            // data: [
-            //   {
-            //     user_id: data._id,
-            //     mobile: data.mobile,
-            //     otp: otp,
-            //   },
-            // ],
-          })
-        );
-      }
-      if (data.is_mobile_verified == 1) {
-        console.log("login", data.is_mobile_verified);
-        var otp = await CommonHelper.generateOTP();
-        const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
-        console.log("msg", msg);
-        await SmsHelper.sendSms(data.mobile, msg, otp);
-        await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
-        return next(
-          UtilJs.returnJson({
-            status: ConstantJs.notVerified,
-            message: "OTP sent successfully",
-            otp: data.otp,
-            user_id: data._id,
-            mobile: data.mobile,
-          })
-        );
-      }
-    });
-};
+// module.exports.userLogin = async function (req, res, next) {
+//   console.log("userlogin", req.body.mobile);
+//   const where = {
+//     mobile: req.body.mobile,
+//   };
+//   User.findOne()
+//     .where(where)
+//     .then(async function (data, err) {
+//       console.log("data", data);
+//       if (err) {
+//         return next(
+//           UtilJs.generateNormalOutput({
+//             status: ConstantJs.failStatus,
+//             message: trans.lang("message.something_went_wrong"),
+//           })
+//         );
+//       }
+//       if (!data) {
+//         return next(
+//           UtilJs.generateNormalOutput({
+//             status: ConstantJs.failStatus,
+//             message: trans.lang("message.auth_fail"),
+//           })
+//         );
+//       }
+//       if (data.is_mobile_verified == 0) {
+//         console.log("data.is_mobile_verified ", data.is_mobile_verified);
+//         const msg = `${data.otp} is your OTP to verified with Shark Pocket, Thank You.`;
+//         const dataOTP = await SmsHelper.sendSms(req.body.mobile, msg, data.otp);
+//         console.log(dataOTP, "dataOTP---");
+//         return next(
+//           UtilJs.returnJson({
+//             status: ConstantJs.notVerified,
+//             message: trans.lang("message.not_verified"),
+//             otp: data.otp,
+//             user_id: data._id,
+//             mobile: data.mobile,
+//             // data: [
+//             //   {
+//             //     user_id: data._id,
+//             //     mobile: data.mobile,
+//             //     otp: otp,
+//             //   },
+//             // ],
+//           })
+//         );
+//       }
+//       if (data.is_mobile_verified == 1) {
+//         console.log("login", data.is_mobile_verified);
+//         var otp = await CommonHelper.generateOTP();
+//         const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+//         console.log("msg", msg);
+//         await SmsHelper.sendSms(data.mobile, msg, otp);
+//         await User.updateOne({ _id: data._id }, { $set: { otp: otp } });
+//         return next(
+//           UtilJs.returnJson({
+//             status: ConstantJs.notVerified,
+//             message: "OTP sent successfully",
+//             otp: data.otp,
+//             user_id: data._id,
+//             mobile: data.mobile,
+//           })
+//         );
+//       }
+//     });
+// };
 
-/* module.exports.loginByPhoneNumber = async function (req, res, next) {
+ module.exports.loginByPhoneNumber = async function (req, res, next) {
     const isExistsUser = await this.getByMobile(req.body.mobile);
+    console.log("isExistsUser", isExistsUser);
+
     if (!isExistsUser) {
         var otp = await CommonHelper.generateOTP()
         const mobile = (String(req.body.mobile))
@@ -392,23 +394,21 @@ module.exports.userLogin = async function (req, res, next) {
             if (error) {
                 return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
 
-            } else {
+            } else {    
                 const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
-                await SmsHelper.sendSms(req.body.mobile, msg, otp);
+                // await SmsHelper.sendSms(req.body.mobile, msg, otp);
                 return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: respData._id, mobile: respData.mobile, otp: respData.otp }] }))
             }
         });
     } else {
-        if (isExistsUser && isExistsUser.is_mobile_verified == 0) {
-            var otp = await CommonHelper.generateOTP()
-            const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
-            await SmsHelper.sendSms(req.body.mobile, msg, otp);
-            return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp }] }))
-        }
-        // return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.user.mobile_already_exists'), data: [] }))
+      var otp = await CommonHelper.generateOTP();
+      const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+      // await SmsHelper.sendSms(req.body.mobile, msg, otp);
+      await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
+      return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp }] }));
     }
 
-}; */
+};
 
 module.exports.profileUpdate = async function (req, res, next) {
 

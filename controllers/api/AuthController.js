@@ -12,8 +12,14 @@ module.exports.signUp = function (req, res) {
     });
 };
 
+// module.exports.login = function (req, res, next) {
+//     User.userLogin(req, res, function (data) {
+//         res.send(data);
+//     });
+// };
+
 module.exports.login = function (req, res, next) {
-    User.userLogin(req, res, function (data) {
+    User.loginByPhoneNumber(req, res, function (data) {
         res.send(data);
     });
 };
