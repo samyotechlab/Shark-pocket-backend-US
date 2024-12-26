@@ -43,9 +43,11 @@ module.exports.userResetPin = function (data) {
 };
 
 module.exports.verifyOtp = function (data) {
+  console.log("data",data)
   let rules = {
-    otp: "required",
     user_id: "required",
+    mobile:"required",
+    otp: "required",
     // is_mobile_verified:"required"
   };
   let validation = new Validator(data, rules, trans.validationLang());

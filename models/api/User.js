@@ -186,6 +186,7 @@ module.exports.checkOtpMobile = function (mobile_number, otp) {
 
 module.exports.verifyOtp = async function (req, res, next) {
   const self = this;
+  console.log(req.body)
   const isValid = UserValidator.verifyOtp(req.body);
   if (isValid.fails()) {
     return next({
@@ -195,12 +196,13 @@ module.exports.verifyOtp = async function (req, res, next) {
     });
   }
   let userData = await self.getById(req.body.user_id);
+  console.log("userData",userData)
   var token = jwt.sign(
     {
       user_id: req.body.user_id,
     },
     "secret",
-    { expiresIn: "365D" }
+    { expiresIn: "30d" }
   );
   if (userData.otp == req.body.otp) {
     User.updateOne(
@@ -371,12 +373,13 @@ module.exports.signUp = async function (req, res, next) {
 // };
 
  module.exports.loginByPhoneNumber = async function (req, res, next) {
-    const isExistsUser = await this.getByMobile(req.body.mobile);
+  console.log("req.body",req.body)
+    const isExistsUser = await this.getByMobile(req.body.phoneNumber);
     console.log("isExistsUser", isExistsUser);
 
     if (!isExistsUser) {
         var otp = await CommonHelper.generateOTP()
-        const mobile = (String(req.body.mobile))
+        const mobile = (String(req.body.phoneNumber))
         const userObjData = new User({
             mobile: mobile,
             otp: otp,
@@ -397,7 +400,7 @@ module.exports.signUp = async function (req, res, next) {
             } else {    
                 const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
                 // await SmsHelper.sendSms(req.body.mobile, msg, otp);
-                return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: respData._id, mobile: respData.mobile, otp: respData.otp }] }))
+                return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: respData._id, mobile: respData.mobile, otp: respData.otp } }))
             }
         });
     } else {
@@ -405,9 +408,8 @@ module.exports.signUp = async function (req, res, next) {
       const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
       // await SmsHelper.sendSms(req.body.mobile, msg, otp);
       await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
-      return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: [{ user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp }] }));
+      return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp } }));
     }
-
 };
 
 module.exports.profileUpdate = async function (req, res, next) {
@@ -592,6 +594,7 @@ module.exports.getDetails = function (req, res, next) {
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
+        console.log("data========>",data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -610,6 +613,7 @@ module.exports.getDetails = function (req, res, next) {
             return next(UtilJs.generateOutput(data[0], err));
           });
       } else {
+        console.log("hellooooooo ===== ")
         return next({
           status: 0,
           message: trans.lang("message.something_went_wrong"),

@@ -167,10 +167,10 @@ module.exports.numberPadding = function (number, targetLength) {
 
 module.exports.generateOTP = async function () {
     if (locals.isLive == 1) {
-        var dd = Math.floor(100000 + Math.random() * 900000);
+        var dd = Math.floor(1000 + Math.random() * 9000);
         return dd;
     } else {
-        return 123456;
+        return 1234;
     }
 }
 
