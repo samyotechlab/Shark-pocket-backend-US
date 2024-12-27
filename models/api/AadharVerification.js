@@ -93,7 +93,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 
       const userUpdateResult = await User.findOneAndUpdate(
         { _id: mongoose.Types.ObjectId(user_id) },
-        updatedUser
+        updatedUser,
+        { new: true }
       );
 
       console.log("userUpdateResult",userUpdateResult)
@@ -103,6 +104,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
             message: "Adhar verified sucessfully",
+            data:userUpdateResult
           })
         );
       } else {
