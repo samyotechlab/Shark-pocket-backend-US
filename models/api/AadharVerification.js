@@ -16,8 +16,8 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
     method: "POST",
     url: ConstantJs.send_otp_url,
     headers: {
-      x_client_id: ConstantJs.x_client_id,
-      x_client_secret: ConstantJs.x_client_secret,
+      'x-client-id': ConstantJs.x_client_id,
+      'x-client-id': ConstantJs.x_client_secret,
       "Content-Type": "application/json",
     },
     data: { aadhaar_number },
@@ -63,8 +63,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       method: "POST",
       url: ConstantJs.verify_otp_url,
       headers: {
-        x_client_id: ConstantJs.x_client_id,
-        x_client_secret: ConstantJs.x_client_secret,
+        'x-client-id': ConstantJs.x_client_id,
+        'x-client-id': ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { otp, ref_id },
@@ -95,6 +95,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         { _id: mongoose.Types.ObjectId(user_id) },
         updatedUser
       );
+
+      console.log("userUpdateResult",userUpdateResult)
 
       if (userUpdateResult) {
         return next(
