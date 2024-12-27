@@ -17,7 +17,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
     url: ConstantJs.send_otp_url,
     headers: {
       'x-client-id': ConstantJs.x_client_id,
-      'x-client-id': ConstantJs.x_client_secret,
+      'x-client-secret': ConstantJs.x_client_secret,
       "Content-Type": "application/json",
     },
     data: { aadhaar_number },
@@ -64,7 +64,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       url: ConstantJs.verify_otp_url,
       headers: {
         'x-client-id': ConstantJs.x_client_id,
-        'x-client-id': ConstantJs.x_client_secret,
+        'x-client-secret': ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { otp, ref_id },
