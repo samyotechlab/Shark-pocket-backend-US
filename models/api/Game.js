@@ -198,7 +198,6 @@ module.exports.gameList = async function (req, res, next) {
 // };
 
 module.exports.list = async function (req, res, next) {
-  console.log("helooooo----->")
   try {
     // Step 1: Fetch the Game data
     var game_s_data = {

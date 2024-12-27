@@ -9,110 +9,39 @@ const UtilJs = require("../../helpers/Util.js");
 const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 
-// module.exports.AadharVerificationSendOtp = async function (req, res, next) {
-//   console.log("hello", req.body);
-//   const aadhaar_number = req.body.aadhaar_number;
-//   const options = {
-//     method: "POST",
-//     url: ConstantJs.send_otp_url,
-//     headers: {
-//       x_client_id: ConstantJs.x_client_id,
-//       x_client_secret: ConstantJs.x_client_secret,
-//       "Content-Type": "application/json",
-//     },
-//     data: { aadhaar_number },
-//   };
-//   const response = await axios(options);
-//   if (response) {
-
-
-//     // const userUpdateResult = await User.findOneAndUpdate(
-//     //   { _id: mongoose.Types.ObjectId(user_id) },
-//     //   { adhar: req.body.aadhaar_number }
-//     // );
-
-//     return next(
-//       UtilJs.generateNormalOutput({
-//         status: ConstantJs.successStatus,
-//         message: "otp send successfully",
-//         data: response.data,
-//       })
-//     );
-//   } else {
-//     return next(
-//       UtilJs.generateNormalOutput({
-//         status: ConstantJs.failStatus,
-//         message: "otp not send ",
-//       })
-//     );
-//   }
-// };
-
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
-  try {
-    // Log incoming request
-    console.log("Received Request:", req.body);
-
-    // Input validation
-    const { aadhaar_number } = req.body;
-    if (!aadhaar_number || aadhaar_number.length !== 12 || isNaN(aadhaar_number)) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Invalid Aadhaar number",
-        })
-      );
-    }
-
-    // Axios request options
-    const options = {
-      method: "POST",
-      url: ConstantJs.send_otp_url,
-      headers: {
-        x_client_id: ConstantJs.x_client_id,
-        x_client_secret: ConstantJs.x_client_secret,
-        "Content-Type": "application/json",
-      },
-      data: {aadhaar_number},
-    };
-      console.log("options",options)
-    // Make API request
-    const response = await axios(options);
-
-    // Handle successful response
-    if (response && response.data) {
-      // Update user Aadhaar number in database (if needed)
-      // Uncomment and customize the following line if required:
-      // await User.findOneAndUpdate({ _id: mongoose.Types.ObjectId(user_id) }, { adhar: aadhaar_number });
-
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "OTP sent successfully",
-          data: response.data,
-        })
-      );
-    }
-
-    // Handle unexpected response structure
+  console.log("hello", req.body);
+  const aadhaar_number = req.body.aadhaar_number;
+  const options = {
+    method: "POST",
+    url: ConstantJs.send_otp_url,
+    headers: {
+      x_client_id: ConstantJs.x_client_id,
+      x_client_secret: ConstantJs.x_client_secret,
+      "Content-Type": "application/json",
+    },
+    data: { aadhaar_number },
+  };
+  const response = await axios(options);
+  if (response) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "otp send successfully",
+        data: response.data,
+      })
+    );
+  } else {
+    
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: "OTP not sent",
+        message: "otp not send ",
       })
     );
-  } catch (error) {
-    if (error.response) {
-        console.error("Error Response Data:", error.response.data);
-        console.error("Error Response Status:", error.response.status);
-        console.error("Error Response Headers:", error.response.headers);
-    } else if (error.request) {
-        console.error("No response received:", error.request);
-    } else {
-        console.error("Error in setup:", error.message);
-    }
-}
+  }
 };
+
 
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   // console.log("req.body", req.body);

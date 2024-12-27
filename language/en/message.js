@@ -174,4 +174,5 @@ module.exports = {
     required: "Banner is required",
     no_played: "This game didn't get played",
   },
+  
 };
