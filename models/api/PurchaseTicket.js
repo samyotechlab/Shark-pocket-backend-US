@@ -331,41 +331,41 @@ module.exports.store = async function (req, res, next) {
     );
   }
   const PurchaseTicketData = new PurchaseTicket({
-    user_id: req.body.user_id,
-    ticket_id: req.body.ticket_id,
-    game_id: req.body.game_id,
-    transaction_id: CommonHelper.generateCustomId(),
+    user_id: req?.body?.user_id,
+    ticket_id: req?.body?.ticket_id,
+    game_id: req?.body?.game_id,
+    transaction_id: CommonHelper?.generateCustomId(),
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
-    status: ConstantJs.activeStatus,
+    status: ConstantJs?.activeStatus,
   });
 
-  const ticketData = await Ticket.getDataById(PurchaseTicketData.ticket_id);
-  PurchaseTicketData.ticket_price = ticketData.price;
-  PurchaseTicketData.entries = ticketData.entries;
+  const ticketData = await Ticket?.getDataById(PurchaseTicketData.ticket_id);
+  PurchaseTicketData.ticket_price = ticketData?.price;
+  PurchaseTicketData.entries = ticketData?.entries;
 
   const walletData = new WalletSchema({
-    user_id: PurchaseTicketData.user_id,
-    transaction_amount: PurchaseTicketData.ticket_price,
-    ticket_id: PurchaseTicketData.ticket_id,
+    user_id: PurchaseTicketData?.user_id,
+    transaction_amount: PurchaseTicketData?.ticket_price,
+    ticket_id: PurchaseTicketData?.ticket_id,
     type: 0,
     transaction_note: ConstantJs.debit_transaction_note,
-    transaction_id: PurchaseTicketData.transaction_id,
+    transaction_id: PurchaseTicketData?.transaction_id,
     status: ConstantJs.activeStatus,
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
 
-  const userData = await UserModel.getById(PurchaseTicketData.user_id);
-  const totalBalance = userData.total_balance || 0;
-  const totalEarning = userData.total_earning || 0;
-  const bonusWallet = userData.bonus_wallet || 0;
+  const userData = await UserModel.getById(PurchaseTicketData?.user_id);
+  const totalBalance = userData?.total_balance || 0;
+  const totalEarning = userData?.total_earning || 0;
+  const bonusWallet = userData?.bonus_wallet || 0;
 
   if (
     totalBalance + totalEarning + bonusWallet >=
-    PurchaseTicketData.ticket_price
+    PurchaseTicketData?.ticket_price
   ) {
-    let remainingAmount = PurchaseTicketData.ticket_price;
+    let remainingAmount = PurchaseTicketData?.ticket_price;
 
     const balanceUpdates = {};
 
@@ -418,7 +418,7 @@ module.exports.store = async function (req, res, next) {
         }
 
         await User.updateOne(
-          { _id: mongoose.Types.ObjectId(PurchaseTicketData.user_id) },
+          { _id: mongoose.Types.ObjectId(PurchaseTicketData?.user_id) },
           { $inc: balanceUpdates }
         );
 
