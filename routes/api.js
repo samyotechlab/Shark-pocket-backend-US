@@ -210,10 +210,17 @@ router.post(
 
 // Pan Verification
 
+
+
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");
 router.post(
   "/PanVerification",
   // Auth.userLogin,
   PanVerificationController.PanVerification
 );
+
+const bonusWalletController = require('../controllers/api/BonusController.js');
+router.get('/bonusWallet/:id',
+  //  Auth.userLogin,
+   bonusWalletController.getById);
 module.exports = router;

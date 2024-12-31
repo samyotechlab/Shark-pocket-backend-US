@@ -12,4 +12,4 @@ const BonusWallet = mongoose.Schema({
     
 });
 
-module.exports = mongoose.model('bonuswallet', BonusWallet);
+module.exports = mongoose.model('bonuswallets', BonusWallet);
