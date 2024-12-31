@@ -115,11 +115,7 @@ router.post(
   Auth.userLogin,
   GameScoreController.getScoreByUserIdAndGameId
 );
-router.post(
-  "/game_score/byDate",
-  Auth.userLogin,
-  GameScoreController.getByDate
-);
+router.get("/game_score/byDate", Auth.userLogin, GameScoreController.getByDate);
 router.post(
   "/game_score/byGameId",
   Auth.userLogin,
@@ -181,7 +177,7 @@ router.post(
 const TransactionController = require("../controllers/api/TransactionController.js");
 router.post("/transaction/store", TransactionController.store);
 router.post("/checkPaymentStatus", TransactionController.checkPaymentStatus);
-router.post("/bonus_wallet",TransactionController.bonusWallet)
+router.post("/bonus_wallet", TransactionController.bonusWallet);
 
 /*Banner */
 const BannerController = require("../controllers/api/BannerController.js");
