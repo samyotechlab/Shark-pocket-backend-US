@@ -128,19 +128,31 @@ module.exports.userCredit = async function (req, res, next) {
           { upsert: true }
         );
 
-        await User.updateOne(
-          { _id: req.user_id, "total_deposits.financialYear": financialYear },
-          {
-            $inc: { "total_deposits.$.amount": +Number(req.transaction_amount) },
-          },
-          {
-            upsert: true,
-            setDefaultsOnInsert: {
-              total_deposits: [{ financialYear, amount: +Number(req.transaction_amount) }],
-            },
-          }
-        );
 
+        const existingDeposit = await User.findOne({
+          _id: req.user_id,
+          "total_deposits.financialYear": financialYear,
+        });
+        
+        console.log("existingDeposit", existingDeposit);
+        
+        if (existingDeposit) {
+          await User.updateOne(
+            { _id: req.user_id, "total_deposits.financialYear": financialYear },
+            {
+              $inc: { "total_deposits.$.amount": +Number(req.transaction_amount) },
+            }
+          );
+        } else {
+          await User.updateOne(
+            { _id: req.user_id },
+            {
+              $push: {
+                total_deposits: { financialYear, amount: +Number(req.transaction_amount) },
+              },
+            }
+          );
+        }
         resolve(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
