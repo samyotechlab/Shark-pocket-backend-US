@@ -8,7 +8,6 @@ const sha256 = require("sha256");
 var axios = require("axios");
 const WalletModel = require("./Wallet.js");
 const BonusWallet = require("../schemas/BonusWallet.js");
-const { bonusWallet } = require("../../controllers/api/TransactionController.js");
 const User = require("../schemas/User.js");
 
 module.exports.getDataByMerchantTransactioId = async (
@@ -268,7 +267,7 @@ module.exports.update = async function (
           transaction_id: transaction_id,
           status: status,
           paymentInstrument: paymentInstrument,
-          updated_at: Date.now(), // Use native Date API
+          updated_at: Date.now(), 
         },
         { new: true, upsert: false },
         async function (err, data) {
