@@ -10,6 +10,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 var axios = require("axios");
 var sha256 = require("sha256");
+const moment = require("moment"); 
 const Transaction = require("../schemas/Transaction.js");
 
 module.exports.getById = function (id) {
@@ -91,6 +92,7 @@ module.exports.userCredit = async function (req, res, next) {
         })
       );
     }
+
     const walletData = new Wallet({
       user_id: req.user_id,
       transaction_amount: req.transaction_amount,
@@ -101,6 +103,7 @@ module.exports.userCredit = async function (req, res, next) {
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
     });
+
     await walletData.save(async (error, data) => {
       if (error) {
         resolve(
@@ -110,10 +113,34 @@ module.exports.userCredit = async function (req, res, next) {
           })
         );
       } else {
+        const currentDate = moment();
+        const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
+        const financialYearEnd = financialYearStart + 1;
+        const financialYear = `${financialYearStart}-${financialYearEnd}`;
+
         await User.updateOne(
           { _id: req.user_id },
-          { $inc: { total_balance: +Number(req.transaction_amount) } }
+          {
+            $inc: { total_balance: +Number(req.transaction_amount) },
+            $setOnInsert: { totalDeposits: [] },
+            $set: { updated_at: moment.utc().valueOf() },
+          },
+          { upsert: true }
         );
+
+        await User.updateOne(
+          { _id: req.user_id, "totalDeposits.financialYear": financialYear },
+          {
+            $inc: { "totalDeposits.$.amount": +Number(req.transaction_amount) },
+          },
+          {
+            upsert: true,
+            setDefaultsOnInsert: {
+              totalDeposits: [{ financialYear, amount: +Number(req.transaction_amount) }],
+            },
+          }
+        );
+
         resolve(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
@@ -124,7 +151,6 @@ module.exports.userCredit = async function (req, res, next) {
     });
   });
 };
-
 module.exports.debit = async function (req, res, next) {
   const isValid = WalletValidators.store(req.body);
   if (isValid.fails()) {
