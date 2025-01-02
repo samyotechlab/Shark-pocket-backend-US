@@ -122,21 +122,21 @@ module.exports.userCredit = async function (req, res, next) {
           { _id: req.user_id },
           {
             $inc: { total_balance: +Number(req.transaction_amount) },
-            $setOnInsert: { totalDeposits: [] },
+            $setOnInsert: { total_deposits: [] },
             $set: { updated_at: moment.utc().valueOf() },
           },
           { upsert: true }
         );
 
         await User.updateOne(
-          { _id: req.user_id, "totalDeposits.financialYear": financialYear },
+          { _id: req.user_id, "total_deposits.financialYear": financialYear },
           {
-            $inc: { "totalDeposits.$.amount": +Number(req.transaction_amount) },
+            $inc: { "total_deposits.$.amount": +Number(req.transaction_amount) },
           },
           {
             upsert: true,
             setDefaultsOnInsert: {
-              totalDeposits: [{ financialYear, amount: +Number(req.transaction_amount) }],
+              total_deposits: [{ financialYear, amount: +Number(req.transaction_amount) }],
             },
           }
         );
