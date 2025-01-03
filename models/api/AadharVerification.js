@@ -8,6 +8,7 @@ const AadharDetails = require("../schemas/AadharDetails.js");
 const UtilJs = require("../../helpers/Util.js");
 const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
+const jwt = require("jsonwebtoken");
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   console.log("hello", req.body);
@@ -58,6 +59,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     );
   }
 
+
+
   try {
     const options = {
       method: "POST",
@@ -72,6 +75,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 
     const response = await axios(options);
     const userData = response.data;
+
+
 
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -98,13 +103,21 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       );
 
       console.log("userUpdateResult",userUpdateResult)
+        var token = jwt.sign(
+          {
+            user_id: user_id,
+          },
+          "secret",
+          { expiresIn: "30d" }
+        );
 
       if (userUpdateResult) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
             message: "Adhar verified sucessfully",
-            data:userUpdateResult
+            data:userUpdateResult,
+            token: token,
           })
         );
       } else {
