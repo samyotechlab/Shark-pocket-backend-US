@@ -23,8 +23,8 @@ module.exports.store = async function (req, res, next) {
       method: "POST",
       url: ConstantJs.verify_Account_url,
       headers: {
-        x_client_id: ConstantJs.x_client_id,
-        x_client_secret: ConstantJs.x_client_secret,
+        'x-client-id': ConstantJs.x_client_id,
+        'x-client-secret': ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { bank_account, ifsc, name, phone },
