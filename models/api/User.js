@@ -89,6 +89,8 @@ module.exports.sendOtp = async function (req, res, next) {
   }
 };
 
+
+
 module.exports.verifyPasswordOtp = async function (req, res, next) {
   const self = this;
   const isValid = UserValidator.verifyPasswordOtp(req.body);
@@ -448,6 +450,7 @@ module.exports.profileUpdate = async function (req, res, next) {
       name: _body.name || "",
       contact_number: _body.contact_number || "",
       state: _body.state || "",
+      email : _body.email
     };
 
     // Handle avatar upload

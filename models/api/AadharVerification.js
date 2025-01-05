@@ -88,13 +88,26 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 
       await aadharData.save();
 
+      function calculateAge(birthYear) {
+        const currentYear = new Date().getFullYear();
+        return currentYear - birthYear;
+    }
+    
+    const birthYear = userData.year_of_birth;
+    const age = calculateAge(birthYear)
+
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
         yob: userData.year_of_birth,
         is_aadhar_verified: 1,
+        state:userData.split_address.state,
+        gender:userData.gender,
+        age:age,
         updated_at: moment.utc().valueOf(),
       };
+
+
 
       const userUpdateResult = await User.findOneAndUpdate(
         { _id: mongoose.Types.ObjectId(user_id) },
