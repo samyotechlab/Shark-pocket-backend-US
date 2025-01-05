@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
-const BankAccount = require("../schemas/BankAccount.js");
+// const BankAccount = require("../schemas/BankAccount.js");
+const BankAccount = require("../schemas/BankAccount2.js")
 const BankAccountValidator = require("../validators/BankAccountValidator.js");
 const UtilJs = require("../../helpers/Util.js");
 const ConstantJs = require("../../helpers/Constant.js");
@@ -38,6 +39,9 @@ module.exports.store = async function (req, res, next) {
       const bankData = new BankAccount2({
         user_id,
         row_data: userBankData,
+        account_no:bank_account,
+        ifsc_code:ifsc,
+        bank_name:userBankData.bank_name,
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
       });
@@ -90,7 +94,6 @@ module.exports.getById = function (req, res, next) {
     bank_name: "$bank_name",
     account_no: "$account_no",
     ifsc_code: "$ifsc_code",
-    status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
