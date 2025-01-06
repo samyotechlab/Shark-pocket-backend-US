@@ -92,13 +92,14 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     } 
     const birthYear = userData.year_of_birth;
     const age = calculateAge(birthYear)
+       console.log(age)
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
         yob: userData.year_of_birth,
         is_aadhar_verified: 1,
         state:userData.split_address.state,
-        gender: [userData.gender],
+        gender: userData.gender,
         age:age,
         updated_at: moment.utc().valueOf(),
       };
