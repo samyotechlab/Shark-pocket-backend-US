@@ -11,7 +11,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const jwt = require("jsonwebtoken");
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
-  console.log("hello", req.body);
+  console.log("hello", req.body.aadhaar_number);
   const aadhaar_number = req.body.aadhaar_number;
   const options = {
     method: "POST",
@@ -74,10 +74,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     };
 
     const response = await axios(options);
+    console.log(response.data)
     const userData = response.data;
-
-
-
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
         user_id,
@@ -91,24 +89,20 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       function calculateAge(birthYear) {
         const currentYear = new Date().getFullYear();
         return currentYear - birthYear;
-    }
-    
+    } 
     const birthYear = userData.year_of_birth;
     const age = calculateAge(birthYear)
-
+    const genderMap = { M: 1, F: 2, O: 3 };
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
         yob: userData.year_of_birth,
         is_aadhar_verified: 1,
         state:userData.split_address.state,
-        gender:userData.gender,
+        gender: genderMap[userData.gender] || 0,
         age:age,
         updated_at: moment.utc().valueOf(),
       };
-
-
-
       const userUpdateResult = await User.findOneAndUpdate(
         { _id: mongoose.Types.ObjectId(user_id) },
         updatedUser,
