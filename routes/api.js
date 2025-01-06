@@ -223,4 +223,8 @@ const bonusWalletController = require('../controllers/api/BonusController.js');
 router.get('/bonusWallet/:id',
   //  Auth.userLogin,
    bonusWalletController.getById);
+
+   const TdsController = require('../controllers/api/TdsController.js');
+   router.post('/calculate-tds',TdsController.TdsList)
+
 module.exports = router;
