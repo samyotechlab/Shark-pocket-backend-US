@@ -33,6 +33,11 @@ const UserSchema = mongoose.Schema({
   pin: { type: Number, trim: true, required: false },
   password: { type: String, trim: true, required: false },
   salt: { type: String, trim: true, required: false },
+  token: {
+    type: String,
+    required: false,
+    default: null
+  },
   status: { type: Number, required: true, default: 0 },
   created_at: { type: Number, required: true, default: 0 },
   updated_at: { type: Number, required: false, default: 0 },

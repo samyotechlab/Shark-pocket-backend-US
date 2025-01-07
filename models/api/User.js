@@ -209,7 +209,9 @@ module.exports.verifyOtp = async function (req, res, next) {
   if (userData.otp == req.body.otp) {
     User.updateOne(
       { _id: req.body.user_id },
-      { is_mobile_verified: 1 },
+      { is_mobile_verified: 1,
+        token: token,
+       },
       async function (err) {
         let userData = await self.getById(req.body.user_id);
         return next(
@@ -232,6 +234,23 @@ module.exports.verifyOtp = async function (req, res, next) {
     );
   }
 };
+
+
+module.exports.verifyLogin=async function(req,res,next){
+  const { userId, token } = req.body;
+  const userData = await this.getById(userId);
+  if (!userData || userData.token !== token) {
+    return res.status(401).json({ status: 'fail', message: 'Invalid credentials' });
+  }
+  return next(
+    UtilJs.returnJson({
+      status: ConstantJs.successStatus,
+      message: trans.lang("message.user.otp_verify_success"),
+      data: userData,
+      token: token,
+    })
+  );
+}
 
 module.exports.signUp = async function (req, res, next) {
   console.log("req.body", req.body);

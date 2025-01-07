@@ -30,6 +30,12 @@ module.exports.verifyOtp = function (req, res) {
     });
 };
 
+module.exports.verifyLogin = function (req, res) {
+    User.verifyLogin(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.verifyPasswordOtp = function (req, res) {
     User.verifyPasswordOtp(req, res, function (data) {
         res.send(data);

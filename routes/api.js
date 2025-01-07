@@ -8,6 +8,7 @@ router.post("/signUp", AuthController.signUp);
 router.post("/login", AuthController.login);
 router.post("/sendOtp", AuthController.sendOtp);
 router.post("/verifyOtp", AuthController.verifyOtp);
+router.post("/verify-login", AuthController.verifyLogin);
 router.post("/verifyPasswordOtp", AuthController.verifyPasswordOtp);
 router.post("/editProfile", Auth.userLogin, AuthController.profileUpdate);
 router.post(
