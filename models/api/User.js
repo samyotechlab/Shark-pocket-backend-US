@@ -245,7 +245,7 @@ module.exports.verifyLogin=async function(req,res,next){
   return next(
     UtilJs.returnJson({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.user.otp_verify_success"),
+      message: trans.lang("message.user.login_verify_success"),
       data: userData,
       token: token,
     })

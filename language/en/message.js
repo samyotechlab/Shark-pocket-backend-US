@@ -38,6 +38,7 @@ module.exports = {
     otp_sent_success:
       "Verification otp sended to your registered mobile number.",
     otp_verify_success: "Otp verification successfully",
+    login_verify_success: "Login verification successfully",
     success_authentication: "Authentication changed successfully",
     success_suspend: "Suspending status changed successfully",
     module_number_not_verified: "Mobile Number Not Verified",
