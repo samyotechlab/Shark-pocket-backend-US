@@ -435,6 +435,9 @@ module.exports.store = async function (req, res, next) {
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: trans.lang("message.wallet.insufficient"),
+        total_balance : totalBalance,
+        total_earning :totalEarning,
+        bonus_wallet : bonusWallet
       })
     );
   }
