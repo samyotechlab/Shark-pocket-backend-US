@@ -47,7 +47,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   // console.log("req.body", req.body);
   let verification = req.body.verificationData;
-  const { otp, ref_id, status, user_id } = verification;
+  const { otp, ref_id, status, user_id ,aadhaar_number} = verification;
 
   console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
@@ -74,7 +74,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     };
 
     const response = await axios(options);
-    console.log(response.data)
+    console.log("response.data",response.data)
     const userData = response.data;
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -101,6 +101,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         state:userData.split_address.state,
         gender: userData.gender,
         age:age,
+        aadhaar:aadhaar_number,
         updated_at: moment.utc().valueOf(),
       };
       const userUpdateResult = await User.findOneAndUpdate(
