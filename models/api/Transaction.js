@@ -149,7 +149,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               );
               const obj = {
                 user_id: transactionData.user_id,
-                transaction_amount: transactionData.transaction_amount,
+                transaction_amount: transactionData.actual_amount,
                 transaction_id:response.data.data.merchantTransactionId
               };
               const transData = {

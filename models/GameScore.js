@@ -620,7 +620,7 @@ module.exports.getTopScoreUser = function (game_id) {
       created_at: "$created_at",
       updated_at: "$updated_at",
     };
-    GameScore.aggregate(
+    FinalScore.aggregate(
       [{ $match: s_data }, { $sort: { score: -1 } }, { $project: project }],
       async function (err, data) {
         console.log("gdgcdy", data);
