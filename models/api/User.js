@@ -68,7 +68,8 @@ module.exports.sendOtp = async function (req, res, next) {
       }
     );
     if (data && data !== 0 && data !== "") {
-      const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You.`;
+      const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You. <#> SharkPocket : L7ho4qxpKr6`
+      ;
       await SmsHelper.sendSms(req.body.mobile, msg, otp);
       return next(
         UtilJs.generateNormalOutput({
@@ -419,7 +420,7 @@ module.exports.signUp = async function (req, res, next) {
                 return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
 
             } else {    
-                const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+                const msg = `${otp} is your OTP to login with Shark Pocket, Thank You. <#> SharkPocket : L7ho4qxpKr6`;
                 await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
                 return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: respData._id, mobile: respData.mobile, otp: respData.otp } }))
             }
