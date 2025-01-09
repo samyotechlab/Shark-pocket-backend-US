@@ -4,7 +4,7 @@ const Axios = require('axios')
 
 module.exports.sendSms = async function (mobile_no, msg, otp) {
     if (locals.isLive == 1) {
-        const url = `https://www.fast2sms.com/dev/bulkV2?authorization= ${process.env.FAST_TO_SMS_API_KEY}&route=q&message=${msg}&flash=0&numbers=${mobile_no}`;
+        const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${process.env.FAST_TO_SMS_API_KEY}&route=q&message=${msg}&flash=0&numbers=${mobile_no}`;
         // const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${process.env.FAST_TO_SMS_API_KEY}&route=otp&variables_values=${otp}&flash=0&numbers=${mobile_no}`;
         console.log(url, "------url-----")
         Axios.get(url)
