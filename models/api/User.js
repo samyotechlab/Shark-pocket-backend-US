@@ -427,7 +427,7 @@ module.exports.signUp = async function (req, res, next) {
         });
     } else {
       var otp = await CommonHelper.generateOTP();
-      const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.`;
+      const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.<#> SharkPocket : L7ho4qxpKr6`;
       await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
       await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
       return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp } }));
