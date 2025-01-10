@@ -202,6 +202,13 @@ module.exports.inArrayCounter = function (array, value) {
     });
 }
 
+module.exports.getFinancialYear = async () => {
+    const currentDate = moment();
+    const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
+    const financialYearEnd = financialYearStart + 1;
+    return `${financialYearStart}-${financialYearEnd}`;
+};
+
 
 
 

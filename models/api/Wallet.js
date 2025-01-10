@@ -113,10 +113,7 @@ module.exports.userCredit = async function (req, res, next) {
           })
         );
       } else {
-        const currentDate = moment();
-        const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
-        const financialYearEnd = financialYearStart + 1;
-        const financialYear = `${financialYearStart}-${financialYearEnd}`;
+       const financialYear = await CommonHelper.getFinancialYear();
 
         await User.updateOne(
           { _id: req.user_id },

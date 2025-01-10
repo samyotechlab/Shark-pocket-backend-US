@@ -22,3 +22,15 @@ module.exports.approve = function (req) {
   validation.setAttributeNames(trans.validationFieldLang());
   return validation;
 };
+
+module.exports.wallet = function (req) {
+  var data = req;
+  let rules = {
+    user_id:"required",
+    withdraw_request: "required"
+  };
+  let validation = new Validator(data, rules, trans.validationLang());
+  validation.setAttributeNames(trans.validationFieldLang());
+  return validation;
+};
+

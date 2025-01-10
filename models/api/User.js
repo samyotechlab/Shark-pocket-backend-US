@@ -452,7 +452,6 @@ module.exports.profileUpdate = async function (req, res, next) {
 
     const _body = respUpload.body;
     console.log("req.body",_body)
-    // Validate the input data
     const isValid = UserValidator.userUpdateProfile(_body);
     if (isValid.fails()) {
       return next(
@@ -463,7 +462,6 @@ module.exports.profileUpdate = async function (req, res, next) {
       );
     }
 
-    // Prepare user data for update
     const user_data = {
       user_id: _body.user_id,
       updated_at: moment.utc().valueOf(),
@@ -473,7 +471,6 @@ module.exports.profileUpdate = async function (req, res, next) {
       email : _body.email
     };
 
-    // Handle avatar upload
     if (
       respUpload.files &&
       respUpload.files.avatar &&
@@ -482,10 +479,8 @@ module.exports.profileUpdate = async function (req, res, next) {
       user_data.avatar = respUpload.files.avatar[0].filename;
     }
 
-    // Update user data in the database
     await User.updateOne({ _id: _body.user_id }, user_data);
 
-    // Retrieve updated user data
     const userData = await this.getById(_body.user_id);
     const avatar = await UserHelper.userAvatar(userData.avatar);
 

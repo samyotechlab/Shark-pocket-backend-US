@@ -32,6 +32,14 @@ const UserSchema = mongoose.Schema({
       amount: { type: Number, required: false, default: 0 },
     },
   ],
+  opening_balance: [
+    {
+      financialYear: { type: String, required: false }, 
+      amount: { type: Number, required: false, default: 0 },
+      openingBalance: { type: Number, required: false, default: 0 },
+    },
+  ],
+  tds_deducted :{ type: Number, required: false, default: 0 },
   wallet: { type: Number, required: false, default: "" },
   bonus_wallet: { type: Number, required: false, default: 0 },
   address: { type: String, trim: true, required: false },

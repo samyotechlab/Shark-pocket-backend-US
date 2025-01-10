@@ -5,7 +5,6 @@ const PurchaseTicket = require("../api/PurchaseTicket.js");
 const GameScore = require("../api/GameScore.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
-const { use } = require("passport");
 
 module.exports.list = async function (req, res, next) {
   let page =
