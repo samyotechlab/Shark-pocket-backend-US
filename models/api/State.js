@@ -6,6 +6,7 @@ const UtilJs = require('../../helpers/Util.js');
 
 module.exports.list = async function (req, res, next) {
     var s_data = {
+        status: { $ne: 0 },
     };
     var project = {
         "_id": "$_id",

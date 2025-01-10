@@ -193,7 +193,6 @@ module.exports.list = async function (req, res, next) {
         })
       );
     }
-    console.log("gameData", gameData);
     // Step 4: Combine results and send response
     return next({
       status: 1,

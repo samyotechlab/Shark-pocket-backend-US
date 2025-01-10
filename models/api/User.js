@@ -589,7 +589,6 @@ module.exports.generatePin = async function (req, res, next) {
 };
 
 module.exports.getDetails = function (req, res, next) {
-  console.log("====================================",req.body.user_id)
   var s_data = { _id: mongoose.Types.ObjectId(req.body.user_id) };
   var project = {
     _id: "$_id",
@@ -617,7 +616,6 @@ module.exports.getDetails = function (req, res, next) {
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
-        console.log("data========>",data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -645,3 +643,70 @@ module.exports.getDetails = function (req, res, next) {
     }
   );
 };
+
+module.exports.imageUpdate = async function (req, res, next) {
+  try {
+    req.body.file_data = [
+      {
+        file_name: "avatar",
+        file_path: locals.user_avatar.base_path,
+        max_file: 1,
+      },
+    ];
+    console.log("req.body",req.body.file_data)
+    const respUpload = await UploadHelper.uploadMultiFile(req, res);
+
+    console.log("respUpload",respUpload.body)
+
+    if (respUpload.error) {
+      return next({ status: 0, message: "Something went wrong" });
+    }
+
+    const _body = respUpload.body;
+    console.log("req.body=======>",_body)
+    // Validate the input data
+    const isValid = UserValidator.userUpdateProfile(_body);
+    if (isValid.fails()) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: CommonHelper.errorsValidate(isValid.errors.errors),
+        })
+      );
+    }
+
+    // Prepare user data for update
+    const user_data = {
+      user_id: _body.user_id,
+      updated_at: moment.utc().valueOf(),
+    };
+
+    // // Handle avatar upload
+    if (
+      respUpload.files &&
+      respUpload.files.avatar &&
+      respUpload.files.avatar[0]?.filename
+    ) {
+      user_data.avatar = respUpload.files.avatar[0].filename;
+    }
+
+    // // Update user data in the database
+    await User.updateOne({ _id: _body.user_id }, user_data);
+
+    // // Retrieve updated user data
+    const userData = await this.getById(_body.user_id);
+    const avatar = await UserHelper.userAvatar(userData.avatar);
+
+    return next({
+      status: 1,
+      message: trans.lang("message.user.success_update_profile"),
+      data: {
+        ...userData.toObject(),
+        avatar,
+      },
+    });
+  } catch (error) {
+    return next({ status: 0, message: error.message });
+  }
+};
+

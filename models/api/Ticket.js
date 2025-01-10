@@ -126,13 +126,11 @@ module.exports.getUserTickets = async function (req, res, next) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
                 const ticketId = row._id;
-                console.log("sgdygagd", ticketId);
                 const purchaseData =
                   await PurchaseTicket.getSumOfPurchaseTicketEntries(
                     userId,
                     ticketId
                   );
-                console.log("purchaseData=====>", purchaseData);
                 if (purchaseData) {
                   let remainingEntries = 0;
                   let isBought = 0;

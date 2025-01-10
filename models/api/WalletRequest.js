@@ -7,6 +7,7 @@ const ConstantJs = require('../../helpers/Constant.js');
 const UtilJs = require('../../helpers/Util.js');
 
 module.exports.getById = function (id) {
+    console.log(id)
     return new Promise(function (resolve, reject) {
         User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
             if (!data) {
@@ -19,7 +20,6 @@ module.exports.getById = function (id) {
 
 
 module.exports.store = async function (req, res, next) {
-
     const isValid = WalletRequestValidator.store(req.body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
@@ -31,6 +31,7 @@ module.exports.store = async function (req, res, next) {
         status: ConstantJs.walletRequestedPending,
         created_at: moment.utc().valueOf(),
     });
+    console.log("req.body.user_id",req.body.user_id)
     const user = await this.getById(req.body.user_id);
     if (user) {
         if (user.total_earning >= WalletRequestData.amount) {
@@ -38,10 +39,42 @@ module.exports.store = async function (req, res, next) {
                 if (error) {
                     return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
                 } else {
+                    const currentDate = moment();
+                    const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
+                    const financialYearEnd = financialYearStart + 1;
+                    const financialYear = `${financialYearStart}-${financialYearEnd}`;
                     await User.updateOne(
                         { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-                        { $inc: { total_earning: -Number(WalletRequestData.amount) } }
+                        {
+                            $inc: { total_earning: - Number(WalletRequestData.amount) },
+                            $setOnInsert: { total_withdraw: [] },
+                            $set: { updated_at: moment.utc().valueOf() },
+                        },
+                        { upsert: true }
                     )
+                    const existingDeposit = await User.findOne({
+                        _id: WalletRequestData.user_id,
+                        "total_withdraw.financialYear": financialYear,
+                    });
+
+                    if (existingDeposit) {
+                        await User.updateOne(
+                            {  _id: mongoose.Types.ObjectId(WalletRequestData.user_id) , "total_withdraw.financialYear": financialYear },
+                            {
+                                $inc: { "total_withdraw.$.amount": + Number(WalletRequestData.amount) },
+                            }
+                        );
+                    } else {
+                        await User.updateOne(
+                            { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+                            {
+                                $push: {
+                                    total_withdraw: { financialYear, amount: +Number(WalletRequestData.amount) },
+                                },
+                            }
+                        );
+                    }
+
                     return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.success') }))
                 }
             });
@@ -53,6 +86,8 @@ module.exports.store = async function (req, res, next) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.user.not_found') }))
     }
 };
+
+
 
 
 module.exports.list = async function (req, res, next) {
@@ -101,3 +136,11 @@ module.exports.list = async function (req, res, next) {
         }
     });
 }
+
+module.exports.tdsCalculation = async function (req, res, next) {
+    console.log(req.body.user_id)
+    const user = await this.getById(req.body.user_id);
+
+    console.log("user",user)
+}
+

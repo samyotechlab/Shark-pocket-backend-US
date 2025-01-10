@@ -11,6 +11,9 @@ router.post("/verifyOtp", AuthController.verifyOtp);
 router.post("/verify-login", AuthController.verifyLogin);
 router.post("/verifyPasswordOtp", AuthController.verifyPasswordOtp);
 router.post("/editProfile", Auth.userLogin, AuthController.profileUpdate);
+router.post("/editImage",
+  //  Auth.userLogin,
+    AuthController.imageUpdate);
 router.post(
   "/changePassword",
   Auth.userLogin,
@@ -147,6 +150,11 @@ router.post(
   "/wallet_request/list",
   Auth.userLogin,
   WalletRequestController.list
+);
+router.post(
+  "/wallet_request/tdsCalculation",
+  Auth.userLogin,
+  WalletRequestController.tdsCalculation
 );
 
 /*HelpAndSupport Request */

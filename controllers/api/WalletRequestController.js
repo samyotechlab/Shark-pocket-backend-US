@@ -11,3 +11,9 @@ module.exports.list = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.tdsCalculation = async function (req, res, next) {
+    WalletRequest.tdsCalculation(req,res, function (data) {
+        res.send(data);
+    });
+};

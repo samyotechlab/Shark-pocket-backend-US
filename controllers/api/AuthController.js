@@ -78,3 +78,9 @@ module.exports.getDetails = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.imageUpdate = function (req, res, next) {
+    User.imageUpdate(req, res, function (data) {
+        res.send(data);
+    });
+};

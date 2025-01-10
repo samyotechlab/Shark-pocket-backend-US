@@ -9,7 +9,6 @@ const userHelper = require("../helpers/UserHelper");
 const env = process.env;
 
 module.exports.store = async function (req, res, next) {
-  console.log("req.body", req.body);
   req.body.file_data = [
     {
       file_name: "banner",
