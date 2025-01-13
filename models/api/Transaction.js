@@ -11,7 +11,7 @@ const BonusWallet = require("../schemas/BonusWallet.js");
 const User = require("../schemas/User.js");
 
 module.exports.getDataByMerchantTransactioId = async (
-  merchant_transaction_id
+  merchant_transaction_id    
 ) => {
   console.log("merchant_transaction_id", merchant_transaction_id);
   return new Promise(function (resolve, reject) {

@@ -30,7 +30,6 @@ module.exports.store = async function (req, res, next) {
         status: ConstantJs.walletRequestedPending,
         created_at: moment.utc().valueOf(),
     });
-    console.log("req.body.user_id", req.body.user_id)
     const user = await this.getById(req.body.user_id);
     if (user) {
         if (user.total_earning >= WalletRequestData.amount) {
@@ -38,8 +37,6 @@ module.exports.store = async function (req, res, next) {
                 if (error) {
                     return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
                 } else {
-
-                    const financialYear = await CommonHelper.getFinancialYear();
                     await User.updateOne(
                         { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
                         {
@@ -50,28 +47,14 @@ module.exports.store = async function (req, res, next) {
                         { upsert: true }
                     )
 
-                    const existingDeposit = await User.findOne({
-                        _id: WalletRequestData.user_id,
-                        "total_withdraw.financialYear": financialYear,
-                    });
-
-                    if (existingDeposit) {
-                        await User.updateOne(
-                            { _id: mongoose.Types.ObjectId(WalletRequestData.user_id), "total_withdraw.financialYear": financialYear },
-                            {
-                                $inc: { "total_withdraw.$.amount": + Number(WalletRequestData.amount) },
-                            }
-                        );
-                    } else {
-                        await User.updateOne(
-                            { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-                            {
-                                $push: {
-                                    total_withdraw: { financialYear, amount: +Number(WalletRequestData.amount) },
-                                },
-                            }
-                        );
-                    }
+                    const tdsResult = await module.exports.tdsCalculation(req.body.user_id, WalletRequestData.amount);
+                       await WalletRequest.updateOne(
+                        { _id: mongoose.Types.ObjectId(data._id) },
+                        {
+                         $set: {paying_amount:tdsResult.current_withdraw},
+                        },
+                        {new: true}
+                    )
 
                     return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.success') }))
                 }
@@ -131,22 +114,13 @@ module.exports.list = async function (req, res, next) {
         }
     });
 }
-
-module.exports.tdsCalculation = async function (req, res, next) {
-    const isValid = WalletRequestValidator.wallet(req.body);
-    if (isValid.fails()) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
-    }
-    const user = await this.getById(req.body.user_id);
+module.exports.tdsCalculation = async function (user_id, withdraw_request) {
+    const user = await this.getById(user_id);
     if (user) {
-        const withdraw_request = Number(req.body.withdraw_request);
-        console.log(withdraw_request)
-
         const financialYear = await CommonHelper.getFinancialYear();
-        console.log("financialYear", financialYear)
 
         await User.updateOne(
-            { _id: req.body.user_id },
+            { _id: user_id },
             {
                 $setOnInsert: { opening_balance: [] },
                 $set: { updated_at: moment.utc().valueOf() },
@@ -157,7 +131,7 @@ module.exports.tdsCalculation = async function (req, res, next) {
             }
         );
 
-        const userWithOpeningBalance = await User.findOne({ _id: req.body.user_id }, "opening_balance");
+        const userWithOpeningBalance = await User.findOne({ _id: user_id }, "opening_balance");
         const openingBalances = userWithOpeningBalance.opening_balance || [];
 
 
@@ -168,7 +142,7 @@ module.exports.tdsCalculation = async function (req, res, next) {
 
         if (existingYearEntry) {
             await User.findOneAndUpdate(
-                { _id: req.body.user_id, "opening_balance.financialYear": financialYear },
+                { _id: user_id, "opening_balance.financialYear": financialYear },
                 {
                     $set: { "opening_balance.$.amount": user.total_balance },
                 }
@@ -176,7 +150,7 @@ module.exports.tdsCalculation = async function (req, res, next) {
         } else {
             await User.findOneAndUpdate(
 
-                { _id: req.body.user_id },
+                { _id: user_id },
                 {
                     $push: {
                         opening_balance: {
@@ -188,8 +162,7 @@ module.exports.tdsCalculation = async function (req, res, next) {
                 }
             );
         }
-        const updateUser = await this.getById(req.body.user_id);
-        console.log(updateUser)
+        const updateUser = await this.getById(user_id);
         const total_deposit = updateUser.total_deposits.find(item => item.financialYear === financialYear)?.amount;
         const total_withdraw = updateUser.total_withdraw.find(item => item.financialYear === financialYear)?.amount;
         const opening_balance = updateUser.opening_balance.find(item => item.financialYear === financialYear)?.openingBalance;
@@ -199,26 +172,102 @@ module.exports.tdsCalculation = async function (req, res, next) {
         let currentWithdraw;
         if (taxable_amount < 0) {
             currentWithdraw = withdraw_request;
-            console.log("Taxable amount is negative. Full withdrawal amount:", currentWithdraw);
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, current_withdraw: currentWithdraw }))
+            await User.updateOne(
+                { _id: user_id, "total_withdraw.financialYear": financialYear },
+                {
+                    $inc: { "total_withdraw.$.amount": + Number(withdraw_request) },
+                }
+            );
+            return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, current_withdraw: currentWithdraw }))
         } else {
             const tax = (taxable_amount * 30) / 100;
-            console.log("Tax:", tax);
 
             const total_tax = tax - tds_deducted
 
             await User.updateOne(
-                { _id: req.body.user_id },
+                { _id: user_id },
                 {
                     $set: { tds_deducted: tax },
                 }
             );
             currentWithdraw = withdraw_request - total_tax;
-            console.log("Withdrawable amount after tax:", currentWithdraw);
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, current_withdraw: currentWithdraw }))
+            await User.updateOne(
+                { _id: user_id, "total_withdraw.financialYear": financialYear },
+                {
+                    $inc: { "total_withdraw.$.amount": + Number(currentWithdraw) },
+                }
+            );
+            return (UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, current_withdraw: currentWithdraw }))
         }
     } else {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.user.not_found') }))
+        return (UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.user.not_found') }))
     }
 }
+
+module.exports.showTdsCalculation = async function (req, res, next) {
+    try {
+        const isValid = WalletRequestValidator.wallet(req.body);
+        if (isValid.fails()) {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
+        }
+        const user = await this.getById(req.body.user_id);
+        if (user) {
+            const withdraw_request = Number(req.body.withdraw_request);
+
+            const financialYear = await CommonHelper.getFinancialYear();
+            const totalWithdrawCurrentYear = user.total_withdraw
+                .filter((entry) => entry.financialYear === financialYear)
+                .reduce((sum, entry) => sum + entry.amount, 0)
+
+            const totalDepositeCurrentYear = user.total_deposits
+                .filter((entry) => entry.financialYear === financialYear)
+                .reduce((sum, entry) => sum + entry.amount, 0);
+
+            const totalOpeningBalanceCurrentYear = user.opening_balance
+                .filter((entry) => entry.financialYear === financialYear)
+                .reduce((sum, entry) => sum + entry.openingBalance, 0);
+
+            const taxable_amount = (withdraw_request + totalWithdrawCurrentYear) - totalDepositeCurrentYear - totalOpeningBalanceCurrentYear
+
+            const tds_tax = (taxable_amount * 30) / 100;
+            const total_tax = tds_tax - user.tds_deducted
+            const currentWithdraw = withdraw_request - total_tax;
+            data = {
+                withdraw_request:withdraw_request,
+                total_withdraw:totalWithdrawCurrentYear,
+                total_deposite : totalDepositeCurrentYear,
+                opening_balance:totalOpeningBalanceCurrentYear,
+                taxable_amount:taxable_amount,
+                tds_tax:tds_tax,
+                tds_deducted:user.tds_deducted,
+                total_tax:total_tax,
+                current_withdraw:currentWithdraw
+            }
+
+            return next(
+                UtilJs.generateNormalOutput({
+                    status: ConstantJs.successStatus,
+                    message: "Data Show Successfully",
+                    data: data
+                })
+            );
+
+        } else {
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.user.not_found') }))
+        }
+    } catch (error) {
+        return next(
+            UtilJs.generateNormalOutput({
+                status: ConstantJs.failStatus,
+                message: trans.lang("message.something_went_wrong"),
+            })
+        );
+    }
+
+
+
+
+}
+
+
 

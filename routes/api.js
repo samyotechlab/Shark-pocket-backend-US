@@ -151,10 +151,15 @@ router.post(
   Auth.userLogin,
   WalletRequestController.list
 );
+// router.post(
+//   "/wallet_request/tdsCalculation",
+//   Auth.userLogin,
+//   WalletRequestController.tdsCalculation
+// );
 router.post(
-  "/wallet_request/tdsCalculation",
+  "/wallet_request/showtTdsCalculation",
   Auth.userLogin,
-  WalletRequestController.tdsCalculation
+  WalletRequestController.showTdsCalculation
 );
 
 /*HelpAndSupport Request */

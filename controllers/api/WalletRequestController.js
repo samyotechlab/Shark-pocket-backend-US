@@ -12,8 +12,14 @@ module.exports.list = async function (req, res, next) {
     });
 };
 
-module.exports.tdsCalculation = async function (req, res, next) {
-    WalletRequest.tdsCalculation(req,res, function (data) {
+// module.exports.tdsCalculation = async function (req, res, next) {
+//     WalletRequest.tdsCalculation(req,res, function (data) {
+//         res.send(data);
+//     });
+// };
+
+module.exports.showTdsCalculation = async function (req, res, next) {
+    WalletRequest.showTdsCalculation(req,res, function (data) {
         res.send(data);
     });
 };
