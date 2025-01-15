@@ -166,24 +166,10 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               );
             } else {
               console.log("else");
-              const transactionData =
-                await module.exports.getDataByMerchantTransactioId(
-                  response.data.data.merchantTransactionId
-                );
-
-              const data1= await module.exports.update(
-                transactionData._id,
-                response.data.data.merchantTransactionId,
-                response.data.data.transactionId,
-                ConstantJs.transactionFailure,
-                response.data.data.paymentInstrument.cardType
-              );
-              console.log("data1",data1)
               return next(
                 UtilJs.generateNormalOutput({
-                  status: ConstantJs.successStatus,
-                  message: trans.lang("message.transaction.add_success"),
-                  data:  data1.data
+                  status: ConstantJs.failStatus,
+                  message: trans.lang("message.transaction.fail_payment"),
                 })
               );
             }

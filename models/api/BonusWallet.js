@@ -1,36 +1,20 @@
-const mongoose  = require('mongoose');
-const Bonuswallet  = require('../schemas/BonusWallet.js')
+const mongoose = require('mongoose');
+const Bonuswallet = require('../schemas/BonusWallet.js')
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 
-// module.exports = {
-//     async getById(req, res, callback) {
-//         try {
-//             const { id } = req.params;
-//             const user_id =mongoose.Types.ObjectId(id)
-//             const data = await bonuswallet.find({user_id:user_id})
-//             if (!data) return callback({ error: 'Data not found' });
-//             callback(data);
-//         } catch (err) {
-//             callback({ error: 'Failed to fetch data', details: err.message });
-//         }
-//     },
-// };
-
-module.exports.GetBonusData = async function (req,res, next) {
-  const {id} =req.params
-
-console.log("req.params", req.params);
+module.exports.GetBonusData = async function (req, res, next) {
+  const id = req.body.user_id
   console.log("s_data", id);
 
   try {
     const project = {
-      note:1,
+      note: 1,
       actual_amount: 1,
       gst_amount: 1,
       created_at: 1,
       updated_at: 1,
-
+      type: 1
     };
     Bonuswallet.aggregate(
       [
@@ -43,7 +27,7 @@ console.log("req.params", req.params);
       ],
 
       async function (err, data) {
-        console.log("data",data)
+        console.log("data", data)
         if (err) {
           console.error("Error:", err);
           return next(
@@ -54,21 +38,23 @@ console.log("req.params", req.params);
           );
         }
         if (data && data.length > 0) {
-          console.log("data",data)
-          const row = data[0]; 
-          row.request_raised = moment(row.created_at).format(
-            "DD-MM-YYYY hh:mm:ss"
-          );
-          row.deposite_date = moment(row.updated_at).format(
-            "DD-MM-YYYY hh:mm:ss"
-          );
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.successStatus,
-              message: "Transaction found",
-              data:row
-            })
-          );
+          await data.reduce(function (promiesRes, row, index) {
+            return promiesRes.then(function (data_d) {
+              return new Promise(async function (resolve, reject) {
+                row.request_raised = moment(row.created_at).format(
+                  "DD-MM-YYYY hh:mm:ss"
+                );
+                row.deposite_date = moment(row.updated_at).format(
+                  "DD-MM-YYYY hh:mm:ss"
+                );
+
+                resolve(row);
+              });
+            });
+          },
+            Promise.resolve(null)).then(function (arrayOfResults) {
+              return next({ status: 1, message: trans.lang('message.loaded_success'), data: data});
+            });
         } else {
           return next(
             UtilJs.generateNormalOutput({

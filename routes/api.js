@@ -234,7 +234,7 @@ router.post(
 );
 
 const bonusWalletController = require('../controllers/api/BonusController.js');
-router.get('/bonusWallet/:id',
+router.post('/bonusWallet/byUserId',
   //  Auth.userLogin,
   bonusWalletController.getById);
 

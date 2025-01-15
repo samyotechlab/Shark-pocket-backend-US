@@ -169,6 +169,7 @@ module.exports = {
     update_success: "Transaction updated successfully",
     success_active: "Transaction activated successfully",
     success_deactive: "Transaction deactivated successfully",
+    fail_payment:"Transaction Failed"
   },
   banner: {
     success: "Banner added successfully",
