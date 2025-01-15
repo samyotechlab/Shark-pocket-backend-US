@@ -415,6 +415,7 @@ module.exports.store = async function (req, res, next) {
       user_id: req?.body?.user_id,
       gst_amount: updatedBalance.bonus_wallet,
       type: 0,
+      transaction_id:PurchaseTicketData?.transaction_id,
       note: "bonus wallet credit successfully",
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
