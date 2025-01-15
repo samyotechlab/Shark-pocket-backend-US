@@ -329,6 +329,7 @@ module.exports.store = async function (req, res, next) {
       })
     );
   }
+  console.log('---------req.body', req.body)
   const PurchaseTicketData = new PurchaseTicket({
     user_id: req?.body?.user_id,
     ticket_id: req?.body?.ticket_id,
@@ -343,27 +344,9 @@ module.exports.store = async function (req, res, next) {
   PurchaseTicketData.ticket_price = ticketData?.price;
   PurchaseTicketData.entries = ticketData?.entries;
 
-  const walletData = new WalletSchema({
-    user_id: PurchaseTicketData?.user_id,
-    transaction_amount: PurchaseTicketData?.ticket_price,
-    ticket_id: PurchaseTicketData?.ticket_id,
-    type: 0,
-    transaction_note: ConstantJs.debit_transaction_note,
-    transaction_id: PurchaseTicketData?.transaction_id,
-    status: ConstantJs.activeStatus,
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-  });
 
-  const bonus_wallet = new BonusWallet({
-    user_id: req?.body?.user_id,
-    transaction_id: PurchaseTicketData?.transaction_id,
-    gst_amount: 1,
-    type: 0,
-    note: "bonus wallet credit successfully",
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-  })
+
+
 
   const userData = await UserModel.getById(PurchaseTicketData?.user_id);
   const totalBalance = userData?.total_balance || 0;
@@ -374,59 +357,41 @@ module.exports.store = async function (req, res, next) {
     totalBalance + totalEarning + bonusWallet >=
     PurchaseTicketData?.ticket_price
   ) {
-    console.log("------->if")
     let remainingAmount = PurchaseTicketData?.ticket_price;
-
-
     const balanceUpdates = {};
     const updatedBalance = {};
 
     if (totalBalance >= remainingAmount) {
       balanceUpdates.total_balance = -remainingAmount;
       updatedBalance.total_balance = remainingAmount;
-      console.log("updatedBalance.total_balance",updatedBalance.total_balance)
       remainingAmount = 0;
     } else {
-      console.log("remaining amount ----- ",remainingAmount)
-      console.log("balanceUpdates.total_balance",balanceUpdates.total_balance,totalBalance)
       balanceUpdates.total_balance = -totalBalance;
       updatedBalance.total_balance = totalBalance;
-      console.log("updatedBalance.total_balance",updatedBalance.total_balance)
       remainingAmount -= totalBalance;
-      console.log("remainingAmount",remainingAmount)
     }
 
     if (remainingAmount > 0 && totalEarning > 0) {
-      console.log("totalEarning",totalEarning)
       if (totalEarning >= remainingAmount) {
-        console.log("remainingAmount",remainingAmount)
         balanceUpdates.total_earning = -remainingAmount;
         updatedBalance.total_earning = remainingAmount;
         remainingAmount = 0;
-        console.log("balanceUpdates.total_earning",balanceUpdates.total_earning)
       } else {
-        console.log(" balanceUpdates.total_earning", balanceUpdates.total_earning)
         balanceUpdates.total_earning = -totalEarning;
         updatedBalance.total_earning = totalEarning;
-        remainingAmount -= totalEarning;
-        console.log("remainingAmount",remainingAmount)   
+        remainingAmount -= totalEarning; 
        }
     }
 
     if (remainingAmount > 0 && bonusWallet > 0) {
-      console.log("bonusWallet",bonusWallet)
       if (bonusWallet >= remainingAmount) {
-        console.log("remainingAmount",remainingAmount)
         balanceUpdates.bonus_wallet = -remainingAmount;
         updatedBalance.bonus_wallet = remainingAmount;
         remainingAmount = 0;
-        console.log("balanceUpdates.bonus_wallet",balanceUpdates.bonus_wallet)
       } else {
-        console.log("balanceUpdates.bonus_wallet",balanceUpdates.bonus_wallet)
         balanceUpdates.bonus_wallet = -bonusWallet;
         updatedBalance.bonus_wallet = bonusWallet;
         remainingAmount -= bonusWallet;
-        console.log("remainingAmount",remainingAmount)   
       }
     }
 
@@ -434,7 +399,26 @@ module.exports.store = async function (req, res, next) {
     console.log("updatedBalance.total_balance",updatedBalance.total_earning)
     console.log("updatedBalance.total_balance",updatedBalance.bonus_wallet)
 
+    const walletData = new WalletSchema({
+      user_id: PurchaseTicketData?.user_id,
+      transaction_amount:updatedBalance.total_balance,
+      ticket_id: PurchaseTicketData?.ticket_id,
+      type: 0,
+      transaction_note: ConstantJs.debit_transaction_note,
+      transaction_id: PurchaseTicketData?.transaction_id,
+      status: ConstantJs.activeStatus,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
 
+    const bonus_wallet = new BonusWallet({
+      user_id: req?.body?.user_id,
+      gst_amount: updatedBalance.bonus_wallet,
+      type: 0,
+      note: "bonus wallet credit successfully",
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    })
 
 
     PurchaseTicketData.save(async (error, data) => {
@@ -448,6 +432,7 @@ module.exports.store = async function (req, res, next) {
       }
 
       walletData.save(async (error, data) => {
+        console.log("data",data)
         if (error) {
           return next(
             UtilJs.generateNormalOutput({
@@ -460,6 +445,7 @@ module.exports.store = async function (req, res, next) {
         bonus_wallet.save(async (error,data)=>{
           console.log("data",data)
           if (error) {
+            console.log("error",error)
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,

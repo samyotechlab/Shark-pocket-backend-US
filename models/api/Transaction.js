@@ -154,7 +154,8 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               };
               const transData = {
                 _id: transactionData.user_id,
-                gst_amount: transactionData.gst_amount
+                gst_amount: transactionData.gst_amount,
+                transaction_id:response.data.data.merchantTransactionId
               }
               const walletData = await WalletModel.userCredit(obj);
               await module.exports.updateBonusWallet(transData);
@@ -204,7 +205,7 @@ module.exports.bonusWallet = async function (req, res, next) {
   const { user_id, transaction_id, actual_amt, gst_amt } = req.body
   const bonus_wallet = BonusWallet({
     user_id: user_id,
-    transaction_id: transaction_id,
+    transaction_id: "",
     actual_amount: actual_amt,
     gst_amount: gst_amt,
     type: 1,
@@ -299,7 +300,7 @@ module.exports.updateBonusWallet = async function (req, res, next) {
     return new Promise(async function (resolve, reject) {
       await User.updateOne(
         { _id: req._id },
-        { $inc: { bonus_wallet: +Number(req.gst_amount) } }
+        { $inc: { bonus_wallet: +Number(req.gst_amount) },$set:{transaction_id:req.transaction_id} }
       );
       resolve(
         UtilJs.generateNormalOutput({

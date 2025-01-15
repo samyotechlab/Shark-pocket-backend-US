@@ -2,8 +2,8 @@ var mongoose = require('mongoose');
 
 const BonusWallet = mongoose.Schema({
     user_id: { type: mongoose.Schema.Types.ObjectId, required: false },
-    transaction_id: { type: mongoose.Schema.Types.ObjectId, required: false },
-    type: {type:Number,required:false},  // 1 debit and 0 credit
+    transaction_id: { type: String, required: false },
+    type: {type:Number,required:false},  
     actual_amount: { type: Number, required: false },
     gst_amount: { type: Number, required: false },
     note:{type:String,required:false},
