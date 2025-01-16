@@ -239,7 +239,9 @@ module.exports.verifyOtp = async function (req, res, next) {
 
 module.exports.verifyLogin=async function(req,res,next){
   const { userId, token } = req.body;
+  console.log("req.body",req.body)
   const userData = await this.getById(userId);
+  console.log("userData",userData)
   if (!userData || userData.token !== token) {
     return res.status(401).json({ status: 'fail', message: 'Invalid credentials' });
   }

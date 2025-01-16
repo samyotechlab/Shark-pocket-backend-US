@@ -58,9 +58,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       })
     );
   }
-
-
-
   try {
     const options = {
       method: "POST",
@@ -93,6 +90,14 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     const birthYear = userData.year_of_birth;
     const age = calculateAge(birthYear)
        console.log(age)
+       var token = jwt.sign(
+        {
+          user_id: user_id,
+        },
+        "secret",
+        { expiresIn: "30d" }
+      );
+      console.log("token",token)
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
@@ -103,6 +108,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         age:age,
         aadhaar:aadhaar_number,
         updated_at: moment.utc().valueOf(),
+        token:token
       };
       const userUpdateResult = await User.findOneAndUpdate(
         { _id: mongoose.Types.ObjectId(user_id) },
@@ -111,13 +117,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       );
 
       console.log("userUpdateResult",userUpdateResult)
-        var token = jwt.sign(
-          {
-            user_id: user_id,
-          },
-          "secret",
-          { expiresIn: "30d" }
-        );
+
 
       if (userUpdateResult) {
         return next(
