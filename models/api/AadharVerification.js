@@ -24,6 +24,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
     data: { aadhaar_number },
   };
   const response = await axios(options);
+  console.log("response================>",response)
   if (response) {
     return next(
       UtilJs.generateNormalOutput({
