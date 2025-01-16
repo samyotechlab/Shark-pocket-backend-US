@@ -26,6 +26,15 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const response = await axios(options);
   console.log("response================>",response.data)
   if (response) {
+    if(response.data.status === "INVALID"){
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "otp send successfully",
+          data: response.data,
+        })
+      );
+    }
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.successStatus,
@@ -34,7 +43,6 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       })
     );
   } else {
-    
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
