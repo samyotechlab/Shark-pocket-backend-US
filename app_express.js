@@ -52,15 +52,11 @@ module.exports = function (mongoose) {
 
 
   app.use(
-    cors({
-      origin: "*",
-      methods: "GET,POST,PUT,DELETE,",
-      credentials: true,
-    })
+    cors()
   );
 
   app.use(function (req, res, next) {
-    const allowedOrigins = ["*", "http://54.152.32.54:3000"];
+    const allowedOrigins = ["*"];
     req.headers.lng_code =
       req.headers.lang == undefined || req.headers.lang == ""
         ? "en"
