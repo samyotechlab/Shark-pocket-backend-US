@@ -171,7 +171,7 @@ module.exports.reject = async function (req, res, next) {
       if (data) {
         await User.updateOne(
           { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-          { $inc: { total_balance: +Number(WalletRequestData.amount) } }
+          { $inc: { total_earning: +Number(WalletRequestData.amount) } }
         );
         return next(
           UtilJs.generateNormalOutput({

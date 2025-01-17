@@ -74,7 +74,7 @@ router.post("/state/status", Auth.adminLogin, StateController.status);
 /*Contact*/
 const ContactController = require("../controllers/admin/ContactController.js");
 router.get("/contactUs", ContactController.index);
-
+router.get("/howToPlay", ContactController.howToPlay)
 /*TermsAndCondition*/
 const TermsAndConditionController = require("../controllers/admin/TermsAndConditionController.js");
 router.get("/termsAndCondition", TermsAndConditionController.index);
