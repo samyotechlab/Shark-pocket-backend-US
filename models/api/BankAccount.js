@@ -107,6 +107,7 @@ module.exports.getById = function (req, res, next) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+                row.minAmount = 50; 
                 resolve(row);
               });
             });

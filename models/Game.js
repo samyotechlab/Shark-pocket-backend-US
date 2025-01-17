@@ -11,7 +11,7 @@ const UploadHelper = require("../helpers/UploadHelper");
 const UtilJs = require("../helpers/Util.js");
 const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
-
+const NotificationModel = require("../models/Notification.js")
 const env = process.env;
 
 module.exports.getAllById = function (id) {
@@ -337,8 +337,19 @@ module.exports.endGame = async function (req, next) {
               })
             );
           });
+          const notificationReq = {
+            body: {
+              user_id: topUserGameScore.user_id,
+              title: "Congratulations!",
+              description: `You have won ${gameData.winning_cost} in the game.`,
+            },
+          };
+          await NotificationModel.store(notificationReq, res, next);
+
         }
       );
+
+
     } else {
       next(
         UtilJs.generateNormalOutput({
