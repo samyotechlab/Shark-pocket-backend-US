@@ -9,8 +9,8 @@ const GameSchema = mongoose.Schema({
     image_name: { type: String, required: false, default: "" },
     winning_cost: { type: Number, required: false, default: "" },
     enroll_cost: { type: Number, required: false, default: "" },
+    gameColor:{ type: String, required: false, default: "" },
     status: { type: Number, required: false },
-
 });
 
 module.exports = mongoose.model('Game', GameSchema);

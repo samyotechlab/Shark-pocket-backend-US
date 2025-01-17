@@ -29,6 +29,8 @@ module.exports.getAllById = function (id) {
 };
 
 module.exports.store = async function (req, res, next) {
+  const colors = ["yellow", "pink", "green","blue"];
+
   console.log("req.body", req.body);
   req.body.file_data = [
     {
@@ -56,6 +58,8 @@ module.exports.store = async function (req, res, next) {
     );
   }
   const today = moment().utc().valueOf();
+  const gameCount = await Game.countDocuments();
+  const gameColor = colors[gameCount % colors?.length];
   const gameData = new Game({
     title: _body.title,
     description: _body.description,
@@ -72,8 +76,10 @@ module.exports.store = async function (req, res, next) {
     winning_cost: _body.winning_cost,
     enroll_cost: _body.enroll_cost,
     status: ConstantJs.successStatus,
+    gameColor: gameColor,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
+  
   });
   console.log("respUpload.files", respUpload.files);
   gameData.image = respUpload.files?.image?.[0]?.filename || "";
@@ -98,6 +104,8 @@ module.exports.store = async function (req, res, next) {
     }
   });
 };
+
+
 module.exports.list = async function (req, res, next) {
   var s_data = {
     status: { $ne: 2 },
