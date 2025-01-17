@@ -14,7 +14,8 @@ module.exports.GetBonusData = async function (req, res, next) {
       gst_amount: 1,
       created_at: 1,
       updated_at: 1,
-      type: 1
+      type: 1,
+      transaction_id:1,
     };
     Bonuswallet.aggregate(
       [

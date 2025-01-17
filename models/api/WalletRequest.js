@@ -48,12 +48,12 @@ module.exports.store = async function (req, res, next) {
                     )
 
                     const tdsResult = await module.exports.tdsCalculation(req.body.user_id, WalletRequestData.amount);
-                       await WalletRequest.updateOne(
+                    await WalletRequest.updateOne(
                         { _id: mongoose.Types.ObjectId(data._id) },
                         {
-                         $set: {paying_amount:tdsResult.current_withdraw},
+                            $set: { paying_amount: tdsResult.current_withdraw },
                         },
-                        {new: true}
+                        { new: true }
                     )
 
                     return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.walletRequest.success') }))
@@ -163,10 +163,14 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
             );
         }
         const updateUser = await this.getById(user_id);
-        const total_deposit = updateUser.total_deposits.find(item => item.financialYear === financialYear)?.amount;
-        const total_withdraw = updateUser.total_withdraw.find(item => item.financialYear === financialYear)?.amount;
-        const opening_balance = updateUser.opening_balance.find(item => item.financialYear === financialYear)?.openingBalance;
-        const tds_deducted = updateUser.tds_deducted
+        console.log("updateUser", updateUser)
+        const total_deposit = updateUser.total_deposits.find(item => item.financialYear === financialYear)?.amount || 0;
+        const total_withdraw = updateUser.total_withdraw.find(item => item.financialYear === financialYear)?.amount || 0;
+        const opening_balance = updateUser.opening_balance.find(item => item.financialYear === financialYear)?.openingBalance || 0;
+
+        const tds_deducted = updateUser.tds_deducted || 0;
+
+        console.log("tds_deducted======>", tds_deducted)
 
         const taxable_amount = (withdraw_request + total_withdraw) - total_deposit - opening_balance
         let currentWithdraw;
@@ -205,6 +209,7 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
 }
 
 module.exports.showTdsCalculation = async function (req, res, next) {
+    console.log("withdraw_request",req.body.withdraw_request)
     try {
         const isValid = WalletRequestValidator.wallet(req.body);
         if (isValid.fails()) {
@@ -233,15 +238,16 @@ module.exports.showTdsCalculation = async function (req, res, next) {
             const total_tax = tds_tax - user.tds_deducted
             const currentWithdraw = withdraw_request - total_tax;
             data = {
-                withdraw_request:withdraw_request,
-                total_withdraw:totalWithdrawCurrentYear,
-                total_deposite : totalDepositeCurrentYear,
-                opening_balance:totalOpeningBalanceCurrentYear,
-                taxable_amount:taxable_amount,
-                tds_tax:tds_tax,
-                tds_deducted:user.tds_deducted,
-                total_tax:total_tax,
-                current_withdraw:currentWithdraw
+                withdraw_request: withdraw_request,
+                total_withdraw: totalWithdrawCurrentYear,
+                total_deposite: totalDepositeCurrentYear,
+                opening_balance: totalOpeningBalanceCurrentYear,
+                taxable_amount: taxable_amount,
+                tds_tax: tds_tax,
+                tds_deducted: user.tds_deducted,
+                total_tax: total_tax,
+                current_withdraw: currentWithdraw,
+                financialYear:financialYear
             }
 
             return next(
