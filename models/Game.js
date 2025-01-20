@@ -306,13 +306,15 @@ module.exports.endGame = async function (req, next) {
   console.log("End Game", req.body);
   try {
     const topUserGameScore = await GameScore.getTopScoreUser(req.body.game_id);
+    console.log("topUserGameScore",topUserGameScore)
     const gameData = await this.getAllById(req.body.game_id);
+    console.log("gameData",gameData)
     if (topUserGameScore) {
       Game.updateOne(
         { _id: req.body.game_id },
         { status: ConstantJs.endGame },
         async function (err, data) {
-          const winningsData = new Winnings({
+           const winningsData = new Winnings({
             user_id: topUserGameScore.user_id,
             game_id: topUserGameScore.game_id,
             winning_amount: gameData.winning_cost,
@@ -323,6 +325,7 @@ module.exports.endGame = async function (req, next) {
             created_at: moment().valueOf(),
           });
           winningsData.save(async function (error, data) {
+            console.log("data",data)
             if (error) {
               console.error("Error saving winnings data:", error);
               return next(
@@ -352,12 +355,9 @@ module.exports.endGame = async function (req, next) {
               description: `You have won ${gameData.winning_cost} in the game.`,
             },
           };
-          await NotificationModel.store(notificationReq, res, next);
-
+          await NotificationModel.store(notificationReq);
         }
       );
-
-
     } else {
       next(
         UtilJs.generateNormalOutput({

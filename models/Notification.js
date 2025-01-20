@@ -5,8 +5,9 @@ const CommonHelper = require("../helpers/CommonHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 
-module.exports.store = async function (req, res, next) {
-  const isValid = NotificationValidator.store(req.body);
+module.exports.store = async function (notificationReq) {
+  console.log("notificationReq",notificationReq)
+  const isValid = NotificationValidator.store(notificationReq.body);
   if (isValid.fails()) {
     return next(
       UtilJs.generateNormalOutput({
@@ -16,24 +17,25 @@ module.exports.store = async function (req, res, next) {
     );
   }
   const notificationData = new Notification({
-    user_id: req.body.user_id,
-    title: req.body.title,
-    description: req.body.description,
+    user_id: notificationReq.body.user_id,
+    title: notificationReq.body.title,
+    description: notificationReq.body.description,
     type: ConstantJs.oneToOne,
     status: ConstantJs.activeStatus,
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
   notificationData.save(function (error, data) {
+    console.log("data",data)
     if (error) {
-      return next(
+      return (
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
           message: trans.lang("message.something_went_wrong"),
         })
       );
     } else {
-      return next(
+      return (
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
           message: trans.lang("message.notification.add_success"),
