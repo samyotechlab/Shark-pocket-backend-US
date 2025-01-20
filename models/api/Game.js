@@ -65,7 +65,7 @@ module.exports.gameList = async function (req, res, next) {
 
 module.exports.list = async function (req, res, next) {
   try {
-    // Step 1: Fetch the Game data
+
     var game_s_data = {
       status: { $nin: [2, 4] },
     };
@@ -79,16 +79,20 @@ module.exports.list = async function (req, res, next) {
       image: "$image",
       end_date: "$end_date",
       status: "$status",
+      gameColor:"$gameColor",
       created_at: "$created_at",
       updated_at: "$updated_at",
+
     };
     let gameData = await Game.aggregate([
       { $match: game_s_data },
       { $sort: { _id: -1 } },
       { $project: game_project },
     ]);
+
+
     let gameTotal = gameData.length;
-    // Step 2: Fetch the user's active tickets
+
     let page =
       req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
     let perPage = locals.pages;
@@ -106,6 +110,7 @@ module.exports.list = async function (req, res, next) {
       game_description: "$game.description",
       game_start_date: "$game.start_date",
       game_end_date: "$game.end_date",
+      gameColor : "$game.gameColor"
     };
     let ticketData = await PurchaseTicket.aggregate([
       {
@@ -163,7 +168,7 @@ module.exports.list = async function (req, res, next) {
         })
       );
     }
-    // Process Ticket Data
+
     if (ticketData.length > 0) {
       await Promise.all(
         ticketData.map(async (row) => {
@@ -180,7 +185,7 @@ module.exports.list = async function (req, res, next) {
         })
       );
     }
-    // Process Banner Data
+
     if (bannerData.length > 0) {
       await Promise.all(
         bannerData.map(async (row) => {
@@ -193,7 +198,7 @@ module.exports.list = async function (req, res, next) {
         })
       );
     }
-    // Step 4: Combine results and send response
+
     return next({
       status: 1,
       message: trans.lang("message.loaded_success"),
