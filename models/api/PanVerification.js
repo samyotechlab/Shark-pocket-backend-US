@@ -28,9 +28,16 @@ module.exports.PanVerifications = async function (req, res, next) {
   };
   const response = await axios(options);
   if (response) {
-    console.log("response.data", response.data);
+    console.log("response.data", response?.data);
 
     if (response.data?.valid === true) {
+
+      if (response?.data?.registered_name?.toLowerCase() !== name?.toLowerCase() ) {
+        return res.json({
+          status: ConstantJs.failStatus,
+          message: "Details provided does not match with PAN card details",
+        });
+      }
       const panData = new PanDetails({
         user_id,
         row_data: response.data,
