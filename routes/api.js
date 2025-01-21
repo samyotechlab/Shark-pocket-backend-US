@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middleware/Auth");
+const decryptMiddleware = require("../middleware/DecryptMiddleware.js");
 
 // /* Authentication */
 const AuthController = require("../controllers/api/AuthController");
@@ -56,7 +57,8 @@ router.post(
 );
 router.post(
   "/wallet/transactionDepositeDetails/:transaction_id",
-  Auth.userLogin,
+  // Auth.userLogin,
+  decryptMiddleware,
   WalletController.transactionDepositeDetails
 );
 
