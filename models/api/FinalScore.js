@@ -5,6 +5,7 @@ const UtilJs = require("../../helpers/Util.js");
 
 module.exports.finalscore = async function (req, res, next) {
   const { number, superNumber, game_id, ticket_id, user_id } = req.body;
+  console.log("req.decryptedData---->",req?.decryptedData) 
   console.log("req.body --->", req.body);
 
   if (!number || !user_id || !ticket_id || !game_id || !superNumber) {

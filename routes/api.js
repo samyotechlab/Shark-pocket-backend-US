@@ -205,7 +205,7 @@ router.get("/getGameRules/list", GameRuleController.list);
 
 /*Final Score */
 const FinalScoreController = require("../controllers/api/FinalScoreController");
-router.post("/finalScore", FinalScoreController.finalscore);
+router.post("/finalScore", decryptMiddleware,FinalScoreController.finalscore);
 
 /* Tax Invoice*/
 const TaxInvoiceController = require("../controllers/api/TaxInvoice.js");
