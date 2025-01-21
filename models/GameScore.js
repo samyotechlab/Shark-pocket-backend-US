@@ -623,12 +623,10 @@ module.exports.getTopScoreUser = function (game_id) {
     FinalScore.aggregate(
       [{ $match: s_data }, { $sort: { score: -1 } }, { $project: project }],
       async function (err, data) {
-        console.log("gdgcdy", data);
         if (err) {
           return reject(err);
         }
         if (data && data.length > 0) {
-          console.log("data", data);
           // Transform the dates in the data
           data.forEach((row) => {
             row.created_at = moment(row.created_at).format("DD-MM-YYYY");

@@ -21,6 +21,7 @@ module.exports.gameList = async function (req, res, next) {
     image: "$image",
     end_date: "$end_date",
     status: "$status",
+    gameColor:"$gameColor",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
