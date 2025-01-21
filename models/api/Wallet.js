@@ -432,13 +432,16 @@ module.exports.transactionDetails = async function (_id, next) {
     );
   }
 };
+
 module.exports.transactionDepositeDetails = async function (req,res, next) {
-  const { user_id } = req.body;
-  const {transaction_id} =req.params
+  console.log("transactionDepositeDetails",req)
+  console.log("req.decryptedData--->",req.decryptedData)
 
+  const user_id = req.decryptedData
+  const {transaction_id} = req.params
 
+  console.log("req",req.body)
   console.log("s_data", transaction_id);
-
   try {
     const project = {
       transaction_id: 1,

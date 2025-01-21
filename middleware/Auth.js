@@ -30,8 +30,7 @@ function response(req, res) {
     return res.status(401).json({ status: 2, message: 'failed' });
 }
 
-module.exports.userLogin = function(req, res, next) {
-    
+module.exports.userLogin = function(req, res, next) {    
     try {
         const decoded = jwt.verify(req.headers.token, 'secret');
         req.tokendata = decoded;

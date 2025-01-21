@@ -4,6 +4,7 @@ const CryptoJS = require('crypto-js');
 const decryptMiddleware = (req, res, next) => {
 
     const { encryptedData } = req.body;
+    
 
   // Securely retrieve these values
   const mobileNumber = "1234567890";
@@ -18,8 +19,7 @@ const decryptMiddleware = (req, res, next) => {
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
 
     req.decryptedData = decryptedData;
-    console.log("decryptedData", decryptedData);
-    next();
+     next();
   } catch (error) {
     res.status(500).send({ error: "Decryption failed." });
   }
