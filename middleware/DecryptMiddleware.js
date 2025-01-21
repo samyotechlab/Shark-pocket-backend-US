@@ -1,28 +1,29 @@
-const { generateKey } = require('../helpers/Util');
-const CryptoJS = require('crypto-js');
+const { generateKey } = require("../helpers/Util");
+const CryptoJS = require("crypto-js");
+const User = require("../models/schemas/User");
+const mongoose = require("mongoose");
 
-const decryptMiddleware = (req, res, next) => {
+const decryptMiddleware = async (req, res, next) => {
+  const { encryptedData, user_id } = req.body;
 
-    const { encryptedData } = req.body;
-    
+  const userData = await User.findOne({
+    _id: mongoose.Types.ObjectId(user_id),
+  });
 
-  // Securely retrieve these values
-  const mobileNumber = "1234567890";
-  const username = "johnDoe";
-  const aadharNumber = "123456789012";
-  const userId = "9876543210";
-
-  const key = generateKey(mobileNumber, username, aadharNumber, userId);
-
+  const key = generateKey(
+    userData?.mobile,
+    userData?.name,
+    String(userData?.aadhaar),
+    String(userData?._id)
+  );
   try {
     const bytes = CryptoJS.AES.decrypt(encryptedData, key);
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
-
     req.decryptedData = decryptedData;
-     next();
+    next();
   } catch (error) {
     res.status(500).send({ error: "Decryption failed." });
   }
 };
 
-  module.exports = decryptMiddleware;
+module.exports = decryptMiddleware;
