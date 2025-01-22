@@ -3,7 +3,7 @@ const { data } = require("node-env-file");
 const UserValidator = require("../models/validators/UserValidator");
 const CommonHelper = require("../helpers/CommonHelper");
 const ConstantJs = require("../helpers/Constant.js");
-
+const CryptoJS = require("crypto-js");
 module.exports.generateNormalOutput = (body) => {
   return body;
 };
@@ -70,6 +70,12 @@ module.exports.generateKey = (mobileNumber, username, aadharNumber, userId) => {
   }
 
   return key;
+};
+
+module.exports.encryptData =  (key, data) => {
+  const dataString = JSON.stringify(data);
+  const encrypted =  CryptoJS.AES.encrypt(dataString, key).toString();
+  return encrypted;
 };
 
 // module.exports.logIn =(data,err)=>{

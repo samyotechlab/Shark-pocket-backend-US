@@ -245,11 +245,14 @@ module.exports.verifyLogin=async function(req,res,next){
   if (!userData || userData.token !== token) {
     return res.status(401).json({ status: 'fail', message: 'Invalid credentials' });
   }
+ const key=UtilJs.generateKey(userData.mobile,userData.name,String(userData.aadhaar),String(userData._id))
+ const encryptData = UtilJs.encryptData(key,userData);
+
   return next(
     UtilJs.returnJson({
       status: ConstantJs.successStatus,
       message: trans.lang("message.user.login_verify_success"),
-      data: userData,
+      data: encryptData,
       token: token,
     })
   );
