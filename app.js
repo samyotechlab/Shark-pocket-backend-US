@@ -51,9 +51,9 @@ const connectDB = async (DATABASE_URL) => {
   }
 };
 connectDB(process.env.DATABASE_URL)
-mongoose.set("useCreateIndex", true);
-mongoose.set("debug", false);
-mongoose.set("useFindAndModify", false);
+// mongoose.set("useCreateIndex", true);
+// mongoose.set("debug", false);
+// mongoose.set("useFindAndModify", false);
 
 const admin = require("./routes/admin.js");
 app.use("/", admin);
@@ -67,9 +67,9 @@ app.use("/phonePay", phonePay);
 
 app.set("view engine", "ejs");
 
-const httpServer = http.createServer(app);
+// const httpServer = http.createServer(app);
 
-httpServer.listen(process.env.PORT, function (err) {
+app.listen(process.env.PORT, function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
 });
