@@ -434,10 +434,8 @@ module.exports.transactionDetails = async function (_id, next) {
 };
 
 module.exports.transactionDepositeDetails = async function (req,res, next) {
-  console.log("transactionDepositeDetails",req)
-  console.log("req.decryptedData--->",req.decryptedData)
-
-  const user_id = req.decryptedData
+  const data = JSON.parse(req?.decryptedData)
+  const user_id = data
   const {transaction_id} = req.params
 
   console.log("req",req.body)

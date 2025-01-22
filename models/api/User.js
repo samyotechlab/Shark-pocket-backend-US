@@ -479,7 +479,6 @@ module.exports.generatePin = async function (req, res, next) {
 };
 
 module.exports.getDetails = function (req, res, next) {
-  console.log("getDetails")
   var s_data = { _id: mongoose.Types.ObjectId(req.body.user_id) };
   var project = {
     _id: "$_id",
@@ -499,6 +498,7 @@ module.exports.getDetails = function (req, res, next) {
     wallet: "$wallet",
     status: "$status",
     avatar: "$avatar",
+    aadhaar:"$aadhaar",
     created_at: "$created_at",
     created_by: "$created_by",
     updated_at: "$updated_at",

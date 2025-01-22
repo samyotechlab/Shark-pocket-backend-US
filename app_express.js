@@ -49,11 +49,8 @@ module.exports = function (mongoose) {
   };
   app.use(session(session_obj));
 
-
-
-  app.use(
-    cors()
-  );
+  // CORS Middleware
+app.use(cors());
 
   app.use(function (req, res, next) {
     const allowedOrigins = ["*"];
@@ -68,20 +65,14 @@ module.exports = function (mongoose) {
     if (allowedOrigins.includes(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
     }
-    // Website you wish to allow to connect
-
-    // Request methods you wish to allow
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
 
-    // Request headers you wish to allow
     if (req.method === "OPTIONS")
       res.setHeader(
         "Access-Control-Allow-Headers",
         "X-Requested-With,content-type,Authorization"
       );
 
-    // Set to true if you need the website to include cookies in the requests sent
-    // to the API (e.g. in case you use sessions)
     res.setHeader("Access-Control-Allow-Credentials", true);
     next();
   });

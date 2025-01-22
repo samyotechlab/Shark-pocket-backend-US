@@ -191,7 +191,7 @@ router.post(
 
 /*Transactions*/
 const TransactionController = require("../controllers/api/TransactionController.js");
-router.post("/transaction/store", TransactionController.store);
+router.post("/transaction/store",decryptMiddleware, TransactionController.store);
 router.post("/checkPaymentStatus", TransactionController.checkPaymentStatus);
 router.post("/bonus_wallet", TransactionController.bonusWallet);
 

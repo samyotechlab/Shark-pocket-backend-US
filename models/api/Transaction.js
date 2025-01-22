@@ -24,7 +24,10 @@ module.exports.getDataByMerchantTransactioId = async (
 };
 
 module.exports.store = async function (req, res, next) {
-  const { transaction_amount } = req.body;
+  // const { transaction_amount } = req.body;
+  console.log("req?.decryptedData",req?.decryptedData)
+  const transaction_amount = JSON.parse(req?.decryptedData)
+  console.log("transaction_amount",transaction_amount)
   const actual_amt = (transaction_amount * 100) / 128;
   const gst_amt = transaction_amount - actual_amt;
   const transactionId = CommonHelper.generateCustomId();
@@ -50,7 +53,6 @@ module.exports.store = async function (req, res, next) {
 
   let base64String = bufferObj.toString("base64");
 
-  console.log(base64String);
   let string = base64String + "/pg/v1/pay" + saltKey;
 
   let sha256_val = sha256(string);
