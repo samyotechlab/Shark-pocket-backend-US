@@ -51,9 +51,9 @@ const connectDB = async (DATABASE_URL) => {
   }
 };
 connectDB(process.env.DATABASE_URL)
-// mongoose.set("useCreateIndex", true);
-// mongoose.set("debug", false);
-// mongoose.set("useFindAndModify", false);
+mongoose.set("useCreateIndex", true);
+mongoose.set("debug", false);
+mongoose.set("useFindAndModify", false);
 
 const admin = require("./routes/admin.js");
 app.use("/", admin);
