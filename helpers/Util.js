@@ -57,6 +57,7 @@ module.exports.generateOutput = (data, err, total) => {
 };
 
 module.exports.generateKey = (mobileNumber, username, aadharNumber, userId) => {
+  
   const mobileStart = mobileNumber.slice(0, 4);
   const mobileEnd = mobileNumber.slice(-4);
   const usernamePart = username.slice(0, 3);

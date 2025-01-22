@@ -4,21 +4,28 @@ const User = require("../models/schemas/User");
 const mongoose = require("mongoose");
 
 const decryptMiddleware = async (req, res, next) => {
+
   const { encryptedData, user_id } = req.body;
+
+  console.log("encryptedData",encryptedData)
+  console.log("user_id",user_id)
 
   const userData = await User.findOne({
     _id: mongoose.Types.ObjectId(user_id),
   });
 
+  console.log
   const key = generateKey(
     userData?.mobile,
     userData?.name,
     String(userData?.aadhaar),
     String(userData?._id)
   );
+
   try {
     const bytes = CryptoJS.AES.decrypt(encryptedData, key);
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
+    console.log("decryptedData",decryptedData)
     req.decryptedData = decryptedData;
     next();
   } catch (error) {

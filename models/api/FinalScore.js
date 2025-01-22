@@ -4,11 +4,15 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 
 module.exports.finalscore = async function (req, res, next) {
-  const { number, superNumber, game_id, ticket_id, user_id } = req.body;
   console.log("req.decryptedData---->",req?.decryptedData) 
-  console.log("req.body --->", req.body);
+  const data = JSON.parse(req?.decryptedData)
 
-  if (!number || !user_id || !ticket_id || !game_id || !superNumber) {
+  const game_id = data.game_id
+  const ticket_id = data.ticket_id
+  const user_id = data.user_id
+
+
+  if (!data.defaultNumberStringData || !data.user_id || !data.ticket_id || !data.game_id || !data.superNumber) {
     return res
       .status(400)
       .json({ error: "All required fields must be provided" });
@@ -23,7 +27,7 @@ module.exports.finalscore = async function (req, res, next) {
     bonusPoint,
   } = numberSelection;
 
-  const digits = String(number).split(",").map(Number);
+  const digits = String(data.defaultNumberStringData).split(",").map(Number);
 
   // Initialize counters
   const counts = {
@@ -49,25 +53,23 @@ module.exports.finalscore = async function (req, res, next) {
     const strNum = String(num);
     const len = strNum.length;
 
-    // Odd number processing
     if (num % 2 !== 0) {
       if (len === 1) counts.odd.oneDigit++;
       else if (len === 2) counts.odd.twoDigit++;
       else if (len === 3) counts.odd.threeDigit++;
       else if (len === 4) counts.odd.fourDigit++;
 
-      // Check super number match
-      if (len > 1 && parseInt(strNum.slice(-1)) == superNumber) {
+      if (len > 1 && parseInt(strNum.slice(-1)) == data.superNumber) {
         counts.superMatch++;
         matchingSuperNumbers.push(num);
       }
-      // Prime number check
+
       if (isPrime(num)) {
         counts.prime++;
         primeNumbers.push(num);
       }
     }
-    // Even number processing
+
     else {
       if (len === 1) counts.even.oneDigit++;
       else if (len === 2) counts.even.twoDigit++;
@@ -116,7 +118,7 @@ module.exports.finalscore = async function (req, res, next) {
   const superNumberScore = counts.superMatch * superNumberData.points;
   const primeScore = counts.prime * bonusPoint.primeNumberPoints;
 
-  const superNumberMatches = digits.filter((number) => number == superNumber);
+  const superNumberMatches = digits.filter((number) => number == data.superNumber);
   if (superNumberMatches.length > 0) {
     superNumberMatche = counts.superMatch * superNumberData.points;
   }

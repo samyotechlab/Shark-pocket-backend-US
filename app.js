@@ -67,9 +67,9 @@ app.use("/phonePay", phonePay);
 
 app.set("view engine", "ejs");
 
-const httpServer = http.createServer(app);
+// const httpServer = http.createServer(app);
 
-httpServer.listen(process.env.PORT, function (err) {
+app.listen(process.env.PORT, function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
 });
