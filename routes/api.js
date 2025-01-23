@@ -146,6 +146,7 @@ const WalletRequestController = require("../controllers/api/WalletRequestControl
 router.post(
   "/wallet_request/store",
   Auth.userLogin,
+  decryptMiddleware,
   WalletRequestController.store
 );
 router.post(

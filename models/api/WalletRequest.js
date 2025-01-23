@@ -19,18 +19,20 @@ module.exports.getById = async function (id) {
 
 
 module.exports.store = async function (req, res, next) {
-    const isValid = WalletRequestValidator.store(req.body);
+    const data = JSON.parse(req?.decryptedData)
+    console.log("data=======>",data.amount)
+    const isValid = WalletRequestValidator.store(data);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
     const WalletRequestData = new WalletRequest({
-        user_id: req.body.user_id,
-        amount: req.body.amount,
+        user_id: data.user_id,
+        amount: data.amount,
         paying_amount: 0,
         status: ConstantJs.walletRequestedPending,
         created_at: moment.utc().valueOf(),
     });
-    const user = await this.getById(req.body.user_id);
+    const user = await this.getById(data.user_id);
     if (user) {
         if (user.total_earning >= WalletRequestData.amount) {
             WalletRequestData.save(async function (error, data) {
@@ -47,7 +49,7 @@ module.exports.store = async function (req, res, next) {
                         { upsert: true }
                     )
 
-                    const tdsResult = await module.exports.tdsCalculation(req.body.user_id, WalletRequestData.amount);
+                    const tdsResult = await module.exports.tdsCalculation(data.user_id, WalletRequestData.amount);
                     await WalletRequest.updateOne(
                         { _id: mongoose.Types.ObjectId(data._id) },
                         {
