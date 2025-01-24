@@ -32,7 +32,7 @@ module.exports.PanVerifications = async function (req, res, next) {
 
     if (response.data?.valid === true) {
 
-      if (response?.data?.registered_name?.toLowerCase() !== name?.toLowerCase() ) {
+      if (response?.data?.registered_name?.toLowerCase()?.trim() !== name?.toLowerCase()?.trim()) {
         return res.json({
           status: ConstantJs.failStatus,
           message: "Details provided does not match with PAN card details",

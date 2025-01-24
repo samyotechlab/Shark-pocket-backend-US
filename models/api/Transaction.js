@@ -24,7 +24,6 @@ module.exports.getDataByMerchantTransactioId = async (
 };
 
 module.exports.store = async function (req, res, next) {
-  // const { transaction_amount } = req.body;
   console.log("req?.decryptedData",req?.decryptedData)
   const transaction_amount = JSON.parse(req?.decryptedData)
   console.log("transaction_amount",transaction_amount)
@@ -63,7 +62,7 @@ module.exports.store = async function (req, res, next) {
     transaction_id: "",
     merchant_transaction_id: transactionId,
     user_id: req.body.user_id,
-    transaction_amount: req.body.transaction_amount,
+    transaction_amount: transaction_amount,
     actual_amount: actual_amt,
     gst_amount: gst_amt,
     transaction_note: ConstantJs.credit_transaction_note,
