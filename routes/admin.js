@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middleware/Auth");
-
+const { staticKeyDecryptionMiddleWare } = require("../middleware/DecryptMiddleware.js");
 /* Authentication */
 const AuthController = require("../controllers/admin/AuthController");
 router.post("/login", AuthController.login);
@@ -15,7 +15,7 @@ router.post("/game/delete", Auth.adminLogin, GamesController.delete);
 router.post("/game/update", Auth.adminLogin, GamesController.update);
 router.get("/game/byId/:_id", Auth.adminLogin, GamesController.getById);
 router.post("/game/status", Auth.adminLogin, GamesController.status);
-router.post("/game/endGame", Auth.adminLogin, GamesController.endGame);
+router.post("/game/endGame", Auth.adminLogin,staticKeyDecryptionMiddleWare, GamesController.endGame);
 
 /* User */
 const UserController = require("../controllers/admin/UserController.js");
@@ -235,6 +235,7 @@ router.post("/bonusPoint/:id", GameRuleController.storeBonusPoint);
 router.post("/playerRanking/:id", GameRuleController.storePlayerRanking);
 
 const TaxInvoiceController = require("../controllers/admin/TaxInvoiceController.js");
+
 router.get("/taxInvoice/list", Auth.userLogin, TaxInvoiceController.list);
 router.post("/download/:id", Auth.userLogin, TaxInvoiceController.generatePdf);
 router.get(

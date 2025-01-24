@@ -55,6 +55,7 @@ module.exports.list = async function (req, res, next) {
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
+        console.log("data",data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
