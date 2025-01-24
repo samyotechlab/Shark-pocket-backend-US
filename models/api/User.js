@@ -494,6 +494,7 @@ module.exports.getDetails = function (req, res, next) {
     is_aadhar_verified: "$is_aadhar_verified",
     is_pan_verified: "$is_pan_verified",
     is_account_verified: "$is_account_verified",
+    is_valid_state:"$is_valid_state",
     is_verified: "$is_verified",
     total_balance: "$total_balance",
     total_earning: "$total_earning",
