@@ -9,6 +9,7 @@ const UtilJs = require("../../helpers/Util.js");
 const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const jwt = require("jsonwebtoken");
+const State = require("../schemas/State.js");
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   console.log("hello", req.body.aadhaar_number);
@@ -107,11 +108,19 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         { expiresIn: "30d" }
       );
       console.log("token",token)
+      const stateName = userData.split_address.state;
+      const state = await State.findOne({ name: stateName });
+      console.log("state--->",state)
+      let is_valid_state = 0;
+      if (state && state.status !== 0) {
+        is_valid_state = 1;
+      }
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
         yob: userData.year_of_birth,
         is_aadhar_verified: 1,
+        is_valid_state: is_valid_state,
         state:userData.split_address.state,
         gender: userData.gender,
         age:age,

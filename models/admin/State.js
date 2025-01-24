@@ -5,9 +5,9 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 
 module.exports.list = async function (req, res, next) {
-  var s_data = {
-    status: { $ne: 0 },
-  };
+  // var s_data = {
+  //   status: { $ne: 0 },
+  // };
   var project = {
     _id: "$_id",
     longitude: "$longitude",
@@ -16,10 +16,12 @@ module.exports.list = async function (req, res, next) {
     name: "$name",
   };
   State.aggregate(
-    [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
+    [
+      // { $match: s_data }, 
+      { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
       let total = await State.aggregate([
-        { $match: s_data },
+        // { $match: s_data },
         { $project: project },
       ]);
       total = total ? total.length : 0;
@@ -53,6 +55,7 @@ module.exports.list = async function (req, res, next) {
 
 module.exports.status = async function (req, next) {
   console.log("request body ", req.body);
+
   State.updateOne(
     { _id: req.body._id },
     { status: req.body.status },
@@ -60,4 +63,5 @@ module.exports.status = async function (req, next) {
       return next(UtilJs.changeStatus(err));
     }
   );
+
 };
