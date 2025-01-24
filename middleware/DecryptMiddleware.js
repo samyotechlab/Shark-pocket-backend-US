@@ -14,7 +14,6 @@ const decryptMiddleware = async (req, res, next) => {
     _id: mongoose.Types.ObjectId(user_id),
   });
 
-  console.log
   const key = generateKey(
     userData?.mobile,
     userData?.name,
@@ -34,3 +33,21 @@ const decryptMiddleware = async (req, res, next) => {
 };
 
 module.exports = decryptMiddleware;
+
+module.exports.staticKeyDecryptionMiddleWare = async (req, res, next) => { 
+  const { encryptedData } = req.body;
+
+  console.log("encryptedData",encryptedData)
+
+  const key =process.env.API_SECRET_KEY
+  try {
+    const bytes = CryptoJS.AES.decrypt(encryptedData, key);
+    const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
+    console.log("decryptedData",decryptedData)
+    req.decryptedData = decryptedData;
+    next();
+  } catch (error) {
+    res.status(500).send({ error: "Decryption failed." });
+  }
+
+}
