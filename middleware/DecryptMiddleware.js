@@ -36,10 +36,8 @@ module.exports = decryptMiddleware;
 
 module.exports.staticKeyDecryptionMiddleWare = async (req, res, next) => { 
   const { encryptedData } = req.body;
-
-  console.log("encryptedData",encryptedData)
-
   const key =process.env.API_SECRET_KEY
+  console.log("key=====>",encryptedData)
   try {
     const bytes = CryptoJS.AES.decrypt(encryptedData, key);
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
@@ -49,5 +47,4 @@ module.exports.staticKeyDecryptionMiddleWare = async (req, res, next) => {
   } catch (error) {
     res.status(500).send({ error: "Decryption failed." });
   }
-
 }

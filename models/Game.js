@@ -303,15 +303,15 @@ module.exports.status = async function (req, next) {
 };
 
 module.exports.endGame = async function (req, next) {
-  console.log("End Game", req.body);
+  const id = JSON.parse(req.decryptedData)
   try {
-    const topUserGameScore = await GameScore.getTopScoreUser(req.body.game_id);
+    const topUserGameScore = await GameScore.getTopScoreUser(id);
     console.log("topUserGameScore",topUserGameScore)
-    const gameData = await this.getAllById(req.body.game_id);
+    const gameData = await this.getAllById(id);
     console.log("gameData",gameData)
     if (topUserGameScore) {
       Game.updateOne(
-        { _id: req.body.game_id },
+        { _id: id },
         { status: ConstantJs.endGame },
         async function (err, data) {
            const winningsData = new Winnings({
