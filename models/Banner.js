@@ -22,9 +22,13 @@ module.exports.store = async function (req, res, next) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
   const _body = respUpload.body;
+  const { isClickable, sourceUrl } = req.body;
+
   console.log("------>", _body);
   const bannerData = new Banner({
     status: ConstantJs.successStatus,
+    isClickable: isClickable || false,
+    sourceUrl: sourceUrl || "",
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   });
