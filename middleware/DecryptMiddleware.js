@@ -20,7 +20,6 @@ const decryptMiddleware = async (req, res, next) => {
     String(userData?.aadhaar),
     String(userData?._id)
   );
-
   try {
     const bytes = CryptoJS.AES.decrypt(encryptedData, key);
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
