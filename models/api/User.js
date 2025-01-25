@@ -69,7 +69,7 @@ module.exports.sendOtp = async function (req, res, next) {
     );
     if (data && data !== 0 && data !== "") {
       const msg = `${otp} is your OTP to change password, Don't share to anyone, Thank You. <#> SharkPocket : L7ho4qxpKr6`
-      ;
+        ;
       await SmsHelper.sendSms(req.body.mobile, msg, otp);
       return next(
         UtilJs.generateNormalOutput({
@@ -199,7 +199,7 @@ module.exports.verifyOtp = async function (req, res, next) {
     });
   }
   let userData = await self.getById(req.body.user_id);
-  console.log("userData",userData)
+  console.log("userData", userData)
   var token = jwt.sign(
     {
       user_id: req.body.user_id,
@@ -210,9 +210,10 @@ module.exports.verifyOtp = async function (req, res, next) {
   if (userData.otp == req.body.otp) {
     User.updateOne(
       { _id: req.body.user_id },
-      { is_mobile_verified: 1,
+      {
+        is_mobile_verified: 1,
         token: token,
-       },
+      },
       async function (err) {
         let userData = await self.getById(req.body.user_id);
         return next(
@@ -237,16 +238,17 @@ module.exports.verifyOtp = async function (req, res, next) {
 };
 
 
-module.exports.verifyLogin=async function(req,res,next){
+module.exports.verifyLogin = async function (req, res, next) {
   const { userId, token } = req.body;
-  console.log("req.body",req.body)
+  console.log("req.body", req.body)
   const userData = await this.getById(userId);
-  console.log("userData",userData)
+  console.log("userData", userData)
   if (!userData || userData.token !== token) {
     return res.status(401).json({ status: 'fail', message: 'Invalid credentials' });
   }
- const key=UtilJs.generateKey(userData.mobile,userData.name,String(userData.aadhaar),String(userData._id))
- const encryptData = UtilJs.encryptData(key,userData);
+  //  const key=UtilJs.generateKey(userData.mobile,userData.name,String(userData.aadhaar),String(userData._id))
+  const key = process.env.API_SECRET_KEY
+  const encryptData = UtilJs.encryptData(key, userData);
 
   return next(
     UtilJs.returnJson({
@@ -331,54 +333,54 @@ module.exports.signUp = async function (req, res, next) {
     );
   }
 };
- module.exports.loginByPhoneNumber = async function (req, res, next) {
-  console.log("req.body",req.body)
-    const isExistsUser = await this.getByMobile(req.body.phoneNumber);
-    console.log("isExistsUser", isExistsUser);
+module.exports.loginByPhoneNumber = async function (req, res, next) {
+  console.log("req.body", req.body)
+  const isExistsUser = await this.getByMobile(req.body.phoneNumber);
+  console.log("isExistsUser", isExistsUser);
 
-    if (!isExistsUser) {
-        var otp = await CommonHelper.generateOTP()
-        const mobile = (String(req.body.phoneNumber))
-        const userObjData = new User({
-            mobile: mobile,
-            otp: otp,
-            created_at: moment.utc().valueOf(),
-            updated_at: moment.utc().valueOf(),
-            status: ConstantJs.successStatus,
-            pin: ConstantJs.failStatus,
-            is_mobile_verified: ConstantJs.failStatus,
-            is_verified: ConstantJs.failStatus,
-            total_balance: ConstantJs.failStatus,
-            total_earning: ConstantJs.failStatus,
-            wallet: ConstantJs.failStatus,
-        });
-        userObjData.save(async function (error, respData) {
-            if (error) {
-                return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
+  if (!isExistsUser) {
+    var otp = await CommonHelper.generateOTP()
+    const mobile = (String(req.body.phoneNumber))
+    const userObjData = new User({
+      mobile: mobile,
+      otp: otp,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+      status: ConstantJs.successStatus,
+      pin: ConstantJs.failStatus,
+      is_mobile_verified: ConstantJs.failStatus,
+      is_verified: ConstantJs.failStatus,
+      total_balance: ConstantJs.failStatus,
+      total_earning: ConstantJs.failStatus,
+      wallet: ConstantJs.failStatus,
+    });
+    userObjData.save(async function (error, respData) {
+      if (error) {
+        return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
 
-            } else {    
-                const msg = `${otp} is your OTP to login with Shark Pocket, Thank You. <#> SharkPocket : L7ho4qxpKr6`;
-                await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
-                return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: respData._id, mobile: respData.mobile, otp: respData.otp } }))
-            }
-        });
-    } else {
-      var otp = await CommonHelper.generateOTP();
-      const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.<#> SharkPocket : L7ho4qxpKr6`;
-      await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
-      await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
-      return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp } }));
-    }
+      } else {
+        const msg = `${otp} is your OTP to login with Shark Pocket, Thank You. <#> SharkPocket : L7ho4qxpKr6`;
+        await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
+        return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: respData._id, mobile: respData.mobile, otp: respData.otp } }))
+      }
+    });
+  } else {
+    var otp = await CommonHelper.generateOTP();
+    const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.<#> SharkPocket : L7ho4qxpKr6`;
+    await SmsHelper.sendSms(req.body.phoneNumber, msg, otp);
+    await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
+    return next(UtilJs.returnJson({ status: ConstantJs.successStatus, message: trans.lang('message.loaded_success'), data: { user_id: isExistsUser._id, mobile: isExistsUser.mobile, otp: otp } }));
+  }
 };
 
 module.exports.profileUpdate = async function (req, res, next) {
-  const {userData} = req.body
+  const { userData } = req.body
   try {
-    console.log("req.body ========= >",userData.mobile)
+    console.log("req.body ========= >", userData.mobile)
     const user_data = {
       user_id: userData.user_id,
       mobile: userData.mobile || "",
-      email : userData.email ||"",
+      email: userData.email || "",
       updated_at: moment.utc().valueOf(),
     };
 
@@ -391,7 +393,7 @@ module.exports.profileUpdate = async function (req, res, next) {
       data: userUpdateData,
     });
   } catch (error) {
-    console.log("error",error)
+    console.log("error", error)
     return next({ status: 0, message: error.message });
   }
 };
@@ -494,15 +496,15 @@ module.exports.getDetails = function (req, res, next) {
     is_aadhar_verified: "$is_aadhar_verified",
     is_pan_verified: "$is_pan_verified",
     is_account_verified: "$is_account_verified",
-    is_valid_state:"$is_valid_state",
+    is_valid_state: "$is_valid_state",
     is_verified: "$is_verified",
     total_balance: "$total_balance",
     total_earning: "$total_earning",
-    bonus_wallet:"$bonus_wallet",
+    bonus_wallet: "$bonus_wallet",
     wallet: "$wallet",
     status: "$status",
     avatar: "$avatar",
-    aadhaar:"$aadhaar",
+    aadhaar: "$aadhaar",
     created_at: "$created_at",
     created_by: "$created_by",
     updated_at: "$updated_at",
@@ -548,11 +550,11 @@ module.exports.imageUpdate = async function (req, res, next) {
       },
     ];
 
-    console.log("req.body",req.body)
-    console.log("req.body",req.body.file_data)
+    console.log("req.body", req.body)
+    console.log("req.body", req.body.file_data)
     const respUpload = await UploadHelper.uploadMultiFile(req, res);
 
-    console.log("respUpload",respUpload.body)
+    console.log("respUpload", respUpload.body)
 
 
 
@@ -561,7 +563,7 @@ module.exports.imageUpdate = async function (req, res, next) {
     }
 
     const _body = respUpload.body;
-    console.log("req.body=======>",_body)
+    console.log("req.body=======>", _body)
     // const isValid = UserValidator.userUpdateProfile(_body);
     // console.log("isValid",isValid.fails())
     // if (isValid.fails()) {
@@ -574,12 +576,12 @@ module.exports.imageUpdate = async function (req, res, next) {
     // }
     const user_data = {
       user_id: _body.user_id,
-      mobile:_body.mobile || 0,
-      email : _body.email || 0,
+      mobile: _body.mobile || 0,
+      email: _body.email || 0,
       updated_at: moment.utc().valueOf(),
     };
 
-    console.log("user_data",user_data)
+    console.log("user_data", user_data)
 
     if (
       respUpload.files &&
@@ -604,7 +606,7 @@ module.exports.imageUpdate = async function (req, res, next) {
       },
     });
   } catch (error) {
-    console.log("eroror",error)
+    console.log("eroror", error)
     return next({ status: 0, message: error.message });
   }
 };

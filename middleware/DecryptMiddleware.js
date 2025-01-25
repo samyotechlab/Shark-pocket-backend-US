@@ -14,13 +14,12 @@ const decryptMiddleware = async (req, res, next) => {
     _id: mongoose.Types.ObjectId(user_id),
   });
 
-  // const key = generateKey(
-  //   userData?.mobile,
-  //   userData?.name,
-  //   String(userData?.aadhaar),
-  //   String(userData?._id)
-  // );
-  const key  = process.env.API_SECRET_KEY
+  const key = generateKey(
+    userData?.mobile,
+    userData?.name,
+    String(userData?.aadhaar),
+    String(userData?._id)
+  );
   try {
     const bytes = CryptoJS.AES.decrypt(encryptedData, key);
     const decryptedData = bytes.toString(CryptoJS.enc.Utf8);
