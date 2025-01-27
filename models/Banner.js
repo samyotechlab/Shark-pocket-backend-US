@@ -18,6 +18,7 @@ module.exports.store = async function (req, res, next) {
   ];
 
   const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  console.log("respUpload", respUpload);
   if (respUpload.error != undefined) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
@@ -35,6 +36,7 @@ module.exports.store = async function (req, res, next) {
   console.log("respUpload.files", respUpload.files.banner);
   bannerData.banner = respUpload.files?.banner?.[0]?.filename || "";
   bannerData.save(function (error, data) {
+    console.log("error===>", error);
     if (error) {
       return next(
         UtilJs.generateNormalOutput({
