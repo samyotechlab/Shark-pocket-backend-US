@@ -68,7 +68,7 @@ module.exports.list = async function (req, res, next) {
   try {
 
     var game_s_data = {
-      status: { $nin: [2, 4] },
+      status: { $nin: [2] },
     };
     var game_project = {
       _id: "$_id",
@@ -80,6 +80,8 @@ module.exports.list = async function (req, res, next) {
       image: "$image",
       end_date: "$end_date",
       status: "$status",
+      winning_price:'$winning_price',
+      game_info:'$game_info',
       gameColor:"$gameColor",
       created_at: "$created_at",
       updated_at: "$updated_at",

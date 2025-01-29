@@ -188,6 +188,8 @@ module.exports.getById = function (_id, next) {
     enroll_cost: "$enroll_cost",
     image: "$image",
     end_date: "$end_date",
+    winning_price: "$winning_price",
+    game_info: "$game_info",
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
