@@ -77,6 +77,8 @@ module.exports.store = async function (req, res, next) {
     enroll_cost: _body.enroll_cost,
     status: ConstantJs.successStatus,
     gameColor: gameColor,
+    winning_price: _body.winning_price,
+    game_info: _body.game_info,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   
@@ -245,6 +247,8 @@ module.exports.update = async function (req, res, next) {
     end_date: moment(_body.end_date).valueOf(),
     winning_cost: _body.winning_cost,
     updated_at: moment.utc().valueOf(),
+    winning_price: _body.winning_price ,
+    game_info: _body.game_info,
   };
   gameData.image = respUpload.files?.image?.[0]?.filename || "";
   gameData.image_name = respUpload.files?.image?.[0]?.originalname;

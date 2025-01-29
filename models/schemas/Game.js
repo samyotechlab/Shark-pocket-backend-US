@@ -11,6 +11,8 @@ const GameSchema = mongoose.Schema({
     enroll_cost: { type: Number, required: false, default: "" },
     gameColor:{ type: String, required: false, default: "" },
     status: { type: Number, required: false },
+    winning_price: { type: String, required: false, default: "" },
+    game_info: { type: String, required: false, default: "" },
 });
 
 module.exports = mongoose.model('Game', GameSchema);
