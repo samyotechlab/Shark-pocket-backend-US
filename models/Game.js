@@ -125,7 +125,9 @@ module.exports.list = async function (req, res, next) {
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
-  };
+   winning_price: "$winning_price",
+   game_info: "$game_info", 
+  }
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
