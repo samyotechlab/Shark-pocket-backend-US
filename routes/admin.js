@@ -87,6 +87,9 @@ router.get("/helpAndSupport", HelpAndSupportController.index);
 const RefundPolicyController = require("../controllers/admin/RefundPolicyController.js");
 router.get("/refundPolicy", RefundPolicyController.index);
 
+const SupportController = require("../controllers/admin/supportController.js");
+router.get("/support", SupportController.index);
+
 /* Ticket */
 const TicketController = require("../controllers/admin/TicketController.js");
 router.post("/ticket/store", Auth.adminLogin, TicketController.store);
