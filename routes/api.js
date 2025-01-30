@@ -244,4 +244,9 @@ router.post('/bonusWallet/byUserId',
 const TdsController = require('../controllers/api/TdsController.js');
 router.post('/calculate-tds', TdsController.TdsList)
 
+const UserWinningExpectationController = require('../controllers/api/UserWinningExpectationController.js');
+router.post('/userWinningExpectation/add', UserWinningExpectationController.add);
+router.put('/userWinningExpectation/edit/:user_id/:game_id', UserWinningExpectationController.edit);
+router.get('/userWinningExpectation/:user_id/:game_id', UserWinningExpectationController.get);
+
 module.exports = router;
