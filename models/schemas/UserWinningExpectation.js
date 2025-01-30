@@ -18,8 +18,8 @@ const UserWinningExpectationSchema = new Schema({
     required: true,
     default: "",
   },
-  created_at: { type: Number, required: true, default: 0 },
-  updated_at: { type: Number, required: false, default: 0 },
+  created_at: { type: Number, required: true },
+  updated_at: { type: Number, required: false},
 });
 
 module.exports = mongoose.model(
