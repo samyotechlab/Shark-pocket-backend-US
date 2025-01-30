@@ -14,6 +14,15 @@ const State = require("../schemas/State.js");
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   console.log("hello", req.body.aadhaar_number);
   const aadhaar_number = req.body.aadhaar_number;
+
+  const existingUser = await User.findOne({ aadhaar: aadhaar_number });
+  if (existingUser) {
+    return res.status(400).json({
+      status: ConstantJs.failStatus,
+      message: "Aadhar number is already registered",
+    });
+  }
+
   const options = {
     method: "POST",
     url: ConstantJs.send_otp_url,
