@@ -9,7 +9,7 @@ const Banner = require("../schemas/Banner.js");
 
 module.exports.gameList = async function (req, res, next) {
   var s_data = {
-    status: { $nin: [2, 4, 1] },
+    status: { $nin: [2, 1] },
   };
   var project = {
     _id: "$_id",
@@ -22,6 +22,7 @@ module.exports.gameList = async function (req, res, next) {
     end_date: "$end_date",
     status: "$status",
     gameColor:"$gameColor",
+    winning_price:"$winning_price",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
