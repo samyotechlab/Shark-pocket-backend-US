@@ -356,6 +356,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
     userObjData.save(async function (error, respData) {
       if (error) {
+        console.log(error)
         return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
 
       } else {
