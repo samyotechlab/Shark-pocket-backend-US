@@ -84,6 +84,8 @@ module.exports.list = async function (req, res, next) {
       winning_price:'$winning_price',
       game_info:'$game_info',
       gameColor:"$gameColor",
+      frequency:"$frequency",
+      questions:"$questions",
       created_at: "$created_at",
       updated_at: "$updated_at",
 

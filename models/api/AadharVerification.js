@@ -1,10 +1,6 @@
 const env = process.env;
 const mongoose = require("mongoose");
 const { default: axios } = require("axios");
-const CommonHelper = require("../../helpers/CommonHelper.js");
-const UploadHelper = require("../../helpers/UploadHelper");
-const userHelper = require("../../helpers/UserHelper");
-const AadharDetails = require("../schemas/AadharDetails.js");
 const UtilJs = require("../../helpers/Util.js");
 const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
@@ -12,9 +8,8 @@ const jwt = require("jsonwebtoken");
 const State = require("../schemas/State.js");
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
-  console.log("hello", req.body.aadhaar_number);
   const aadhaar_number = req.body.aadhaar_number;
-
+  
   const existingUser = await User.findOne({ aadhaar: aadhaar_number });
   if (existingUser) {
     return res.status(400).json({
@@ -40,7 +35,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: "otp send successfully",
+          message: "Aadhar Number Is Invalid",
           data: response.data,
         })
       );
