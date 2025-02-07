@@ -79,6 +79,8 @@ module.exports.store = async function (req, res, next) {
     gameColor: gameColor,
     winning_price: _body.winning_price,
     game_info: _body.game_info,
+    frequency: _body.frequency,
+    questions: _body.questions,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   
@@ -127,6 +129,8 @@ module.exports.list = async function (req, res, next) {
     updated_at: "$updated_at",
    winning_price: "$winning_price",
    game_info: "$game_info", 
+   frequency: "$frequency",
+   questions: "$questions",
   }
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
@@ -190,6 +194,8 @@ module.exports.getById = function (_id, next) {
     end_date: "$end_date",
     winning_price: "$winning_price",
     game_info: "$game_info",
+    frequency: "$frequency",
+    questions: "$questions",
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
@@ -253,6 +259,8 @@ module.exports.update = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
     winning_price: _body.winning_price ,
     game_info: _body.game_info,
+    frequency: _body.frequency,
+    questions: _body.questions,
   };
   gameData.image = respUpload.files?.image?.[0]?.filename || "";
   gameData.image_name = respUpload.files?.image?.[0]?.originalname;

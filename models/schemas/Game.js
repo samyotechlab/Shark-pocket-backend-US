@@ -13,6 +13,8 @@ const GameSchema = mongoose.Schema({
     status: { type: Number, required: false },
     winning_price: { type: String, required: false, default: "" },
     game_info: { type: String, required: false, default: "" },
+    frequency: { type: String, required: false, default: "" },
+    questions: { type: String, required: false, default: "" },
 });
 
 module.exports = mongoose.model('Game', GameSchema);
