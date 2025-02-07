@@ -9,7 +9,7 @@ const UserSchema = mongoose.Schema({
   dob: { type: String, required: false, default: "" },
   yob: { type: Number, required: false, default: "" },
   mobile: { type: String, required: false, default: "" },
-  aadhaar: { type: Number, required: false, default: "",unique:true },
+  aadhaar: { type: Number, required: false, default: ""},
   email: { type: String, required: false, default: "" },
   avatar: { type: [String], required: false, default: "" },
   is_mobile_verified: { type: Number, required: false, default: "" },
