@@ -10,7 +10,7 @@ module.exports.finalscore = async function (req, res, next) {
   const game_id = data.game_id
   const ticket_id = data.ticket_id
   const user_id = data.user_id
-
+  console.log("data.defaultNumberStringData",data.defaultNumberStringData)
 
   if (!data.defaultNumberStringData || !data.user_id || !data.ticket_id || !data.game_id || !data.superNumber) {
     return res
@@ -161,6 +161,7 @@ module.exports.finalscore = async function (req, res, next) {
         assignedScore: oddSelection.fourDigit,
         score: counts.odd.fourDigit * oddSelection.fourDigit,
       },
+      selected_number : data.defaultNumberStringData,
       game_played_at: new Date(),
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
@@ -176,6 +177,7 @@ module.exports.finalscore = async function (req, res, next) {
       })
     );
   } catch (error) {
+    console.log("error",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
