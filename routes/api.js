@@ -249,4 +249,10 @@ router.post('/userWinningExpectation/add', UserWinningExpectationController.add)
 router.put('/userWinningExpectation/edit/:user_id/:game_id', UserWinningExpectationController.edit);
 router.get('/userWinningExpectation/:user_id/:game_id', UserWinningExpectationController.get);
 
+const UserWinningRangeController = require('../controllers/api/WinningRangeController.js');
+router.post('/userWinningRange/add', UserWinningRangeController.add);
+router.put('/userWinningRange/edit/:game_id', UserWinningRangeController.edit);
+router.get('/userWinningRange/:game_id', UserWinningRangeController.get);
+
+
 module.exports = router;
