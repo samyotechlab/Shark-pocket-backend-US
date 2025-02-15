@@ -12,9 +12,11 @@ router.post("/verifyOtp", AuthController.verifyOtp);
 router.post("/verify-login", AuthController.verifyLogin);
 router.post("/verifyPasswordOtp", AuthController.verifyPasswordOtp);
 router.post("/editProfile", Auth.userLogin, AuthController.profileUpdate);
-router.post("/editImage",
+router.post(
+  "/editImage",
   //  Auth.userLogin,
-    AuthController.imageUpdate);
+  AuthController.imageUpdate
+);
 router.post(
   "/changePassword",
   Auth.userLogin,
@@ -28,8 +30,16 @@ router.post("/get_details", Auth.userLogin, AuthController.getDetails);
 /* Game */
 const GameController = require("../controllers/api/GameController.js");
 router.post("/game/list", Auth.adminLogin, GameController.list);
-router.post("/availableGame/list", Auth.adminLogin, GameController.gameList);
-
+router.post(
+  "/availableGame/list",
+  //  Auth.adminLogin,
+  GameController.gameList
+);
+router.get(
+  "/availableGame/list/:user_id",
+  //  Auth.adminLogin,
+  GameController.gameListByUserId
+);
 /* State */
 const StateController = require("../controllers/api/StateController.js");
 router.get("/state/list", StateController.list);
@@ -64,11 +74,7 @@ router.post(
 
 /*Bank Account*/
 const BankAccountController = require("../controllers/api/BankAccountController.js");
-router.post(
-  "/bank_account/store",
-  Auth.userLogin,
-  BankAccountController.store
-);
+router.post("/bank_account/store", Auth.userLogin, BankAccountController.store);
 router.post(
   "/bank_account/byId",
   Auth.userLogin,
@@ -192,7 +198,11 @@ router.post(
 
 /*Transactions*/
 const TransactionController = require("../controllers/api/TransactionController.js");
-router.post("/transaction/store",decryptMiddleware, TransactionController.store);
+router.post(
+  "/transaction/store",
+  decryptMiddleware,
+  TransactionController.store
+);
 router.post("/checkPaymentStatus", TransactionController.checkPaymentStatus);
 router.post("/bonus_wallet", TransactionController.bonusWallet);
 
@@ -206,7 +216,7 @@ router.get("/getGameRules/list", GameRuleController.list);
 
 /*Final Score */
 const FinalScoreController = require("../controllers/api/FinalScoreController");
-router.post("/finalScore", decryptMiddleware,FinalScoreController.finalscore);
+router.post("/finalScore", decryptMiddleware, FinalScoreController.finalscore);
 
 /* Tax Invoice*/
 const TaxInvoiceController = require("../controllers/api/TaxInvoice.js");
@@ -227,8 +237,6 @@ router.post(
 
 // Pan Verification
 
-
-
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");
 router.post(
   "/PanVerification",
@@ -236,23 +244,33 @@ router.post(
   PanVerificationController.PanVerification
 );
 
-const bonusWalletController = require('../controllers/api/BonusController.js');
-router.post('/bonusWallet/byUserId',
+const bonusWalletController = require("../controllers/api/BonusController.js");
+router.post(
+  "/bonusWallet/byUserId",
   //  Auth.userLogin,
-  bonusWalletController.getById);
+  bonusWalletController.getById
+);
 
-const TdsController = require('../controllers/api/TdsController.js');
-router.post('/calculate-tds', TdsController.TdsList)
+const TdsController = require("../controllers/api/TdsController.js");
+router.post("/calculate-tds", TdsController.TdsList);
 
-const UserWinningExpectationController = require('../controllers/api/UserWinningExpectationController.js');
-router.post('/userWinningExpectation/add', UserWinningExpectationController.add);
-router.put('/userWinningExpectation/edit/:user_id/:game_id', UserWinningExpectationController.edit);
-router.get('/userWinningExpectation/:user_id/:game_id', UserWinningExpectationController.get);
+const UserWinningExpectationController = require("../controllers/api/UserWinningExpectationController.js");
+router.post(
+  "/userWinningExpectation/add",
+  UserWinningExpectationController.add
+);
+router.put(
+  "/userWinningExpectation/edit/:user_id/:game_id",
+  UserWinningExpectationController.edit
+);
+router.get(
+  "/userWinningExpectation/:user_id/:game_id",
+  UserWinningExpectationController.get
+);
 
-const UserWinningRangeController = require('../controllers/api/WinningRangeController.js');
-router.post('/userWinningRange/add', UserWinningRangeController.add);
-router.put('/userWinningRange/edit/:game_id', UserWinningRangeController.edit);
-router.get('/userWinningRange/:game_id', UserWinningRangeController.get);
-
+const UserWinningRangeController = require("../controllers/api/WinningRangeController.js");
+router.post("/userWinningRange/add", UserWinningRangeController.add);
+router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
+router.get("/userWinningRange/:game_id", UserWinningRangeController.get);
 
 module.exports = router;

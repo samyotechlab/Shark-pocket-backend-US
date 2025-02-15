@@ -11,3 +11,9 @@ module.exports.gameList = async function (req, res, next) {
     res.send(data);
   });
 };
+
+module.exports.gameListByUserId = async function (req, res, next) {
+  Game.gameListByUserId(req, res, function (data) {
+    res.send(data);
+  });
+};

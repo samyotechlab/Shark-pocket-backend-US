@@ -65,6 +65,9 @@ module.exports.gameList = async function (req, res, next) {
   );
 };
 
+
+
+
 module.exports.list = async function (req, res, next) {
   try {
 
@@ -221,5 +224,64 @@ module.exports.list = async function (req, res, next) {
       message: trans.lang("message.error_occurred"),
       error: err.message,
     });
+  }
+};
+
+
+module.exports.gameListByUserId = async function (req, res, next) {
+  try {
+    const { user_id } = req?.params
+    const tickets = await PurchaseTicket?.find({ user_id:mongoose.Types.ObjectId(user_id) }).select("game_id");
+
+    if (!tickets || tickets?.length === 0) {
+      return next({ status: 0, message: trans.lang("message.no_data"), data: [] });
+    }
+
+    const gameIds = tickets?.map(ticket => ticket?.game_id);
+
+    const games = await Game.aggregate([
+      { $match: { _id: { $in: gameIds.map(id => mongoose.Types.ObjectId(id)) } } },
+      { $sort: { _id: -1 } },
+      {
+        $project: {
+          _id: 1,
+          title: 1,
+          description: 1,
+          start_date: 1,
+          winning_cost: 1,
+          enroll_cost: 1,
+          image: 1,
+          end_date: 1,
+          status: 1,
+          gameColor: 1,
+          winning_price: 1,
+          created_at: 1,
+          updated_at: 1,
+        }
+      }
+    ]);
+
+    let totalRecords = games?.length;
+
+    for (let game of games) {
+      if (game?.image && game?.image?.length > 0) {
+        game.image[0] = await userHelper?.gameImage(game.image[0]);
+      }
+      game.start_date = moment(game.start_date).format("DD-MM-YYYY");
+      game.end_date = moment(game.end_date).format("DD-MM-YYYY");
+      game.created_at = moment(game.created_at).format("DD-MM-YYYY");
+      game.updated_at = moment(game.updated_at).format("DD-MM-YYYY");
+    }
+
+    return next({
+      status: 1,
+      message: trans.lang("message.loaded_success"),
+      data: games,
+      totalRecords,
+    });
+
+  } catch (error) {
+    console.error("Error fetching games:", error);
+    return next({ status: 0, message: "Internal server error" });
   }
 };
