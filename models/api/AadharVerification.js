@@ -119,6 +119,13 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       if (state && state.status !== 0) {
         is_valid_state = 1;
       }
+
+      const firstName = userData?.name?.split(" ")[0];
+      const mobileNumber = userData?.mobile;
+      const userId = user_id?.toString();
+      const creationDate = moment().format("DD"); 
+      const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(-2)}${creationDate}`;
+
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
@@ -129,6 +136,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         gender: userData.gender,
         age:age,
         aadhaar:aadhaar_number,
+        userName: userName,
         updated_at: moment.utc().valueOf(),
         token:token
       };

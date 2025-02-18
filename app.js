@@ -18,6 +18,33 @@ mongoose.Promise = global.Promise;
 //     console.log("Could not connect to the database. Exiting now...", err);
 //     process.exit();
 //   });
+const updateUserName=async()=>{
+
+
+try {
+  // Fetch all users
+  const users = await User.find({});
+
+  for (const user of users) {
+    const firstName = user.name.split(" ")[0];
+    const mobileNumber = user.mobile;
+    const userId = user._id.toString();
+    const creationDate = moment(user.created_at).format("DD"); // Get only the day of the month
+    const userName = `${firstName}${mobileNumber.slice(0, 2)}${userId.slice(-2)}${creationDate}`;
+
+    // Update the user with the generated userName
+    await User.findByIdAndUpdate(mongoose.Types.ObjectId(user._id), { userName }, { new: true });
+    console.log(`Updated user ${user._id} with userName ${userName}`);
+  }
+
+  console.log("All users updated successfully");
+} catch (error) {
+  console.error("Error updating users:", error);
+}
+
+}
+
+
 const connectDB = async (DATABASE_URL) => {
   try {
     mongoose.set("strictQuery", false);
@@ -25,6 +52,8 @@ const connectDB = async (DATABASE_URL) => {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
+
+    // updateUserName()
     let adminExisting = await Admin.find();
     if (adminExisting.length <= 0) {
       const mobile = 9876543210;
@@ -62,6 +91,7 @@ var api = require("./routes/api.js");
 app.use("/api", api);
 
 const phonePay = require("./routes/phonePay.js");
+const User = require("./models/schemas/User.js");
 
 app.use("/phonePay", phonePay);
 

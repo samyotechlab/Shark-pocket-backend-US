@@ -10,6 +10,7 @@ const UserSchema = mongoose.Schema({
   yob: { type: Number, required: false, default: "" },
   mobile: { type: String, required: false, default: "" },
   aadhaar: { type: Number, required: false, default: ""},
+  userName: { type: String, required: false, default: "" },
   email: { type: String, required: false, default: "" },
   avatar: { type: [String], required: false, default: "" },
   is_mobile_verified: { type: Number, required: false, default: "" },
