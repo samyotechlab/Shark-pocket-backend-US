@@ -502,6 +502,7 @@ module.exports.getDetails = function (req, res, next) {
     total_balance: "$total_balance",
     total_earning: "$total_earning",
     bonus_wallet: "$bonus_wallet",
+    userName:"$userName",
     wallet: "$wallet",
     status: "$status",
     avatar: "$avatar",

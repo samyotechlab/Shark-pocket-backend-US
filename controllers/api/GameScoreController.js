@@ -35,3 +35,10 @@ module.exports.getPlayedGamesByUserId = async function (req, res, next) {
     res.send(data);
   });
 };
+
+module.exports.getScoreByParticularUserId = async function (req, res, next) {
+  GameScore.getScoreByParticularUserId(req, res, function (data) {
+    res.send(data);
+  });
+};
+

@@ -138,6 +138,11 @@ router.post(
   Auth.userLogin,
   GameScoreController.getPlayedGamesByUserId
 );
+router.post(
+  "/game_score/getScoreByParticularUserId",
+  Auth.userLogin,
+  GameScoreController.getScoreByParticularUserId
+);
 
 /*Points Calculation*/
 const PointsCalculationController = require("../controllers/admin/PointsCalculationController.js");

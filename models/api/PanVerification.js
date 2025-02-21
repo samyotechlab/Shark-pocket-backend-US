@@ -18,6 +18,7 @@ module.exports.PanVerifications = async function (req, res, next) {
   console.log("pan, name, user_id", pan, name, user_id);
   const existingPan = await PanDetails.findOne({ "row_data.pan": pan });
   if (existingPan) {
+    console.log("This PAN number is already registered")
     return res.status(400).json({
       status: ConstantJs.failStatus,
       message: "This PAN number is already registered",

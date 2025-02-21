@@ -239,6 +239,95 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
   );
 };
 
+
+module.exports.getScoreByParticularUserId = function (req, res, next) {
+  var s_data = {
+    user_id: mongoose.Types.ObjectId(req.body.user_id),
+    game_id: mongoose.Types.ObjectId(req.body.game_id),
+    _id : mongoose.Types.ObjectId(req.body._id)
+  };
+  var project = {
+    _id: "$_id",
+    user_id: "$user_id",
+    game_id: "$game_id",
+    ticket_id: "$ticket_id",
+    ticket_price: "$ticket_price",
+    entries: "$entries",
+    status: "$status",
+    created_at: "$created_at",
+    updated_at: "$updated_at",
+    game_played_at: "$game_played_at",
+    wrong_selection_score: "$wrong_selection_score",
+    score: "$score",
+    selected_number:"$selected_number",
+    bonus_point_score: "$bonus_point_score",
+    prime_number: {
+      selected: "$prime_number.selected",
+      assignedScore: "$prime_number.assignedScore",
+      score: "$prime_number.score",
+    },
+    super_number: {
+      selected: "$super_number.selected",
+      assignedScore: "$super_number.assignedScore",
+      score: "$super_number.score",
+    },
+    double_digit: {
+      selected: "$double_digit.selected",
+      assignedScore: "$double_digit.assignedScore",
+      score: "$double_digit.score",
+    },
+    triple_digit: {
+      selected: "$triple_digit.selected",
+      assignedScore: "$triple_digit.assignedScore",
+      score: "$triple_digit.score",
+    },
+    quadruple_digit: {
+      selected: "$quadruple_digit.selected",
+      assignedScore: "$quadruple_digit.assignedScore",
+      score: "$quadruple_digit.score",
+    },
+  };
+  FinalScore.aggregate(
+    [{ $match: s_data }, { $project: project }],
+    async function (err, data) {
+      console.log("dataaaa=====>",data)
+      if (data && data.length > 0) {
+        await data
+          .reduce(function (promiesRes, row, index) {
+            return promiesRes.then(function (data_d) {
+              return new Promise(async function (resolve, reject) {
+                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+                row.game_played_at = moment(row.game_played_at).format(
+                  "DD-MM-YYYY HH:mm:ss"
+                );
+                row.ranking = 1;
+                resolve(row);
+              });
+            });
+          }, Promise.resolve(null))
+          .then(function (arrayOfResults) {
+            console.log("arrayOfResults",arrayOfResults)
+            return next(
+              UtilJs.generateNormalOutput({
+                status: ConstantJs.successStatus,
+                message: trans.lang("message.loaded_success"),
+                data: arrayOfResults,
+              })
+            );
+          });
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.not_found"),
+          })
+        );
+      }
+    }
+  );
+};
+
 // module.exports.getByDate = function (req, res, next) {
 //   let s_data = {};
 //   if (
@@ -449,6 +538,7 @@ module.exports.getByGameId = function (req, res, next) {
     entries: "$entries",
     status: "$status",
     score: "$score",
+    userName:"$_user.userName",
     created_at: "$created_at",
     updated_at: "$updated_at",
     ranking: "$ranking",
