@@ -539,9 +539,19 @@ module.exports.getByGameId = function (req, res, next) {
     status: "$status",
     score: "$score",
     userName:"$_user.userName",
+    prime_number: {
+      selected: "$prime_number.selected",
+    },
+    super_number: {
+      selected: "$super_number.selected",
+      score: "$super_number.score",
+    },
+    even_number:{
+      selected: "$even_number.selected",
+    },
     created_at: "$created_at",
     updated_at: "$updated_at",
-    ranking: "$ranking",
+    rank: "$rank",
   };
   FinalScore.aggregate(
     [
@@ -555,15 +565,15 @@ module.exports.getByGameId = function (req, res, next) {
       },
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: true } },
       { $match: s_data },
-      { $sort: { user_id: 1, score: -1 } },
+      { $sort: { user_id: 1, rank: 1 } },
       { $group: { _id: "$user_id", data: { $first: "$$ROOT" } } },
       { $replaceRoot: { newRoot: "$data" } },
-      { $sort: { score: -1 } },
+      { $sort: { rank: 1 } },
       { $project: project },
     ],
     async function (err, data) {
+      console.log("---------->",data)
       if (data && data.length > 0) {
-        let ranking = 1;
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -578,8 +588,6 @@ module.exports.getByGameId = function (req, res, next) {
                 }
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                row.ranking = ranking++;
-
                 resolve(row);
               });
             });
