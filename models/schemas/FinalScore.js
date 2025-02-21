@@ -37,6 +37,10 @@ const FinalScoreSchema = mongoose.Schema({
     assignedScore: { type: Number, required: false },
     score: { type: Number, required: false },
   },
+  even_number: {
+    selected: { type: Number, required: false },
+  },
+  rank: { type: Number, required: false },
   game_played_at: { type: Date, required: false },
   selected_number: { type: String, required: false },
   created_at: { type: Number, required: true, default: 0 },

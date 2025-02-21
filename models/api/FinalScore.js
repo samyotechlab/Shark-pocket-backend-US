@@ -2,6 +2,7 @@ const FinalScore = require("../schemas/FinalScore.js");
 const { getListResults } = require("../GameRule.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const  mongoose  = require("mongoose");
 
 module.exports.finalscore = async function (req, res, next) {
   console.log("req.decryptedData---->",req?.decryptedData) 
@@ -161,6 +162,9 @@ module.exports.finalscore = async function (req, res, next) {
         assignedScore: oddSelection.fourDigit,
         score: counts.odd.fourDigit * oddSelection.fourDigit,
       },
+      even_number: {
+        selected: counts?.even?.oneDigit + counts?.even?.twoDigit + counts?.even?.threeDigit + counts?.even?.fourDigit,
+      },
       selected_number : data.defaultNumberStringData,
       game_played_at: new Date(),
       created_at: moment.utc().valueOf(),
@@ -169,6 +173,33 @@ module.exports.finalscore = async function (req, res, next) {
 
     const result = await finalResult.save();
     console.log("result", result);
+     // Fetch all scores for ranking
+     const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+
+     allScores?.sort((a, b) => {
+       if (a?.score !== b?.score) return b?.score - a?.score;
+       if (a?.super_number?.score !== b?.super_number?.score) return b?.super_number?.score - a?.super_number?.score;
+       if (a?.super_number?.selected !== b?.super_number?.selected) return b?.super_number?.selected - a?.super_number?.selected;
+       if (a?.prime_number?.selected !== b?.prime_number?.selected) return b?.prime_number?.selected - a?.prime_number?.selected;
+       return a?.even_number?.selected - b?.even_number?.selected; 
+     });
+ 
+     // Assign ranks
+     let currentRank = 1;
+     for (let i = 0; i < allScores?.length; i++) {
+       if (i > 0 && 
+           allScores[i]?.score === allScores[i - 1]?.score &&
+           allScores[i]?.super_number?.score === allScores[i - 1]?.super_number?.score &&
+           allScores[i]?.super_number?.selected === allScores[i - 1]?.super_number?.selected &&
+           allScores[i]?.prime_number?.selected === allScores[i - 1]?.prime_number?.selected &&
+           allScores[i]?.even_number?.selected === allScores[i - 1]?.even_number?.selected) {
+         allScores[i].rank = allScores[i - 1]?.rank;
+       } else {
+         allScores[i].rank = currentRank;
+       }
+       currentRank++;
+       await FinalScore.updateOne({ _id:mongoose.Types.ObjectId(allScores[i]?._id) }, { $set: { rank: allScores[i]?.rank } });
+     }
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.status,
@@ -186,3 +217,59 @@ module.exports.finalscore = async function (req, res, next) {
     );
   }
 };
+
+
+
+
+
+ module.exports.updateRanksForAllGames = async () => {
+  try {
+
+    // Fetch all unique game_ids
+    const gameIds = await FinalScore.distinct("game_id");
+
+    if (!gameIds.length) {
+      console.log("No game data found.");
+      return;
+    }
+
+    console.log(`Found ${gameIds?.length} unique game_ids. Processing...`);
+
+    for (const game_id of gameIds) {
+      console.log(`Processing ranks for game_id: ${game_id}`);
+
+      // Fetch all scores for this game_id
+      const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+
+      allScores?.sort((a, b) => {
+        if (a?.score !== b?.score) return b?.score - a?.score;
+        if (a?.super_number?.score !== b?.super_number?.score) return b?.super_number?.score - a?.super_number?.score;
+        if (a?.super_number?.selected !== b?.super_number?.selected) return b?.super_number?.selected - a?.super_number?.selected;
+        if (a?.prime_number?.selected !== b?.prime_number?.selected) return b?.prime_number?.selected - a?.prime_number?.selected;
+        return a?.even_number?.selected - b?.even_number?.selected; 
+      });
+  
+      // Assign ranks
+      let currentRank = 1;
+      for (let i = 0; i < allScores?.length; i++) {
+        if (i > 0 && 
+            allScores[i]?.score === allScores[i - 1]?.score &&
+            allScores[i]?.super_number?.score === allScores[i - 1]?.super_number?.score &&
+            allScores[i]?.super_number?.selected === allScores[i - 1]?.super_number?.selected &&
+            allScores[i]?.prime_number?.selected === allScores[i - 1]?.prime_number?.selected &&
+            allScores[i]?.even_number?.selected === allScores[i - 1]?.even_number?.selected) {
+          allScores[i].rank = allScores[i - 1]?.rank;
+        } else {
+          allScores[i].rank = currentRank;
+        }
+        currentRank++;
+        await FinalScore.updateOne({ _id:mongoose.Types.ObjectId(allScores[i]?._id) }, { $set: { rank: allScores[i]?.rank } });
+      }
+
+      console.log(`Ranks updated successfully for game_id: ${game_id}`);
+    }
+
+  } catch (error) {
+    console.error("Error updating ranks:", error);
+  }
+}
