@@ -46,7 +46,7 @@ const FinalScoreSchema = mongoose.Schema({
   created_at: { type: Number, required: true, default: 0 },
   updated_at: { type: Number, required: false, default: 0 },
   is_played: { type: Number, required: false, default: 0 },
-  winning_amount: { type: Number, required: false, default: 0 },
+  winning_amount: { type: String, required: false, default: "0" },
   is_displayed: { type: Number, required: false },
 
   // 0 - false

@@ -326,9 +326,11 @@ module.exports.getByGameId = function (req, res, next) {
       score: "$quadruple_digit.score",
     },
     status: "$status",
+    rank: "$rank",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
+
   FinalScore.aggregate(
     [
       {
@@ -351,7 +353,7 @@ module.exports.getByGameId = function (req, res, next) {
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
       { $match: s_data },
       { $project: project },
-      { $sort: { score: -1 } },
+      { $sort: { rank: 1 } },
     ],
     async function (err, data) {
       if (data && data.length > 0) {
@@ -361,19 +363,19 @@ module.exports.getByGameId = function (req, res, next) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                // row.ticketPurchase = moment(row.ticketPurchase).format('DD-MM-YYYY');
                 resolve(row);
               });
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
-            return next(UtilJs.generateOutput(data, err));
+            return next(UtilJs.generateOutput(data, err, data.length));
           });
       } else {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
             message: trans.lang("message.gameScore.not_found"),
+            total: 0,
           })
         );
       }

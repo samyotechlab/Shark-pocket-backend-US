@@ -1,29 +1,56 @@
 const  mongoose  = require("mongoose");
 const RangeModel = require("../schemas/RangeSchema");
+const FinalScore = require("../schemas/FinalScore");
 
-module.exports.addWinningRange = async function (data,res) {
-    try {
-        const { game_id, ranges } = data;
-    
-        if (!game_id || !Array.isArray(ranges) || ranges?.length === 0) {
-          return res.status(400).json({ error: "Invalid data format" });
-        }
-    
-        const existingData = await RangeModel.findOne({ game_id:mongoose.Types.ObjectId(game_id) });
-    
-        if (existingData) {
-          return res.status(400).json({ error: "Data already exists for this game_id" });
-        }
+module.exports.addWinningRange = async function (data, res) {
+  try {
+    const { game_id, ranges } = data;
 
-        const newRange = new RangeModel({ game_id:mongoose.Types.ObjectId(game_id), ranges });
-        await newRange.save();
-    
-      return  res.json({ message: "Ranges saved successfully", data: newRange });
-      } catch (error) {
-        return res.status(500).json({ error: error.message });
+    if (!game_id || !Array.isArray(ranges) || ranges.length === 0) {
+      return res.status(400).json({ error: "Invalid data format" });
+    }
+
+    const gameObjectId = mongoose.Types.ObjectId(game_id);
+
+    let existingData = await RangeModel.findOne({ game_id: gameObjectId });
+
+    if (existingData) {
+      existingData.ranges = ranges;
+      await existingData.save();
+    } else {
+      existingData = new RangeModel({ game_id: gameObjectId, ranges });
+      await existingData.save();
+    }
+
+    const finalScores = await FinalScore.find({ game_id: gameObjectId }).sort({ rank: 1 });
+
+    for (const score of finalScores) {
+      const userRank = score?.rank;
+      let winningAmount = 0;
+
+      for (const range of ranges) {
+        const { startRange, endRange, value } = range;
+        if (userRank >= startRange && userRank <= endRange) {
+          winningAmount = value;
+          break;
+        }
       }
-}
 
+      await FinalScore.findByIdAndUpdate(
+        mongoose.Types.ObjectId(score._id),
+        { winning_amount: winningAmount },
+        { new: true }
+      );
+    }
+
+    return res.status(201).json({
+      message: existingData ? "Ranges updated successfully" : "Ranges added successfully",
+      data: existingData
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+};
 
 module.exports.getWinningRange = async function (game_id,res) {
   console.log("===================>",game_id)
