@@ -116,10 +116,12 @@ module.exports.list = async function (req, res, next) {
       game_title: "$game.title",
       game_image: "$game.image",
       game_winning_cost: "$game.winning_cost",
+      game_winning_price: "$game.winning_price",
       game_description: "$game.description",
       game_start_date: "$game.start_date",
       game_end_date: "$game.end_date",
-      gameColor : "$game.gameColor"
+      gameColor : "$game.gameColor",
+      frequency:"$game.frequency",
     };
     let ticketData = await PurchaseTicket.aggregate([
       {
