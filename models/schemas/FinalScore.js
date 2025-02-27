@@ -48,6 +48,7 @@ const FinalScoreSchema = mongoose.Schema({
   is_played: { type: Number, required: false, default: 0 },
   winning_amount: { type: String, required: false, default: "0" },
   is_displayed: { type: Number, required: false },
+  super_number_selected: { type: Number, required: false },
 
   // 0 - false
   // 1 - true

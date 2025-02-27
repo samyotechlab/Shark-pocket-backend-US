@@ -11,7 +11,6 @@ module.exports.finalscore = async function (req, res, next) {
   const game_id = data.game_id
   const ticket_id = data.ticket_id
   const user_id = data.user_id
-  console.log("data.defaultNumberStringData",data.defaultNumberStringData)
 
   if (!data.defaultNumberStringData || !data.user_id || !data.ticket_id || !data.game_id || !data.superNumber) {
     return res
@@ -166,6 +165,7 @@ module.exports.finalscore = async function (req, res, next) {
         selected: counts?.even?.oneDigit + counts?.even?.twoDigit + counts?.even?.threeDigit + counts?.even?.fourDigit,
       },
       selected_number : data.defaultNumberStringData,
+      super_number_selected: data.superNumber,
       game_played_at: new Date(),
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
