@@ -1,7 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const Auth = require("../middleware/Auth");
-const { staticKeyDecryptionMiddleWare } = require("../middleware/DecryptMiddleware.js");
+const {
+  staticKeyDecryptionMiddleWare,
+} = require("../middleware/DecryptMiddleware.js");
 /* Authentication */
 const AuthController = require("../controllers/admin/AuthController");
 router.post("/login", AuthController.login);
@@ -15,7 +17,12 @@ router.post("/game/delete", Auth.adminLogin, GamesController.delete);
 router.post("/game/update", Auth.adminLogin, GamesController.update);
 router.get("/game/byId/:_id", Auth.adminLogin, GamesController.getById);
 router.post("/game/status", Auth.adminLogin, GamesController.status);
-router.post("/game/endGame", Auth.adminLogin,staticKeyDecryptionMiddleWare, GamesController.endGame);
+router.post(
+  "/game/endGame",
+  Auth.adminLogin,
+  staticKeyDecryptionMiddleWare,
+  GamesController.endGame
+);
 
 /* User */
 const UserController = require("../controllers/admin/UserController.js");
@@ -74,7 +81,7 @@ router.post("/state/status", Auth.adminLogin, StateController.status);
 /*Contact*/
 const ContactController = require("../controllers/admin/ContactController.js");
 router.get("/contactUs", ContactController.index);
-router.get("/howToPlay", ContactController.howToPlay)
+router.get("/howToPlay", ContactController.howToPlay);
 /*TermsAndCondition*/
 const TermsAndConditionController = require("../controllers/admin/TermsAndConditionController.js");
 router.get("/termsAndCondition", TermsAndConditionController.index);

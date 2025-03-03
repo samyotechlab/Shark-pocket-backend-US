@@ -9,7 +9,7 @@ const State = require("../schemas/State.js");
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
-  
+
   const existingUser = await User.findOne({ aadhaar: aadhaar_number });
   if (existingUser) {
     return res.status(400).json({
@@ -22,16 +22,16 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
     method: "POST",
     url: ConstantJs.send_otp_url,
     headers: {
-      'x-client-id': ConstantJs.x_client_id,
-      'x-client-secret': ConstantJs.x_client_secret,
+      "x-client-id": ConstantJs.x_client_id,
+      "x-client-secret": ConstantJs.x_client_secret,
       "Content-Type": "application/json",
     },
     data: { aadhaar_number },
   };
   const response = await axios(options);
-  console.log("response================>",response.data)
+  console.log("response================>", response.data);
   if (response) {
-    if(response.data.status === "INVALID"){
+    if (response.data.status === "INVALID") {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -57,11 +57,10 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   }
 };
 
-
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   // console.log("req.body", req.body);
   let verification = req.body.verificationData;
-  const { otp, ref_id, status, user_id ,aadhaar_number} = verification;
+  const { otp, ref_id, status, user_id, aadhaar_number } = verification;
 
   console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
@@ -77,15 +76,15 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       method: "POST",
       url: ConstantJs.verify_otp_url,
       headers: {
-        'x-client-id': ConstantJs.x_client_id,
-        'x-client-secret': ConstantJs.x_client_secret,
+        "x-client-id": ConstantJs.x_client_id,
+        "x-client-secret": ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { otp, ref_id },
     };
 
     const response = await axios(options);
-    console.log("response.data",response.data)
+    console.log("response.data", response.data);
     const userData = response.data;
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -100,21 +99,21 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       function calculateAge(birthYear) {
         const currentYear = new Date().getFullYear();
         return currentYear - birthYear;
-    } 
-    const birthYear = userData.year_of_birth;
-    const age = calculateAge(birthYear)
-       console.log(age)
-       var token = jwt.sign(
+      }
+      const birthYear = userData.year_of_birth;
+      const age = calculateAge(birthYear);
+      console.log(age);
+      var token = jwt.sign(
         {
           user_id: user_id,
         },
         "secret",
         { expiresIn: "30d" }
       );
-      console.log("token",token)
+      console.log("token", token);
       const stateName = userData.split_address.state;
       const state = await State.findOne({ name: stateName });
-      console.log("state--->",state)
+      console.log("state--->", state);
       let is_valid_state = 0;
       if (state && state.status !== 0) {
         is_valid_state = 1;
@@ -123,8 +122,10 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       const firstName = userData?.name?.split(" ")[0];
       const mobileNumber = userData?.mobile;
       const userId = user_id?.toString();
-      const creationDate = moment().format("DD"); 
-      const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(-2)}${creationDate}`;
+      const creationDate = moment().format("DD");
+      const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(
+        -2
+      )}${creationDate}`;
 
       const updatedUser = {
         name: userData.name,
@@ -132,13 +133,13 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         yob: userData.year_of_birth,
         is_aadhar_verified: 1,
         is_valid_state: is_valid_state,
-        state:userData.split_address.state,
+        state: userData.split_address.state,
         gender: userData.gender,
-        age:age,
-        aadhaar:aadhaar_number,
+        age: age,
+        aadhaar: aadhaar_number,
         userName: userName,
         updated_at: moment.utc().valueOf(),
-        token:token
+        token: token,
       };
       const userUpdateResult = await User.findOneAndUpdate(
         { _id: mongoose.Types.ObjectId(user_id) },
@@ -146,15 +147,14 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         { new: true }
       );
 
-      console.log("userUpdateResult",userUpdateResult)
-
+      console.log("userUpdateResult", userUpdateResult);
 
       if (userUpdateResult) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
             message: "Adhar verified sucessfully",
-            data:userUpdateResult,
+            data: userUpdateResult,
             token: token,
           })
         );

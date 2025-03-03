@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 // const BankAccount = require("../schemas/BankAccount.js");
-const BankAccount = require("../schemas/BankAccount2.js")
+const BankAccount = require("../schemas/BankAccount2.js");
 const BankAccountValidator = require("../validators/BankAccountValidator.js");
 const UtilJs = require("../../helpers/Util.js");
 const ConstantJs = require("../../helpers/Constant.js");
@@ -12,6 +12,7 @@ const userHelper = require("../../helpers/UserHelper");
 const { default: axios } = require("axios");
 const User = require("../schemas/User.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
+const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 
 module.exports.store = async function (req, res, next) {
   let verification = req.body.verificationData;
@@ -20,12 +21,23 @@ module.exports.store = async function (req, res, next) {
   console.log("verification", bank_account, ifsc, name, phone, user_id);
 
   try {
+    const existingBankAccount = await BankAccount2.findOne({
+      account_no:bank_account,
+    });
+    if (existingBankAccount) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Bank account already exists",
+        })
+      );
+    }
     const options = {
       method: "POST",
       url: ConstantJs.verify_Account_url,
       headers: {
-        'x-client-id': ConstantJs.x_client_id,
-        'x-client-secret': ConstantJs.x_client_secret,
+        "x-client-id": ConstantJs.x_client_id,
+        "x-client-secret": ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
       data: { bank_account, ifsc, name, phone },
@@ -39,9 +51,9 @@ module.exports.store = async function (req, res, next) {
       const bankData = new BankAccount2({
         user_id,
         row_data: userBankData,
-        account_no:bank_account,
-        ifsc_code:ifsc,
-        bank_name:userBankData.bank_name,
+        account_no: bank_account,
+        ifsc_code: ifsc,
+        bank_name: userBankData.bank_name,
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
       });
@@ -107,7 +119,7 @@ module.exports.getById = function (req, res, next) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                row.minAmount = 50; 
+                row.minAmount = 50;
                 resolve(row);
               });
             });
@@ -175,4 +187,48 @@ module.exports.update = async function (req, res, next) {
       // return next(UtilJs.generateOutput(dd,err))
     }
   );
+};
+
+
+module.exports.delete = async function (req, res, next) {
+  const { user_id, account_no } = req.body;
+
+  try {
+    // Find the bank account to be deleted
+    const bankAccount = await BankAccount2.findOne({ user_id, account_no });
+    if (!bankAccount) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs?.failStatus,
+          message: "Bank account not found",
+        })
+      );
+    }
+    const deletedBankAccount = new DeletedBankAccount({
+      user_id: bankAccount?.user_id,
+      account_no: bankAccount?.account_no,
+      ifsc_code: bankAccount?.ifsc_code,
+      bank_name: bankAccount?.bank_name,
+      deleted_at: moment.utc().valueOf()
+    });
+
+    await deletedBankAccount.save();
+
+    await BankAccount2.deleteOne({ _id: bankAccount?._id });
+
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Bank account deleted successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Error in deleting bank account:", error.message);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "message.something_went_wrong",
+      })
+    );
+  }
 };

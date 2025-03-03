@@ -86,6 +86,7 @@ router.post(
   BankAccountController.update
 );
 
+router.post('/bank_account/delete', Auth.userLogin,BankAccountController.delete);
 /* Purchase Ticket */
 const PurchaseController = require("../controllers/api/PurchaseController.js");
 router.post("/purchase_ticket/store", Auth.userLogin, PurchaseController.store);

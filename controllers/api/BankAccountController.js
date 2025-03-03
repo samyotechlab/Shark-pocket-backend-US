@@ -17,3 +17,9 @@ module.exports.update = async function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.delete = async function (req, res, next) {
+    BankAccount.delete(req, res, function (data) {
+        res.send(data);
+    });
+};
