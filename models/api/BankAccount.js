@@ -16,9 +16,9 @@ const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 
 module.exports.store = async function (req, res, next) {
   let verification = req.body.verificationData;
-  const { bank_account, ifsc, name, phone, user_id } = verification;
+  const { bank_account, ifsc, name, user_id } = verification;
 
-  console.log("verification", bank_account, ifsc, name, phone, user_id);
+  console.log("verification", bank_account, ifsc, name, user_id);
 
   try {
     const existingBankAccount = await BankAccount2.findOne({
@@ -40,7 +40,7 @@ module.exports.store = async function (req, res, next) {
         "x-client-secret": ConstantJs.x_client_secret,
         "Content-Type": "application/json",
       },
-      data: { bank_account, ifsc, name, phone },
+      data: { bank_account, ifsc, name },
     };
 
     const response = await axios(options);
@@ -99,6 +99,7 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.getById = function (req, res, next) {
+  console.log("req.body", req.body);
   var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
   var project = {
     _id: "$_id",
@@ -113,6 +114,7 @@ module.exports.getById = function (req, res, next) {
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
+        console.log("data", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -125,7 +127,8 @@ module.exports.getById = function (req, res, next) {
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
-            return next(UtilJs.generateOutput(data[0], err));
+            console.log("arrayOfResults", arrayOfResults);
+            return next(UtilJs.generateOutput(data, err));
           });
       } else {
         return next(
