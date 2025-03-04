@@ -43,6 +43,7 @@ module.exports.store = async function (req, res, next) {
       },
       data: { bank_account, ifsc, name },
     };
+    console.log("options",options)
     const response = await axios(options);
     console.log("response",response)
     const userBankData = response.data;
