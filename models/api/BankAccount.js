@@ -24,6 +24,7 @@ module.exports.store = async function (req, res, next) {
     const existingBankAccount = await BankAccount2.findOne({
       account_no:bank_account,
     });
+    console.log("existingBankAccount",existingBankAccount)
     if (existingBankAccount) {
       return next(
         UtilJs.generateNormalOutput({
@@ -42,8 +43,8 @@ module.exports.store = async function (req, res, next) {
       },
       data: { bank_account, ifsc, name },
     };
-
     const response = await axios(options);
+    console.log("response",response)
     const userBankData = response.data;
     console.log("userBankData", userBankData);
 
