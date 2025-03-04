@@ -118,7 +118,8 @@ module.exports.getById = function (req, res, next) {
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
                 row.minAmount = 50;
-                row.confirm_account_no = row.account_no
+                row.confirm_account_no = row.account_no,
+                row.isVerified = 1
                 resolve(row);
               });
             });
