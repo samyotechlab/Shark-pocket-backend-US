@@ -1,14 +1,8 @@
 const mongoose = require("mongoose");
-// const BankAccount = require("../schemas/BankAccount.js");
-const BankAccount = require("../schemas/BankAccount2.js");
 const BankAccountValidator = require("../validators/BankAccountValidator.js");
 const UtilJs = require("../../helpers/Util.js");
 const ConstantJs = require("../../helpers/Constant.js");
-const env = process.env;
-
 const CommonHelper = require("../../helpers/CommonHelper.js");
-const UploadHelper = require("../../helpers/UploadHelper");
-const userHelper = require("../../helpers/UserHelper");
 const { default: axios } = require("axios");
 const User = require("../schemas/User.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
@@ -112,7 +106,7 @@ module.exports.getById = function (req, res, next) {
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  BankAccount.aggregate(
+  BankAccount2.aggregate(
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
@@ -160,7 +154,7 @@ module.exports.update = async function (req, res, next) {
     status: ConstantJs.successStatus,
     updated_at: moment.utc().valueOf(),
   };
-  BankAccount.findOneAndUpdate(
+  BankAccount2.findOneAndUpdate(
     { _id: mongoose.Types.ObjectId(req.body._id) },
     bankAccountData,
     async function (err, data) {

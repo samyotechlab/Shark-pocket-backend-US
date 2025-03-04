@@ -6,6 +6,7 @@ const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const jwt = require("jsonwebtoken");
 const State = require("../schemas/State.js");
+const AadharDetails = require('../schemas/AadharDetails.js')
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
