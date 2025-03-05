@@ -367,6 +367,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
   } else {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp ======= >",otp)
     // var otp = 1234;
     // const msg = `${otp} is your OTP to login with Shark Pocket, Thank You.<#> SharkPocket : L7ho4qxpKr6`;
     await SmsHelper.sendSms(req.body.phoneNumber, otp);
