@@ -10,14 +10,17 @@ const AadharDetails = require('../schemas/AadharDetails.js')
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
-
+  console.log("aadhaar_number",aadhaar_number)
   try {
     const existingUser = await User.findOne({ aadhaar: aadhaar_number });
     if (existingUser) {
-      return UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: "Aadhar number is already registered",
-      })
+      console.log("existingUser====>")
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message:  "Aadhar number is already registered",
+        })
+      );
     }
 
     const options = {

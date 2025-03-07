@@ -13,13 +13,11 @@ const PanDetails = require("../schemas/PanDetails.js");
 module.exports.PanVerifications = async function (req, res, next) {
   console.log("req.body", req.body);
   let verification = req.body.verificationData;
-  // verification = JSON.parse(verification);
   const { pan, name, user_id } = verification;
   console.log("pan, name, user_id", pan, name, user_id);
   try {
     const existingPan = await PanDetails.findOne({ "row_data.pan": pan });
     if (existingPan) {
-      console.log("This PAN number is already registered")
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -65,7 +63,7 @@ module.exports.PanVerifications = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: "pan data save successfully",
+            message: "PAN Verified Successfully",
             data: response.data,
           })
         );

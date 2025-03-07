@@ -174,7 +174,13 @@ module.exports = {
   banner: {
     success: "Banner added successfully",
     required: "Banner is required",
-    no_played: "This game didn't get played",
   },
-  
+  panCard: {
+    success: "PanCard added successfully",
+    required: "PanCard is required",
+  },
+  aadharCard: {
+    success: "aadharCard added successfully",
+    required: "aadharCard is required",
+  }, 
 };

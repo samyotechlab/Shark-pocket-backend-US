@@ -4,9 +4,16 @@ const DocumentValidator = require("./validators/DocumentValidator.js");
 const CommonHelper = require("../../helpers/CommonHelper.js");
 const UploadHelper = require("../../helpers/UploadHelper");
 const userHelper = require("../../helpers/UserHelper");
-
+const Aadhar = require('../schemas/AadharDocument.js')
+const PanCard = require('../schemas/PanDocument.js')
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../../helpers/S3Bucket.js");
+
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
 
 module.exports.getAllById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -21,108 +28,8 @@ module.exports.getAllById = function (id) {
       });
   });
 };
-
-// module.exports.store = async function (req, res, next) {
-//   req.body.file_data = [
-//     {
-//       file_name: "aadhar_front",
-//       file_path: locals.documents_image.base_path,
-//       max_file: 1,
-//     },
-//     {
-//       file_name: "aadhar_back",
-//       file_path: locals.documents_image.base_path,
-//       max_file: 1,
-//     },
-//     {
-//       file_name: "pancard",
-//       file_path: locals.documents_image.base_path,
-//       max_file: 1,
-//     },
-//   ];
-
-//   var respUpload = await UploadHelper.uploadMultiFile(req, res);
-//   if (respUpload.error != undefined) {
-//     return next({ status: 0, message: "Something went wrong" });
-//   }
-
-//   const _body = respUpload.body;
-//   const isValid = DocumentValidator.store(_body);
-
-//   if (isValid.fails()) {
-//     return next(
-//       UtilJs.generateNormalOutput({
-//         status: ConstantJs.failStatus,
-//         message: CommonHelper.errorsValidate(isValid.errors.errors),
-//       })
-//     );
-//   }
-
-//   const documentsData = new Documents({
-//     user_id: _body.user_id,
-//     status: ConstantJs.successStatus,
-//     created_at: moment.utc().valueOf(),
-//     created_by: req.session.user_id,
-//     updated_at: moment.utc().valueOf(),
-//     updated_by: req.session.user_id,
-//   });
-//   if (
-//     respUpload.files &&
-//     respUpload.files.aadhar_front &&
-//     respUpload.files.aadhar_front[0].filename !== undefined &&
-//     respUpload.files.aadhar_front !== ""
-//   ) {
-//     documentsData.aadhar_front = respUpload.files.aadhar_front[0].filename;
-//   } else {
-//     documentsData.aadhar_front = "";
-//   }
-//   if (
-//     respUpload.files &&
-//     respUpload.files.aadhar_back &&
-//     respUpload.files.aadhar_back[0].filename !== undefined &&
-//     respUpload.files.aadhar_back !== ""
-//   ) {
-//     documentsData.aadhar_back = respUpload.files.aadhar_back[0].filename;
-//   } else {
-//     documentsData.aadhar_back = "";
-//   }
-//   if (
-//     respUpload.files &&
-//     respUpload.files.pancard &&
-//     respUpload.files.pancard[0].filename !== undefined &&
-//     respUpload.files.pancard !== ""
-//   ) {
-//     documentsData.pancard = respUpload.files.pancard[0].filename;
-//   } else {
-//     documentsData.pancard = "";
-//   }
-//   documentsData.save(async function (error, data) {
-//     if (error) {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.failStatus,
-//           message: trans.lang("message.something_went_wrong"),
-//         })
-//       );
-//     } else {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.successStatus,
-//           message: trans.lang("message.documents.add_success"),
-//         })
-//       );
-//     }
-//   });
-//   Documents.updateOne(
-//     { _id: req.body._id },
-//     { status: req.body.status },
-//     function (err, data) {
-//       return next(UtilJs.changeStatus(err));
-//     }
-//   );
-// };
-
 module.exports.store = async function (req, res, next) {
+  console.log('request body',req.body.file_data)
   try {
     req.body.file_data = [
       {
@@ -196,84 +103,6 @@ module.exports.store = async function (req, res, next) {
     );
   }
 };
-
-// module.exports.update = async function (req, res, next) {
-//   console.log("req.body", req.body);
-//   const isValid = DocumentValidator.update(req.body);
-//   console.log(isValid.fails());
-//   if (isValid.fails()) {
-//     return next({
-//       status: 2,
-//       message: CommonHelper.errorsValidate(isValid.errors.errors),
-//     });
-//   }
-//   const documentsData = {
-//     user_id: req.body.user_id,
-//     status: ConstantJs.successStatus,
-//     updated_at: moment.utc().valueOf(),
-//     updated_by: req.session.user_id,
-//   };
-
-//   const userKycdata = await this.getAllById(req.body._id);
-//   console.log("userKycdata", userKycdata);
-//   if (req.body.aadhar_front && req.body.aadhar_front_name) {
-//     documentsData.aadhar_front = await UploadHelper.uploadImageUsingFS(
-//       locals.documents_image.base_path,
-//       req.body.aadhar_front,
-//       req.body.aadhar_front_name
-//     );
-//   } else {
-//     documentsData.aadhar_front = userKycdata.aadhar_front;
-//   }
-//   if (req.body.aadhar_back && req.body.aadhar_back_name) {
-//     documentsData.aadhar_back = await UploadHelper.uploadImageUsingFS(
-//       locals.documents_image.base_path,
-//       req.body.aadhar_back,
-//       req.body.aadhar_back_name
-//     );
-//   } else {
-//     documentsData.aadhar_back = userKycdata.aadhar_back;
-//   }
-//   if (req.body.pancard && req.body.pancard_name) {
-//     documentsData.pancard = await UploadHelper.uploadImageUsingFS(
-//       locals.documents_image.base_path,
-//       req.body.pancard,
-//       req.body.pancard_name
-//     );
-//   } else {
-//     documentsData.pancard = userKycdata.pancard;
-//   }
-//   Documents.findOneAndUpdate(
-//     { _id: mongoose.Types.ObjectId(req.body._id) },
-//     documentsData,
-//     async function (err, data) {
-//       if (err) {
-//         return next(
-//           UtilJs.generateNormalOutput({
-//             status: ConstantJs.failStatus,
-//             message: trans.lang("message.something_went_wrong"),
-//           })
-//         );
-//       }
-//       if (!data) {
-//         return next(
-//           UtilJs.generateNormalOutput({
-//             status: ConstantJs.failStatus,
-//             message: trans.lang("message.something_went_wrong"),
-//           })
-//         );
-//       }
-//       if (data) {
-//         return next(
-//           UtilJs.generateNormalOutput({
-//             status: ConstantJs.successStatus,
-//             message: trans.lang("message.documents.update_success"),
-//           })
-//         );
-//       }
-//     }
-//   );
-// };
 
 module.exports.update = async function (req, res, next) {
   console.log("req.body", req.body);
@@ -403,3 +232,126 @@ module.exports.getById = function (req, res, next) {
     }
   );
 };
+
+
+module.exports.aadhar = async function (req, res, next) {
+  req.body.file_data = [
+    {
+      file_name: "aadhar_front",
+      file_path: locals.documents_image.base_path,
+      max_file: 1,
+    },
+    {
+      file_name: "aadhar_back",
+      file_path: locals.documents_image.base_path,
+      max_file: 1,
+    },
+  ];
+
+  const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  if (respUpload.error) {
+    return res.json({ status: 0, message: "Something went wrong" });
+  }
+
+  const { user_id, mobile } = req.body;
+
+  const aadharFrontFile = respUpload.files.aadhar_front?.[0];
+  const aadharBackFile = respUpload.files.aadhar_back?.[0];
+
+  if (!aadharFrontFile || !aadharBackFile) {
+    return res.json({ status: 0, message: "Both Aadhaar images are required" });
+  }
+
+  const paramsFront = {
+    Bucket: bucketName,
+    Key: `aadhar_card/${aadharFrontFile.originalname}`,
+    Body: aadharFrontFile.buffer,
+    ContentType: aadharFrontFile.mimetype,
+  };
+
+  const paramsBack = {
+    Bucket: bucketName,
+    Key: `aadhar_card/${aadharBackFile.originalname}`,
+    Body: aadharBackFile.buffer,
+    ContentType: aadharBackFile.mimetype,
+  };
+
+  try {
+    const [uploadFront, uploadBack] = await Promise.all([
+      s3.send(new PutObjectCommand(paramsFront)),
+      s3.send(new PutObjectCommand(paramsBack)),
+    ]);
+
+    const aadharData = new Aadhar({
+      user_id,
+      mobile,
+      status: 0,
+      aadhar_front: aadharFrontFile.originalname, 
+      aadhar_back: aadharBackFile.originalname,
+      created_at: moment().valueOf(),
+      updated_at: moment().valueOf(),
+    });
+
+    await aadharData.save();
+
+    return next({
+      status: 1,
+      message: "Aadhaar card uploaded successfully",
+    });
+  } catch (error) {
+    console.error("S3 Upload Error:", error);
+    return res.json({ status: 0, message: "S3 upload failed" });
+  }
+};
+
+module.exports.panCard = async function (req, res, next) {
+  req.body.file_data = [
+    {
+      file_name: "pancard",
+      file_path: locals.documents_image.base_path,
+      max_file: 1,
+    },
+  ];
+  const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  if (respUpload.error != undefined) {
+    return res.json({ status: 0, message: "Something went wrong" });
+  }
+  const { user_id ,mobile} = req.body;
+  const params = {
+    Bucket: bucketName,
+    Key: `pan_card/${respUpload.files.pancard[0].originalname}`,
+    Body: respUpload.files.pancard[0].buffer,
+    ContentType: respUpload.files.pancard[0].mimetype,
+
+  }
+    const command = new PutObjectCommand(params)
+  await s3.send(command)
+
+  const panData = new PanCard({
+    user_id:user_id,
+    mobile:mobile,
+    status: 0,
+    pan_card: respUpload.files.pancard[0].originalname,
+    created_at: moment().valueOf(),
+    updated_at: moment().valueOf(),
+  });
+  panData.save(function (error, data) {
+    if (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.panCard.success"),
+        })
+      );
+    }
+  });
+};
+
+

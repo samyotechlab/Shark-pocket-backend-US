@@ -17,3 +17,17 @@ module.exports.getById = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.aadhar = function (req, res, next) {
+    Documents.aadhar(req, res, function (data) {
+        res.send(data);
+    });
+};
+
+module.exports.pan_card = function (req, res, next) {
+    Documents.panCard(req, res, function (data) {
+        res.send(data);
+    });
+};
+
+

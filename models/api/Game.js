@@ -208,19 +208,13 @@ module.exports.list = async function (req, res, next) {
     if (bannerData.length > 0) {
       await Promise.all(
         bannerData.map(async (row) => {
-          // if (row.banner && row.banner.length > 0) {
-          //   row.banner = await userHelper.bannerImage(row.banner[0]);
-          // }
-          console.log("gameData",row)
           const imageName = row.banner_name;
-          console.log("imageName",imageName)
           const getObjectParams = {
             Bucket: bucketName,
             Key: `banner/${imageName}`,
           };
           const command = new GetObjectCommand(getObjectParams);
           row.bannerUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
-          console.log("bannerUrl", row.bannerUrl)
           row.created_at = moment(row.created_at).format("DD-MM-YYYY");
           row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
           return row;
