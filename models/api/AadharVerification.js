@@ -11,51 +11,63 @@ const AadharDetails = require('../schemas/AadharDetails.js')
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
 
-  const existingUser = await User.findOne({ aadhaar: aadhaar_number });
-  if (existingUser) {
-    return res.status(400).json({
-      status: ConstantJs.failStatus,
-      message: "Aadhar number is already registered",
-    });
-  }
+  try {
+    const existingUser = await User.findOne({ aadhaar: aadhaar_number });
+    if (existingUser) {
+      return UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Aadhar number is already registered",
+      })
+    }
 
-  const options = {
-    method: "POST",
-    url: ConstantJs.send_otp_url,
-    headers: {
-      "x-client-id": ConstantJs.x_client_id,
-      "x-client-secret": ConstantJs.x_client_secret,
-      "Content-Type": "application/json",
-    },
-    data: { aadhaar_number },
-  };
-  const response = await axios(options);
-  console.log("response================>", response.data);
-  if (response) {
-    if (response.data.status === "INVALID") {
+    const options = {
+      method: "POST",
+      url: ConstantJs.send_otp_url,
+      headers: {
+        "x-client-id": ConstantJs.x_client_id,
+        "x-client-secret": ConstantJs.x_client_secret,
+        "Content-Type": "application/json",
+      },
+      data: { aadhaar_number },
+    };
+    const response = await axios(options);
+    console.log("response================>", response.data);
+    if (response) {
+      if (response.data.status === "INVALID") {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: "Aadhar Number Is Invalid",
+            data: response.data,
+          })
+        );
+      }
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Aadhar Number Is Invalid",
+          status: ConstantJs.successStatus,
+          message: "otp send successfully",
           data: response.data,
         })
       );
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "otp not send ",
+        })
+      );
     }
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.successStatus,
-        message: "otp send successfully",
-        data: response.data,
-      })
-    );
-  } else {
+
+  } catch (error) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: "otp not send ",
+        message: "Failed to otp Send",
       })
     );
   }
+
+
 };
 
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {

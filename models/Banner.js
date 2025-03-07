@@ -6,7 +6,12 @@ const UploadHelper = require("../helpers/UploadHelper");
 const UtilJs = require("../helpers/Util.js");
 const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
-const env = process.env;
+const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../helpers/S3Bucket.js");
+
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
 
 module.exports.store = async function (req, res, next) {
   req.body.file_data = [
@@ -16,27 +21,31 @@ module.exports.store = async function (req, res, next) {
       max_file: 1,
     },
   ];
-
   const respUpload = await UploadHelper.uploadMultiFile(req, res);
-  console.log("respUpload", respUpload);
   if (respUpload.error != undefined) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
   const _body = respUpload.body;
   const { isClickable, sourceUrl } = req.body;
+  const params = {
+    Bucket: bucketName,
+    Key: `banner/${respUpload.files.banner[0].originalname}`,
+    Body: respUpload.files.banner[0].buffer,
+    ContentType: respUpload.files.banner[0].mimetype,
 
-  console.log("------>", _body);
+  }
+    const command = new PutObjectCommand(params)
+  await s3.send(command)
+
   const bannerData = new Banner({
     status: ConstantJs.successStatus,
     isClickable: isClickable || false,
     sourceUrl: sourceUrl || "",
+    banner_name: respUpload.files.banner[0].originalname,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
   });
-  console.log("respUpload.files", respUpload.files.banner);
-  bannerData.banner = respUpload.files?.banner?.[0]?.filename || "";
   bannerData.save(function (error, data) {
-    console.log("error===>", error);
     if (error) {
       return next(
         UtilJs.generateNormalOutput({
@@ -59,39 +68,42 @@ module.exports.list = async function (req, res, next) {
   var s_data = {
     status: { $ne: 2 },
   };
+
   Banner.aggregate(
     [{ $match: s_data }, { $sort: { created_at: -1 } }],
     async function (err, data) {
-      let total = await Banner.aggregate([{ $match: s_data }]);
-      total = total ? total.length : 0;
+      if (err) {
+        return next({ status: 0, message: "Error fetching data" });
+      }
+      let total = await Banner.countDocuments(s_data);
+
       if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.banner && row.banner.length > 0) {
-                  row.banner = await userHelper.bannerImage(row.banner[0]);
-                }
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: trans.lang("message.loaded_success"),
-              data: data,
-              totalRecords: total,
-            });
-          });
+        for (let row of data) {
+          if (row.banner_name) {
+            const imageName = row.banner_name;
+            const getObjectParams = {
+              Bucket: bucketName,
+              Key: `banner/${imageName}`,
+            };
+            const command = new GetObjectCommand(getObjectParams);
+            row.bannerUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+          }
+        }
+        return next({
+          status: 1,
+          message: trans.lang("message.loaded_success"),
+          data: data,
+          totalRecords: total,
+        });
       } else {
         return next({ data: [], message: trans.lang("message.no_data") });
       }
     }
   );
 };
+
 
 module.exports.delete = function (req, res, next) {
   Banner.updateOne(

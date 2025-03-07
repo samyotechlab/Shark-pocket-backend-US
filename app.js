@@ -3,6 +3,11 @@ const mongoose = require("mongoose");
 const app = require("./app_express")(mongoose, false);
 const Admin = require("./models/schemas/Admin.js");
 const bcrypt = require("bcrypt")
+const dotenv = require('dotenv')
+
+dotenv.config();
+
+
 
 mongoose.Promise = global.Promise;
 // mongoose
@@ -99,13 +104,12 @@ app.use("/phonePay", phonePay);
 
 app.set("view engine", "ejs");
 
-// const httpServer = http.createServer(app);
-
 app.listen(process.env.PORT, function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
 });
 
-// httpServer.listen(process.env.PORT,"192.168.29.57",function (err) {
-//     console.log("listening on *:" + process.env.PORT);
-//   });
+// app.listen(process.env.PORT,"192.168.29.57", function (err) {
+//   console.log(`Server running at ${process.env.BASE_URL}`);
+//   console.log("listening on *:" + process.env.PORT);
+// });

@@ -6,6 +6,14 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const PurchaseTicket = require("../schemas/PurchaseTicket.js");
 const Banner = require("../schemas/Banner.js");
+const { GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../../helpers/S3Bucket.js");
+
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
+
+
 
 module.exports.gameList = async function (req, res, next) {
   var s_data = {
@@ -21,8 +29,8 @@ module.exports.gameList = async function (req, res, next) {
     image: "$image",
     end_date: "$end_date",
     status: "$status",
-    gameColor:"$gameColor",
-    winning_price:"$winning_price",
+    gameColor: "$gameColor",
+    winning_price: "$winning_price",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
@@ -84,11 +92,11 @@ module.exports.list = async function (req, res, next) {
       image: "$image",
       end_date: "$end_date",
       status: "$status",
-      winning_price:'$winning_price',
-      game_info:'$game_info',
-      gameColor:"$gameColor",
-      frequency:"$frequency",
-      questions:"$questions",
+      winning_price: '$winning_price',
+      game_info: '$game_info',
+      gameColor: "$gameColor",
+      frequency: "$frequency",
+      questions: "$questions",
       created_at: "$created_at",
       updated_at: "$updated_at",
 
@@ -120,8 +128,8 @@ module.exports.list = async function (req, res, next) {
       game_description: "$game.description",
       game_start_date: "$game.start_date",
       game_end_date: "$game.end_date",
-      gameColor : "$game.gameColor",
-      frequency:"$game.frequency",
+      gameColor: "$game.gameColor",
+      frequency: "$game.frequency",
     };
     let ticketData = await PurchaseTicket.aggregate([
       {
@@ -200,9 +208,19 @@ module.exports.list = async function (req, res, next) {
     if (bannerData.length > 0) {
       await Promise.all(
         bannerData.map(async (row) => {
-          if (row.banner && row.banner.length > 0) {
-            row.banner = await userHelper.bannerImage(row.banner[0]);
-          }
+          // if (row.banner && row.banner.length > 0) {
+          //   row.banner = await userHelper.bannerImage(row.banner[0]);
+          // }
+          console.log("gameData",row)
+          const imageName = row.banner_name;
+          console.log("imageName",imageName)
+          const getObjectParams = {
+            Bucket: bucketName,
+            Key: `banner/${imageName}`,
+          };
+          const command = new GetObjectCommand(getObjectParams);
+          row.bannerUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+          console.log("bannerUrl", row.bannerUrl)
           row.created_at = moment(row.created_at).format("DD-MM-YYYY");
           row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
           return row;
@@ -233,8 +251,8 @@ module.exports.list = async function (req, res, next) {
 module.exports.gameListByUserId = async function (req, res, next) {
   try {
     const { user_id } = req?.params
-    console.log("user_id",user_id)
-    const tickets = await PurchaseTicket?.find({ user_id:mongoose.Types.ObjectId(user_id) }).select("game_id");
+    console.log("user_id", user_id)
+    const tickets = await PurchaseTicket?.find({ user_id: mongoose.Types.ObjectId(user_id) }).select("game_id");
 
     if (!tickets || tickets?.length === 0) {
       return next({ status: 0, message: trans.lang("message.no_data"), data: [] });
@@ -258,7 +276,7 @@ module.exports.gameListByUserId = async function (req, res, next) {
           status: 1,
           gameColor: 1,
           winning_price: 1,
-          frequency:1,
+          frequency: 1,
           created_at: 1,
           updated_at: 1,
         }

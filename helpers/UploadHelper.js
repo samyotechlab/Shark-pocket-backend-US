@@ -88,7 +88,8 @@ module.exports.uploadMultiFile = function (req, res) {
             fields.push({ name: val.file_name, maxCount: val.max_file });
             _fields[val.file_name] = val;
         });
-        var storage = setMultiStorage(_fields);
+        // var storage = setMultiStorage(_fields);
+        var storage = multer.memoryStorage()
         var upload = multer({
             storage: storage,
             fileFilter: function (req, file, next) {
