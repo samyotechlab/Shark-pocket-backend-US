@@ -221,6 +221,12 @@ router.post(
 );
 router.post("/gamePoints/update", Auth.adminLogin, GamePointsController.update);
 
+
+/*show Documnet */
+const DocumentsController = require('../controllers/admin/DocumentController.js')
+router.get("/documents/aadharList", DocumentsController.aadharList);
+router.get("/documents/panList", DocumentsController.panCardList);
+
 /*Banner */
 const BannerController = require("../controllers/admin/BannerController.js");
 router.post("/banner/store", Auth.adminLogin, BannerController.store);

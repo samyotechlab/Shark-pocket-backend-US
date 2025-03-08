@@ -1,0 +1,12 @@
+const Documents = require('../../models/Documents.js')
+module.exports.aadharList = function (req, res, next) {
+    Documents.aadharList(req, res, function (data) {
+        res.send(data);
+    });
+};
+
+module.exports.panCardList = function (req, res, next) {
+    Documents.panCardList(req, res, function (data) {
+        res.send(data);
+    });
+};

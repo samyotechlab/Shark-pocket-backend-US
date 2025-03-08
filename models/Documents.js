@@ -1,0 +1,88 @@
+const CommonHelper = require("../helpers/CommonHelper.js");
+const UploadHelper = require("../helpers/UploadHelper");
+const userHelper = require("../helpers/UserHelper");
+const Aadhar = require('./schemas/AadharDocument.js')
+const PanCard = require('./schemas/PanDocument.js')
+const ConstantJs = require("../helpers/Constant.js");
+const UtilJs = require("../helpers/Util.js");
+const {GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../helpers/S3Bucket.js");
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
+
+module.exports.aadharList = async function (req, res, next) {    
+      Aadhar.aggregate(
+        [{ $sort: { created_at: -1 } }],
+        async function (err, data) {
+          if (err) {
+            return next({ status: 0, message: "Error fetching data" });
+          }
+    
+          if (data && data.length > 0) {
+            for (let row of data) {
+              if (row.aadhar_front) {
+                const imageFront = row.aadhar_front;
+                const imageBack = row.aadhar_back
+                const getObjectFront = {
+                  Bucket: bucketName,
+                  Key: `aadhar_card/${imageFront}`,
+                };
+                const getObjectBack = {
+                    Bucket: bucketName,
+                    Key: `aadhar_card/${imageBack}`,
+                  };
+                const aadhaar_front = new GetObjectCommand(getObjectFront);
+                row.aadhar_front_url = await getSignedUrl(s3, aadhaar_front, { expiresIn: 3600 });
+                const aadhar_back = new GetObjectCommand(getObjectBack);
+                row.aadhar_back_url = await getSignedUrl(s3, aadhar_back, { expiresIn: 3600 });
+                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+              }
+            }
+            return next({
+              status: 1,
+              message: trans.lang("message.loaded_success"),
+              data: data,
+            });
+          } else {
+            return next({ data: [], message: trans.lang("message.no_data") });
+          }
+        }
+      );
+  }
+  
+  
+  module.exports.panCardList = async function (req, res, next) {
+    PanCard.aggregate(
+        [{ $sort: { created_at: -1 } }],
+        async function (err, data) {
+          if (err) {
+            return next({ status: 0, message: "Error fetching data" });
+          }
+    
+          if (data && data.length > 0) {
+            for (let row of data) {
+              if (row.pan_card) {
+                const imageName = row.pan_card;
+                const getObjectParams = {
+                  Bucket: bucketName,
+                  Key: `pan_card/${imageName}`,
+                };
+                const command = new GetObjectCommand(getObjectParams);
+                row.pan_card = await getSignedUrl(s3, command, { expiresIn: 3600 });
+                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+              }
+            }
+            return next({
+              status: 1,
+              message: trans.lang("message.loaded_success"),
+              data: data,
+            });
+          } else {
+            return next({ data: [], message: trans.lang("message.no_data") });
+          }
+        }
+      );
+  }
