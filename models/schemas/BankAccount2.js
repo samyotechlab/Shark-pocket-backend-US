@@ -12,6 +12,7 @@ const BankAccountSchema2 = mongoose.Schema({
   },
   account_no : {type:Number,required:false},
   ifsc_code :{type:String,required:false},
+  status: { type: String, required: false, default: "pending"},
   bank_name:{type:String,required:false},
   created_at: { type: Number, required: false },
   updated_at: { type: Number, required: false },

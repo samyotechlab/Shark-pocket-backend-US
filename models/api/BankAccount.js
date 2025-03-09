@@ -17,13 +17,13 @@ module.exports.store = async function (req, res, next) {
   let verification = req.body.verificationData;
   const { bank_account, ifsc, name, user_id } = verification;
 
-  console.log("verification", bank_account, ifsc, name, user_id); 
+  console.log("verification", bank_account, ifsc, name, user_id);
 
   try {
     const existingBankAccount = await BankAccount2.findOne({
-      account_no:bank_account,
+      account_no: bank_account,
     });
-    console.log("existingBankAccount",existingBankAccount)
+    console.log("existingBankAccount", existingBankAccount);
     if (existingBankAccount) {
       return next(
         UtilJs.generateNormalOutput({
@@ -32,6 +32,8 @@ module.exports.store = async function (req, res, next) {
         })
       );
     }
+
+    // Fetch PAN details
     const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
     if (!panDetails) {
       return next(
@@ -41,6 +43,7 @@ module.exports.store = async function (req, res, next) {
         })
       );
     }
+
     const options = {
       method: "POST",
       url: ConstantJs.verify_Account_url,
@@ -51,63 +54,68 @@ module.exports.store = async function (req, res, next) {
       },
       data: { bank_account, ifsc, name },
     };
-    console.log("options",options)
+    console.log("options", options);
     const response = await axios(options);
-    console.log("response",response)
+    console.log("response", response);
     const userBankData = response.data;
     console.log("userBankData", userBankData);
 
-    if (userBankData?.account_status === "VALID") {
-      console.log("panDetails?.row_data?.registered_name",panDetails?.row_data?.registered_name)
-      const nameAtBank = normalizeName(userBankData?.name_at_bank);
-      const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
-      if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
-          })
-        );
-      }
+    const nameAtBank = normalizeName(userBankData?.name_at_bank);
+    const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
 
-      const bankData = new BankAccount2({
-        user_id,
-        row_data: userBankData,
-        account_no: bank_account,
-        ifsc_code: ifsc,
-        bank_name: userBankData.bank_name,
-        created_at: moment.utc().valueOf(),
-        updated_at: moment.utc().valueOf(),
-      });
+    let bankDataStatus = "approved";
+    let isAccountVerified = 1;
 
-      await bankData.save();
-
-      const updatedUser = {
-        is_account_verified: 1,
-      };
-
-      const userUpdateResult = await User.findOneAndUpdate(
-        { _id: mongoose.Types.ObjectId(user_id) },
-        updatedUser
-      );
-
-      if (userUpdateResult) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.successStatus,
-            message: "bank verified sucessfully",
-          })
-        );
-      } else {
-        throw new Error("bank update failed");
-      }
-    } else {
+    if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
+      bankDataStatus = "pending";
+      isAccountVerified = 0;
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: "Bank verification failed",
+          message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
         })
       );
+    }
+
+    const bankData = new BankAccount2({
+      user_id,
+      row_data: userBankData,
+      account_no: bank_account,
+      ifsc_code: ifsc,
+      bank_name: userBankData.bank_name,
+      status: bankDataStatus,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+
+    await bankData.save();
+
+    // Check if this is the user's first bank account
+    const userBankAccounts = await BankAccount2.find({ user_id: mongoose.Types.ObjectId(user_id) });
+    const isFirstBankAccount = userBankAccounts?.length === 1;
+
+    if (isFirstBankAccount) {
+      isAccountVerified = 0;
+    }
+
+    const updatedUser = {
+      is_account_verified: isAccountVerified,
+    };
+
+    const userUpdateResult = await User.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(user_id) },
+      updatedUser
+    );
+
+    if (userUpdateResult) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: "Bank verified successfully",
+        })
+      );
+    } else {
+      throw new Error("Bank update failed");
     }
   } catch (error) {
     console.error("Error in Bank Verification:", error.message);
