@@ -5,7 +5,7 @@ module.exports.AddReason = async function (req, res) {
   try {
     const Updatedreason = new ReasonSchema({ reason: reason });
     await Updatedreason.save();
-    res.status(201).json(Updatedreason);
+    res.status(201).json({Updatedreason,messages:"Reason added successfully"});
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -29,7 +29,7 @@ module.exports.UpdateReason = async function (req, res) {
       { new: true }
     );
     if (!reason) return res.status(404).json({ message: "Reason not found" });
-    res.status(200).json(reason);
+    res.status(200).json({reason:reason, message: "Reason updated successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
