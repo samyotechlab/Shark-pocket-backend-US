@@ -58,6 +58,7 @@ module.exports.store = async function (req, res, next) {
     console.log("userBankData", userBankData);
 
     if (userBankData?.account_status === "VALID") {
+      console.log("panDetails?.row_data?.registered_name",panDetails?.row_data?.registered_name)
       const nameAtBank = normalizeName(userBankData?.name_at_bank);
       const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
       if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
