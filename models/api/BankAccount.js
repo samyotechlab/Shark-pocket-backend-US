@@ -64,7 +64,7 @@ module.exports.store = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: "Bank account name and PAN details name do not match",
+            message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
           })
         );
       }
