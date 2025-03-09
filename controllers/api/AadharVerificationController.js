@@ -11,3 +11,9 @@ exports.AadharVerificationVerifyOtp = function (req, res, next) {
     res.send(data);
   });
 };
+
+exports.ManualAadharVerification = function (req, res, next) {
+  AadharVerification.ManualAadharVerification(req, res, function (data) {
+    res.send(data);
+  });
+};

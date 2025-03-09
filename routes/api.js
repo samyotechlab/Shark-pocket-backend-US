@@ -245,7 +245,11 @@ router.post(
   // Auth.userLogin,
   AadharVerificationController.AadharVerificationVerifyOtp
 );
-
+router.post(
+  "/manualAadharVerification",
+  // Auth.userLogin,
+  AadharVerificationController.ManualAadharVerification
+);
 // Pan Verification
 
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");

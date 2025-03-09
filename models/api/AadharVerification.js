@@ -6,19 +6,20 @@ const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const jwt = require("jsonwebtoken");
 const State = require("../schemas/State.js");
-const AadharDetails = require('../schemas/AadharDetails.js')
-
+const AadharDetails = require("../schemas/AadharDetails.js");
+const Notification = require("../schemas/Notification.js");
+const AadhaarDocument=require('../schemas/AadharDocument.js')
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
-  console.log("aadhaar_number",aadhaar_number)
+  console.log("aadhaar_number", aadhaar_number);
   try {
     const existingUser = await User.findOne({ aadhaar: aadhaar_number });
     if (existingUser) {
-      console.log("existingUser====>")
+      console.log("existingUser====>");
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message:  "Aadhar number is already registered",
+          message: "Aadhar number is already registered",
         })
       );
     }
@@ -60,7 +61,6 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
         })
       );
     }
-
   } catch (error) {
     return next(
       UtilJs.generateNormalOutput({
@@ -69,8 +69,6 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       })
     );
   }
-
-
 };
 
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
@@ -184,6 +182,73 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
           message: "Adhar verification failed",
         })
       );
+    }
+  } catch (error) {
+    console.error("Error in Aadhar Verification:", error.message);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "message.something_went_wrong",
+      })
+    );
+  }
+};
+
+module.exports.ManualAadharVerification = async function (req, res, next) {
+  console.log("req.body", req.body);
+  try {
+    const { name, age, state, gender, dob, mobile, aadhaar, user_id } =
+      req.body;
+    const firstName = name?.split(" ")[0];
+    const mobileNumber = mobile;
+    const userId = user_id?.toString();
+    const creationDate = moment().format("DD");
+    const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(
+      -2
+    )}${creationDate}`;
+    const updatedUser = {
+      name: name,
+      dob: dob,
+      is_aadhar_verified: 1, 
+      is_valid_state: 1,
+      state: state,
+      gender: gender,
+      age: age,
+      aadhaar: aadhaar,
+      userName: userName,
+      aadhaar: aadhaar,
+      updated_at: moment.utc().valueOf(),
+    };
+
+    const userUpdateResult = await User.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(user_id) },
+      updatedUser,
+      { new: true }
+    );
+    console.log("userUpdateResult", userUpdateResult);
+
+    if (userUpdateResult) {
+       await AadhaarDocument.findOneAndUpdate(
+        { user_id: mongoose.Types.ObjectId(user_id) },
+        { status: 1 },
+        { new: true }
+      );
+      const notification = new Notification({
+        user_id:  mongoose.Types.ObjectId(user_id) ,
+        title: "Aadhar Verification",
+        description: "Your Aadhar has been verified successfully.",
+      });
+      await notification.save();
+
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: "Adhar verified sucessfully",
+          data: userUpdateResult,
+        })
+      );
+    } else {
+      throw new Error("User update failed");
     }
   } catch (error) {
     console.error("Error in Aadhar Verification:", error.message);

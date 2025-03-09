@@ -218,10 +218,6 @@ module.exports.finalscore = async function (req, res, next) {
   }
 };
 
-
-
-
-
  module.exports.updateRanksForAllGames = async () => {
   try {
 

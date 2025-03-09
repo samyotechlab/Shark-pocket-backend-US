@@ -11,46 +11,46 @@ const { s3Bucket } = require("../helpers/S3Bucket.js");
 const s3 = s3Bucket(); 
 const bucketName = process.env.BUCKET_NAME
 
-module.exports.aadharList = async function (req, res, next) {    
-      Aadhar.aggregate(
-        [{ $sort: { created_at: -1 } }],
-        async function (err, data) {
-          if (err) {
-            return next({ status: 0, message: "Error fetching data" });
-          }
-    
-          if (data && data.length > 0) {
-            for (let row of data) {
-              if (row.aadhar_front) {
-                const imageFront = row.aadhar_front;
-                const imageBack = row.aadhar_back
-                const getObjectFront = {
-                  Bucket: bucketName,
-                  Key: `aadhar_card/${imageFront}`,
-                };
-                const getObjectBack = {
-                    Bucket: bucketName,
-                    Key: `aadhar_card/${imageBack}`,
-                  };
-                const aadhaar_front = new GetObjectCommand(getObjectFront);
-                row.aadhar_front_url = await getSignedUrl(s3, aadhaar_front, { expiresIn: 3600 });
-                const aadhar_back = new GetObjectCommand(getObjectBack);
-                row.aadhar_back_url = await getSignedUrl(s3, aadhar_back, { expiresIn: 3600 });
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-              }
-            }
-            return next({
-              status: 1,
-              message: trans.lang("message.loaded_success"),
-              data: data,
-            });
-          } else {
-            return next({ data: [], message: trans.lang("message.no_data") });
-          }
+module.exports.aadharList = async function (req, res, next) {
+  try {
+    const data = await Aadhar.aggregate([{ $sort: { created_at: -1 } }]);
+
+    if (data && data.length > 0) {
+      const promises = data.map(async (row) => {
+        if (row.aadhar_front) {
+          const imageFront = row.aadhar_front;
+          const imageBack = row.aadhar_back;
+          const getObjectFront = {
+            Bucket: bucketName,
+            Key: `aadhar_card/${imageFront}`,
+          };
+          const getObjectBack = {
+            Bucket: bucketName,
+            Key: `aadhar_card/${imageBack}`,
+          };
+          const aadhaar_front = new GetObjectCommand(getObjectFront);
+          const aadhar_back = new GetObjectCommand(getObjectBack);
+          row.aadhar_front_url = await getSignedUrl(s3, aadhaar_front, { expiresIn: 3600 });
+          row.aadhar_back_url = await getSignedUrl(s3, aadhar_back, { expiresIn: 3600 });
+          row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+          row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
         }
-      );
+      });
+
+      await Promise.all(promises);
+
+      return next({
+        status: 1,
+        message: trans.lang("message.loaded_success"),
+        data: data,
+      });
+    } else {
+      return next({ data: [], message: trans.lang("message.no_data") });
+    }
+  } catch (err) {
+    return next({ status: 0, message: "Error fetching data" });
   }
+}
   
   
   module.exports.panCardList = async function (req, res, next) {

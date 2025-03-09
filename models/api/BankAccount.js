@@ -7,6 +7,11 @@ const { default: axios } = require("axios");
 const User = require("../schemas/User.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
 const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
+const PanDetails = require("../schemas/PanDetails.js");
+
+function normalizeName(name) {
+  return name.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "").trim();
+}
 
 module.exports.store = async function (req, res, next) {
   let verification = req.body.verificationData;
@@ -27,6 +32,15 @@ module.exports.store = async function (req, res, next) {
         })
       );
     }
+    const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
+    if (!panDetails) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "PAN details not found",
+        })
+      );
+    }
     const options = {
       method: "POST",
       url: ConstantJs.verify_Account_url,
@@ -44,6 +58,17 @@ module.exports.store = async function (req, res, next) {
     console.log("userBankData", userBankData);
 
     if (userBankData?.account_status === "VALID") {
+      const nameAtBank = normalizeName(userBankData?.name_at_bank);
+      const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
+      if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: "Bank account name and PAN details name do not match",
+          })
+        );
+      }
+
       const bankData = new BankAccount2({
         user_id,
         row_data: userBankData,
