@@ -259,4 +259,10 @@ router.get(
   Auth.userLogin,
   TaxInvoiceController.taxInvoiceById
 );
+
+const ReasonController = require('../controllers/admin/ReasonController.js')
+router.post('/reason/store', ReasonController.store);
+router.get('/reason/list',ReasonController.list); 
+router.put('/reason/update/:id',ReasonController.update);
+router.delete('/reason/delete/:id',ReasonController.delete);
 module.exports = router;
