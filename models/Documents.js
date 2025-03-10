@@ -2,7 +2,9 @@ const CommonHelper = require("../helpers/CommonHelper.js");
 const UploadHelper = require("../helpers/UploadHelper");
 const userHelper = require("../helpers/UserHelper");
 const Aadhar = require('./schemas/AadharDocument.js')
-const PanCard = require('./schemas/PanDocument.js')
+const PanCard = require('./schemas/PanDocument.js');
+const BankAccount = require('./schemas/BankAccountDocument.js')
+const BankAccount2 = require('./schemas/BankAccount2.js')
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const {GetObjectCommand } = require("@aws-sdk/client-s3");
@@ -85,4 +87,32 @@ module.exports.aadharList = async function (req, res, next) {
           }
         }
       );
+  }
+
+  module.exports.bankAccountList = async function (req, res, next) {
+    try {
+      const data = await BankAccount2.aggregate([
+        { $match: { status: "pending" } },
+        { $sort: { created_at: -1 } }
+      ]);
+      console.log("data",data)
+      if (data && data.length > 0) {
+        const promises = data.map(async (row) => {
+            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+        });
+  
+        await Promise.all(promises);
+  
+        return next({
+          status: 1,
+          message: trans.lang("message.loaded_success"),
+          data: data,
+        });
+      } else {
+        return next({ data: [], message: trans.lang("message.no_data") });
+      }
+    } catch (err) {
+      return next({ status: 0, message: "Error fetching data" });
+    }
   }
