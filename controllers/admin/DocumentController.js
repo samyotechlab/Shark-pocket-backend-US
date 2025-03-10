@@ -10,3 +10,9 @@ module.exports.panCardList = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.bankList = function (req, res, next) {
+    Documents.bankAccountList(req, res, function (data) {
+        res.send(data);
+    });
+};
