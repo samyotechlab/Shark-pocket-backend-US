@@ -29,6 +29,11 @@ module.exports.pan_card = function (req, res, next) {
         res.send(data);
     });
 };
+module.exports.bank_account = function (req, res, next) {
+    Documents.bankAccount(req, res, function (data) {
+        res.send(data);
+    });
+};
 
 
 

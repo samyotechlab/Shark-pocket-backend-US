@@ -11,6 +11,7 @@ const UtilJs = require("../../helpers/Util.js");
 const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../../helpers/S3Bucket.js");
+const BankAccountDocument = require("../schemas/BankAccountDocument.js");
 
 const s3 = s3Bucket(); 
 const bucketName = process.env.BUCKET_NAME
@@ -336,6 +337,62 @@ module.exports.panCard = async function (req, res, next) {
     updated_at: moment().valueOf(),
   });
   panData.save(function (error, data) {
+    if (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.panCard.success"),
+        })
+      );
+    }
+  });
+};
+
+module.exports.bankAccount = async function (req, res, next) {
+  console.log("helloooooo")
+  req.body.file_data = [
+    {
+      file_name: "bank",
+      file_path: locals.documents_image.base_path,
+      max_file: 1,
+    },
+  ];
+  const respUpload = await UploadHelper.uploadMultiFile(req, res);
+  if (respUpload.error != undefined) {
+    return res.json({ status: 0, message: "Something went wrong" });
+  }
+  console.log("respUpload.files",respUpload.files)
+  const { user_id ,mobile,remark,reason} = req.body;
+  console.log("user_id",user_id)
+  console.log("reason",reason)
+  const params = {
+    Bucket: bucketName,
+    Key: `bank_account/${respUpload.files.bank[0].originalname}`,
+    Body: respUpload.files.bank[0].buffer,
+    ContentType: respUpload.files.bank[0].mimetype,
+
+  }
+    const command = new PutObjectCommand(params)
+  await s3.send(command)
+
+  const bankData = new BankAccountDocument({
+    user_id:user_id,
+    mobile:mobile,
+    status: 0,
+    pan_card: respUpload.files.bank[0].originalname,
+    remark:remark,
+    reasons:reason,
+    created_at: moment().valueOf(),
+    updated_at: moment().valueOf(),
+  });
+  bankData.save(function (error, data) {
     if (error) {
       return next(
         UtilJs.generateNormalOutput({

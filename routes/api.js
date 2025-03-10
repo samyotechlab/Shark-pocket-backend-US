@@ -51,8 +51,7 @@ router.post("/documents/update", Auth.userLogin, DocumentsController.update);
 router.post("/documents/byId", Auth.userLogin, DocumentsController.getById);
 router.post("/documents/aadhar", Auth.userLogin, DocumentsController.aadhar);
 router.post("/documents/pan", Auth.userLogin, DocumentsController.pan_card);
-
-
+router.post("/documents/bank_account", Auth.userLogin, DocumentsController.bank_account);
 
 
 /*Wallet*/
