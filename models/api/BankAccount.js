@@ -192,9 +192,7 @@ module.exports.store = async function (req, res, next) {
         created_at: moment.utc().valueOf(),
         updated_at: moment.utc().valueOf(),
       });
-      await bankData.save().then((data)=>{
-        console.log("bank details saved Suuccessfully",data)
-      });
+      await bankData.save()
       const updatedUser = {
         is_account_verified: isAccountVerified,
       };
@@ -206,6 +204,7 @@ module.exports.store = async function (req, res, next) {
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
           message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
+          data: bankData,
         })
       );
     }
