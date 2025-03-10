@@ -228,6 +228,9 @@ router.get("/documents/aadharList", DocumentsController.aadharList);
 router.get("/documents/panList", DocumentsController.panCardList);
 router.get("/documents/bankList", DocumentsController.bankList);
 router.post("/documents/bankById", DocumentsController.bankById);
+router.get("/documents/bankById", DocumentsController.bankById);
+router.post("/verify/bankAccount", DocumentsController.verifyBank);
+
 
 /*Banner */
 const BannerController = require("../controllers/admin/BannerController.js");

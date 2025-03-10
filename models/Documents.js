@@ -11,6 +11,7 @@ const {GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../helpers/S3Bucket.js");
 const mongoose = require("mongoose");
+const User = require("./schemas/User.js");
 const s3 = s3Bucket(); 
 const bucketName = process.env.BUCKET_NAME
 
@@ -158,5 +159,54 @@ module.exports.aadharList = async function (req, res, next) {
       return next({ status: 0, message: "Error fetching data" });
     }
   }
+
+  module.exports.verifyBankAccount = async function (req, res, next) {
+
+    try {
+      const { user_id, bank_id } = req.body;
+      if (!user_id || !bank_id) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.invalid_input"),
+          })
+        );
+      }
+  
+      const bankObjectId = mongoose.Types.ObjectId(bank_id);
+      const userObjectId = mongoose.Types.ObjectId(user_id);
+  
+      const updates = [
+        BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
+        BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
+        User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
+      ];
+  
+      const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
+  
+      if (!bankUpdate || !bank2Update || !userUpdate) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+  
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.update_success"),
+        })
+      );
+    } catch (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    }
+  };
 
   

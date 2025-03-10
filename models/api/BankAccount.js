@@ -58,7 +58,6 @@ module.exports.store = async function (req, res, next) {
     const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
     let bankDataStatus = "approved";
     let isAccountVerified = 1;
-    // Check if this is the user's first bank account
     const userBankAccounts = await BankAccount2.find({ user_id: mongoose.Types.ObjectId(user_id) });
     const isFirstBankAccount = userBankAccounts.length === 0;
     if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
@@ -67,7 +66,6 @@ module.exports.store = async function (req, res, next) {
       if (isFirstBankAccount) {
         isAccountVerified = 0;
       }
-      // Save the bank account details with status "pending"
       const bankData = new BankAccount2({
         user_id :user_id,
         row_data: userBankData,

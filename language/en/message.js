@@ -1,6 +1,6 @@
 module.exports = {
   loaded_success: "Successfully Loaded",
-  update_success: "Successfully Loaded",
+  update_success: "Data Updated Successfully",
   auth_fail: "Authentication Fail",
   email_not_send: "Email Not Send",
   email_send: "Email Sended Successfully",
