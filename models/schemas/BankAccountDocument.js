@@ -6,6 +6,10 @@ const BankAccountSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         required: false
     },
+    bank_id: {
+        type: mongoose.Schema.Types.ObjectId,
+        required: false
+    },
     bank_image: {
         type: String,
         required: false

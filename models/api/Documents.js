@@ -356,7 +356,6 @@ module.exports.panCard = async function (req, res, next) {
 };
 
 module.exports.bankAccount = async function (req, res, next) {
-  console.log("helloooooo")
   req.body.file_data = [
     {
       file_name: "bank",
@@ -368,10 +367,7 @@ module.exports.bankAccount = async function (req, res, next) {
   if (respUpload.error != undefined) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
-  console.log("respUpload.files",respUpload.files)
-  const { user_id ,mobile,remark,reason} = req.body;
-  console.log("user_id",user_id)
-  console.log("reason",reason)
+  const { user_id ,bank_id,mobile,remark,reason} = req.body;
   const params = {
     Bucket: bucketName,
     Key: `bank_account/${respUpload.files.bank[0].originalname}`,
@@ -385,6 +381,7 @@ module.exports.bankAccount = async function (req, res, next) {
   const bankData = new BankAccountDocument({
     user_id:user_id,
     mobile:mobile,
+    bank_id:bank_id,
     status: 0,
     pan_card: respUpload.files.bank[0].originalname,
     remark:remark,
