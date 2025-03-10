@@ -24,7 +24,7 @@ module.exports.store = async function (req, res, next) {
     if (existingBankAccount) {
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
+          status: ConstantJs.errorStatus,
           message: "Bank account already exists",
         })
       );
@@ -34,7 +34,7 @@ module.exports.store = async function (req, res, next) {
     if (!panDetails) {
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
+          status: ConstantJs.errorStatus,
           message: "PAN details not found",
         })
       );
@@ -126,7 +126,7 @@ module.exports.store = async function (req, res, next) {
     console.error("Error in Bank Verification:", error.message);
     return next(
       UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
+        status: ConstantJs.errorStatus,
         message: "message.something_went_wrong",
       })
     );
