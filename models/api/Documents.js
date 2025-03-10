@@ -383,7 +383,7 @@ module.exports.bankAccount = async function (req, res, next) {
     mobile:mobile,
     bank_id:bank_id,
     status: 0,
-    pan_card: respUpload.files.bank[0].originalname,
+    bank_image: respUpload.files.bank[0].originalname,
     remark:remark,
     reasons:reason,
     created_at: moment().valueOf(),

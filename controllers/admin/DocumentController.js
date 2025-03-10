@@ -16,3 +16,9 @@ module.exports.bankList = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.bankById = function (req, res, next) {
+    Documents.bankAccountById(req, res, function (data) {
+        res.send(data);
+    });
+};

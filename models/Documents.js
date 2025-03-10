@@ -10,6 +10,7 @@ const UtilJs = require("../helpers/Util.js");
 const {GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../helpers/S3Bucket.js");
+const mongoose = require("mongoose");
 const s3 = s3Bucket(); 
 const bucketName = process.env.BUCKET_NAME
 
@@ -116,3 +117,46 @@ module.exports.aadharList = async function (req, res, next) {
       return next({ status: 0, message: "Error fetching data" });
     }
   }
+
+  module.exports.bankAccountById = async function (req, res, next) {
+    console.log("hellooooo",req.body.bank_id)
+    try {
+      const bankId = mongoose.Types.ObjectId(req.body.bank_id);
+      console.log("s_data", bankId);
+  
+      const data = await BankAccount.aggregate([
+        { $match: { bank_id: bankId } },
+        { $sort: { created_at: -1 } }
+      ]);
+      console.log("data",data)
+      if (data && data.length > 0) {      
+        const promises = data.map(async (row) => {
+          if (row.bank_image) {
+            const imageName = row.bank_image;
+            const getObjectParams = {
+              Bucket: bucketName,
+              Key: `bank_account/${imageName}`,
+            };
+            const command = new GetObjectCommand(getObjectParams);
+            row.bank_image = await getSignedUrl(s3, command, { expiresIn: 3600 });
+            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+          }
+        });
+  
+        await Promise.all(promises);
+  
+        return next({
+          status: 1,
+          message: trans.lang("message.loaded_success"),
+          data: data,
+        });
+      } else {
+        return next({ data: [], message: trans.lang("message.no_data") });
+      }
+    } catch (err) {
+      return next({ status: 0, message: "Error fetching data" });
+    }
+  }
+
+  

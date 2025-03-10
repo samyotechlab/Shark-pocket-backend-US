@@ -227,6 +227,7 @@ const DocumentsController = require('../controllers/admin/DocumentController.js'
 router.get("/documents/aadharList", DocumentsController.aadharList);
 router.get("/documents/panList", DocumentsController.panCardList);
 router.get("/documents/bankList", DocumentsController.bankList);
+router.get("/documents/bankById", DocumentsController.bankById);
 
 /*Banner */
 const BannerController = require("../controllers/admin/BannerController.js");
