@@ -33,7 +33,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    // Fetch PAN details
     const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
     if (!panDetails) {
       return next(
@@ -90,7 +89,6 @@ module.exports.store = async function (req, res, next) {
 
     await bankData.save();
 
-    // Check if this is the user's first bank account
     const userBankAccounts = await BankAccount2.find({ user_id: mongoose.Types.ObjectId(user_id) });
     const isFirstBankAccount = userBankAccounts?.length === 1;
 
