@@ -142,6 +142,7 @@ module.exports.getById = function (req, res, next) {
     bank_name: "$bank_name",
     account_no: "$account_no",
     ifsc_code: "$ifsc_code",
+    status:"$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
