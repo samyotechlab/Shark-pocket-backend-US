@@ -1,22 +1,28 @@
-const Axios = require('axios')
-// const apiUrl = `https://www.fast2sms.com/dev/bulkV2?authorization= ${process.env.FAST_TO_SMS_API_KEY}&route=q&message=Test&flash=0&numbers=9752759575`
+const axios = require('axios');
 
+module.exports.sendSms = async function (mobile_no, otp) {
 
-module.exports.sendSms = async function (mobile_no, msg, otp) {
     if (locals.isLive == 1) {
-        // const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${process.env.FAST_TO_SMS_API_KEY}&route=q&message=${msg}&flash=0&numbers=${mobile_no}`;
-        const url = `https://www.fast2sms.com/dev/bulkV2?authorization=${process.env.FAST_TO_SMS_API_KEY}&route=otp&variables_values=${otp}&flash=0&numbers=${mobile_no}`;
-        console.log(url, "------url-----")
-        Axios.get(url)
-            .then(response => {
-                console.log('API Response:', response.data);
-            })
-            .catch(error => {
-                console.error('Error making API call:', error.message);
-            });
-        return (true)
+        const url = `https://www.fast2sms.com/dev/bulkV2`;
 
+        const params = {
+            authorization: process.env.FAST_TO_SMS_API_KEY,
+            route: 'dlt',
+            sender_id: 'SHRKPT',
+            message: '181374',
+            variables_values: otp,
+            flash: 0,
+            numbers: mobile_no
+        };
+        try {
+            const response = await axios.get(url, { params });
+            console.log('API Response:', response.data);
+            return response.data;
+        } catch (error) {
+            console.error('Error making API call:', error.response?.data || error.message);
+            return false;
+        }
     } else {
-        return (true)
+        return true;
     }
-}
+};
