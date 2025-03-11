@@ -270,4 +270,10 @@ router.post('/reason/store', ReasonController.store);
 router.get('/reason/list',ReasonController.list); 
 router.put('/reason/update/:id',ReasonController.update);
 router.delete('/reason/delete/:id',ReasonController.delete);
+
+const SupportTitleController = require('../controllers/admin/SupportTitleController.js')
+router.post('/supportTitle/store', SupportTitleController.store);
+router.get('/supportTitle/list',SupportTitleController.list); 
+router.put('/supportTitle/update/:id',SupportTitleController.update);
+router.delete('/supportTitle/delete/:id',SupportTitleController.delete);
 module.exports = router;
