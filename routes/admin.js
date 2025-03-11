@@ -202,7 +202,7 @@ router.post("/withdraw_request/approve", WithdrawRequestController.approve);
 const HelpAndSupportRequestController = require("../controllers/admin/HelpAndSupportRequestController.js");
 router.post(
   "/helpAndSupport_request/list",
-  Auth.adminLogin,
+  // Auth.adminLogin,
   HelpAndSupportRequestController.list
 );
 router.post(

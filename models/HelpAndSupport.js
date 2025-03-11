@@ -19,6 +19,7 @@ module.exports.list = async function (req, res, next) {
         "user_mobile": "$_user.mobile",
         "title": "$title",
         "description": "$description",
+        "ticket" : "$ticket_id",
         "status": "$status",
         "created_at": "$created_at",
     };

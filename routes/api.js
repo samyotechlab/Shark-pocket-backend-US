@@ -185,7 +185,6 @@ router.post(
 const HelpAndSupportRequestController = require("../controllers/api/HelpAndSupportRequestController.js");
 router.post(
   "/helpAndSupport_request/store",
-  Auth.userLogin,
   HelpAndSupportRequestController.store
 );
 router.post(

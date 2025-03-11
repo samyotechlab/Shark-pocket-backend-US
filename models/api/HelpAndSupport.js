@@ -6,26 +6,40 @@ const User = require('../schemas/User.js');
 const ConstantJs = require('../../helpers/Constant.js');
 const UtilJs = require('../../helpers/Util.js');
 
+
 module.exports.store = async function (req, res, next) {
+    console.log("req.body",req.body)
     const isValid = HelpAndSupportValidator.store(req.body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
     }
-    const HelpAndSupportData = new HelpAndSupport({
-        user_id: req.body.user_id,
-        title: req.body.title,
-        description: req.body.description,
-        status: ConstantJs.walletRequestedPending,
-        created_at: moment.utc().valueOf(),
-    });
-    HelpAndSupportData.save(async function (error, data) {
-        if (error) {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
-        } else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.helpAndSupport.success') }))
+
+    try {
+        const lastTicket = await HelpAndSupport.findOne({}, { ticket_id: 1 }).sort({ created_at: -1 });
+
+        let newTicketId = 'SH-1';
+        if (lastTicket && lastTicket.ticket_id) {
+            const lastTicketNumber = parseInt(lastTicket.ticket_id.split('-')[1]); 
+            newTicketId = `SHARK-${lastTicketNumber + 1}`;
         }
-    });
+
+        const HelpAndSupportData = new HelpAndSupport({
+            user_id: req.body.user_id,
+            title: req.body.title,
+            description: req.body.description,
+            ticket_id: newTicketId,
+            status: ConstantJs.walletRequestedPending,
+            created_at: moment.utc().valueOf(),
+        });
+
+        await HelpAndSupportData.save();
+
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.helpAndSupport.success') }));
+    } catch (error) {
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
+    }
 };
+
 
 
 module.exports.list = async function (req, res, next) {
