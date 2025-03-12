@@ -74,7 +74,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   // console.log("req.body", req.body);
   let verification = req.body.verificationData;
-  const { otp, ref_id, status, user_id, aadhaar_number } = verification;
+  const { otp, ref_id, status, user_id, aadhaar_number,mobileNumber } = verification;
 
   console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
@@ -134,7 +134,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       }
 
       const firstName = userData?.name?.split(" ")[0];
-      const mobileNumber = userData?.mobile;
       const userId = user_id?.toString();
       const creationDate = moment().format("DD");
       const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(
