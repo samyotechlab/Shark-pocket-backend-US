@@ -98,6 +98,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       data: { otp, ref_id },
     };
 
+    console.log("option====>",options)
+
     const response = await axios(options);
     console.log("response.data", response.data);
     const userData = response.data;
@@ -271,7 +273,9 @@ module.exports.AadharVerificationConfirmation = async function (
 ) {
   try {
     const { user_id } = req.body;
-    const user = await User.findById(mongoose.Types.ObjectId(user_id));
+
+    const user = await User.findById({_id: mongoose.Types.ObjectId(user_id) });
+    console.log("user ======= >",user)
     if (!user) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -305,6 +309,8 @@ module.exports.AadharVerificationConfirmation = async function (
       updatedUser,
       { new: true }
     );
+
+    console.log("userUpdateResult",userUpdateResult)
 
     if (!userUpdateResult) {
       return res.status(500).json({
