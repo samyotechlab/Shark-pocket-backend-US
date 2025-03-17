@@ -85,7 +85,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         message: trans.lang("message.invalid_status"),
       })
     );
-  }
+  } 
   try {
     const options = {
       method: "POST",
@@ -97,11 +97,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       },
       data: { otp, ref_id },
     };
-
-    console.log("option====>",options)
-
     const response = await axios(options);
-    console.log("response.data", response.data);
+    console.log("response.data", response);
     const userData = response.data;
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -172,7 +169,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
-    console.error("Error in Aadhar Verification:", error.message);
+    console.error("Error in Aadhar Verification:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
