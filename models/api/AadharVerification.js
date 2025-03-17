@@ -273,6 +273,7 @@ module.exports.AadharVerificationConfirmation = async function (
 ) {
   try {
     const { user_id } = req.body;
+    console.log(user_id)
 
     const user = await User.findById({_id: mongoose.Types.ObjectId(user_id) });
     console.log("user ======= >",user)
