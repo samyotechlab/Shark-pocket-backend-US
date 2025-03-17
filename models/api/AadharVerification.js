@@ -305,7 +305,7 @@ module.exports.AadharVerificationConfirmation = async function (
     };
 
     const userUpdateResult = await User.findByIdAndUpdate(
-      mongoose.Types.ObjectId(user_id),
+      {_id: mongoose.Types.ObjectId(user_id)},
       updatedUser,
       { new: true }
     );
