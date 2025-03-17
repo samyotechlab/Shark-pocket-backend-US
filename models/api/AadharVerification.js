@@ -8,7 +8,7 @@ const jwt = require("jsonwebtoken");
 const State = require("../schemas/State.js");
 const AadharDetails = require("../schemas/AadharDetails.js");
 const Notification = require("../schemas/Notification.js");
-const AadhaarDocument=require('../schemas/AadharDocument.js')
+const AadhaarDocument = require("../schemas/AadharDocument.js");
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
   console.log("aadhaar_number", aadhaar_number);
@@ -74,7 +74,8 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
   // console.log("req.body", req.body);
   let verification = req.body.verificationData;
-  const { otp, ref_id, status, user_id, aadhaar_number,mobileNumber } = verification;
+  const { otp, ref_id, status, user_id, aadhaar_number, mobileNumber } =
+    verification;
 
   console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
@@ -125,32 +126,18 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         { expiresIn: "30d" }
       );
       console.log("token", token);
-      const stateName = userData.split_address.state;
-      const state = await State.findOne({ name: stateName });
-      console.log("state--->", state);
-      let is_valid_state = 0;
-      if (state && state.status !== 0) {
-        is_valid_state = 1;
-      }
-
-      const firstName = userData?.name?.split(" ")[0];
-      const userId = user_id?.toString();
-      const creationDate = moment().format("DD");
-      const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(
-        -2
-      )}${creationDate}`;
 
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
         yob: userData.year_of_birth,
-        is_aadhar_verified: 1,
-        is_valid_state: is_valid_state,
+        is_aadhar_verified: 0,
+        is_valid_state: 0,
         state: userData.split_address.state,
         gender: userData.gender,
         age: age,
         aadhaar: aadhaar_number,
-        userName: userName,
+        userName: null,
         updated_at: moment.utc().valueOf(),
         token: token,
       };
@@ -212,12 +199,12 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       gender: gender,
       age: age,
       aadhaar: aadhaar,
-    }
+    };
 
     const updatedUser = {
       name: name,
       dob: dob,
-      is_aadhar_verified: 1, 
+      is_aadhar_verified: 1,
       is_valid_state: 1,
       state: state,
       gender: gender,
@@ -244,13 +231,13 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
     console.log("userUpdateResult", userUpdateResult);
 
     if (userUpdateResult) {
-       await AadhaarDocument.findOneAndUpdate(
+      await AadhaarDocument.findOneAndUpdate(
         { user_id: mongoose.Types.ObjectId(user_id) },
         { status: 1 },
         { new: true }
       );
       const notification = new Notification({
-        user_id:  mongoose.Types.ObjectId(user_id) ,
+        user_id: mongoose.Types.ObjectId(user_id),
         title: "Aadhar Verification",
         description: "Your Aadhar has been verified successfully.",
       });
@@ -274,5 +261,68 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
         message: "message.something_went_wrong",
       })
     );
+  }
+};
+
+module.exports.AadharVerificationConfirmation = async function (
+  req,
+  res,
+  next
+) {
+  try {
+    const { user_id } = req.body;
+    const user = await User.findById(mongoose.Types.ObjectId(user_id));
+    if (!user) {
+      return res.status(404).json({
+        status: ConstantJs.failStatus,
+        message: "User not found",
+      });
+    }
+
+    const firstName = user.name.split(" ")[0];
+    const mobileNumber = user.mobile;
+    const userId = user._id.toString();
+    const creationDate = moment(user.created_at).format("DD");
+    const userName = `${firstName}${mobileNumber.slice(0, 2)}${userId.slice(
+      -2
+    )}${creationDate}`;
+    const stateName = user.state;
+    const state = await State.findOne({ name: stateName });
+    console.log("state--->", state);
+    let is_valid_state = 0;
+    if (state && state.status !== 0) {
+      is_valid_state = 1;
+    }
+
+    const updatedUser = {
+      userName,
+      is_aadhar_verified: 1,
+      is_valid_state,
+    };
+
+    const userUpdateResult = await User.findByIdAndUpdate(
+      mongoose.Types.ObjectId(user_id),
+      updatedUser,
+      { new: true }
+    );
+
+    if (!userUpdateResult) {
+      return res.status(500).json({
+        status: ConstantJs.failStatus,
+        message: "Failed to update user",
+      });
+    }
+
+    return res.status(200).json({
+      status: ConstantJs.successStatus,
+      message: "Aadhar verification confirmed successfully",
+      data: userUpdateResult,
+    });
+  } catch (error) {
+    console.error("Error in Aadhar Verification:", error.message);
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: "Something went wrong",
+    });
   }
 };
