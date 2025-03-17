@@ -205,6 +205,15 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
     const userName = `${firstName}${mobileNumber?.slice(0, 2)}${userId?.slice(
       -2
     )}${creationDate}`;
+    const userData = {
+      name: name,
+      dob: dob,
+      state: state,
+      gender: gender,
+      age: age,
+      aadhaar: aadhaar,
+    }
+
     const updatedUser = {
       name: name,
       dob: dob,
@@ -215,9 +224,17 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       age: age,
       aadhaar: aadhaar,
       userName: userName,
-      aadhaar: aadhaar,
       updated_at: moment.utc().valueOf(),
     };
+
+    const aadharData = new AadharDetails({
+      user_id,
+      row_data: userData,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+
+    await aadharData.save();
 
     const userUpdateResult = await User.findOneAndUpdate(
       { _id: mongoose.Types.ObjectId(user_id) },

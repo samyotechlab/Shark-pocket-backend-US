@@ -24,11 +24,12 @@ module.exports.GetBonusData = async function (req, res, next) {
             user_id: mongoose.Types.ObjectId(id),
           },
         },
+        { $sort: { created_at: -1 } },
         { $project: project },
       ],
 
       async function (err, data) {
-        console.log("data", data)
+
         if (err) {
           console.error("Error:", err);
           return next(
@@ -48,12 +49,16 @@ module.exports.GetBonusData = async function (req, res, next) {
                 row.deposite_date = moment(row.updated_at).format(
                   "DD-MM-YYYY hh:mm:ss"
                 );
+                row.created_at = moment(row.created_at).format(
+                  "DD-MM-YYYY hh:mm:ss"
+                );
 
                 resolve(row);
               });
             });
           },
             Promise.resolve(null)).then(function (arrayOfResults) {
+              console.log("data", data)
               return next({ status: 1, message: trans.lang('message.loaded_success'), data: data});
             });
         } else {

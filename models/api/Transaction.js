@@ -85,7 +85,7 @@ module.exports.store = async function (req, res, next) {
     } else {
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
+          status: ConstantJs.transactionPending,
           message: trans.lang("message.transaction.add_success"),
           transaction_id: data.merchant_transaction_id,
           actual_amount: data.actual_amount,
@@ -206,10 +206,10 @@ module.exports.bonusWallet = async function (req, res, next) {
   const { user_id, transaction_id, actual_amt, gst_amt } = req.body
   const bonus_wallet = BonusWallet({
     user_id: user_id,
-    transaction_id: "",
+    transaction_id: transaction_id,
     actual_amount: actual_amt,
     gst_amount: gst_amt,
-    type: 1,
+    type: 0,
     note: "bonus wallet debit successfully",
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
@@ -301,7 +301,7 @@ module.exports.updateBonusWallet = async function (req, res, next) {
     return new Promise(async function (resolve, reject) {
       await User.updateOne(
         { _id: req._id },
-        { $inc: { bonus_wallet: +Number(req.gst_amount) },$set:{transaction_id:req.transaction_id} }
+        { $inc: { bonus_wallet: + Number(req.gst_amount) },$set:{transaction_id:req.transaction_id} }
       );
       resolve(
         UtilJs.generateNormalOutput({

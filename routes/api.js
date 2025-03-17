@@ -257,6 +257,12 @@ router.post(
   PanVerificationController.PanVerification
 );
 
+router.post(
+  "/manualPanVerification",
+  // Auth.userLogin,
+  PanVerificationController.ManualPanVerification
+);
+
 const bonusWalletController = require("../controllers/api/BonusController.js");
 router.post(
   "/bonusWallet/byUserId",

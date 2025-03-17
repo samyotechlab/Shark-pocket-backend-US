@@ -8,7 +8,6 @@ const UtilJs = require('../../helpers/Util.js');
 
 
 module.exports.store = async function (req, res, next) {
-    console.log("req.body",req.body)
     const isValid = HelpAndSupportValidator.store(req.body);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));

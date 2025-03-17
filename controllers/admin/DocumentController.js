@@ -27,3 +27,8 @@ module.exports.verifyBank = function (req, res, next) {
         res.send(data);
     });
 };
+module.exports.verifyPan = function (req, res, next) {
+    Documents.verifyPan(req, res, function (data) {
+        res.send(data);
+    });
+};

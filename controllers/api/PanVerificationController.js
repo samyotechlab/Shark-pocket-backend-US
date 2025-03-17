@@ -5,3 +5,10 @@ exports.PanVerification = function (req, res, next) {
     res.send(data);
   });
 };
+
+exports.ManualPanVerification = function (req, res, next) {
+  PanVerification.ManualPanVerifications(req, res, function (data) {
+    res.send(data);
+  });
+};
+

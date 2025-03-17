@@ -249,12 +249,14 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
+      console.log("data", data);  
       let total = await Wallet.aggregate([
         { $match: s_data },
         { $project: project },
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
+       
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -270,6 +272,7 @@ module.exports.list = async function (req, res, next) {
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
+            console.log("data", data);
             return next({
               status: 1,
               message: trans.lang("message.loaded_success"),

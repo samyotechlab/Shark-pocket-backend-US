@@ -9,6 +9,8 @@ const UtilJs = require("../../helpers/Util.js");
 const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const PanDetails = require("../schemas/PanDetails.js");
+const PanDocument = require("../schemas/PanDocument.js");
+const Notification = require("../schemas/Notification.js");
 
 module.exports.PanVerifications = async function (req, res, next) {
   console.log("req.body", req.body);
@@ -81,6 +83,71 @@ module.exports.PanVerifications = async function (req, res, next) {
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: "pan not verified successfully ",
+      })
+    );
+  }
+};
+
+module.exports.ManualPanVerifications = async function (req, res, next) {
+  console.log("req.body", req.body);
+  try {
+    const { name, pan, user_id } = req.body;
+
+    const userData = {
+      pan:pan,
+      name_provided:name
+    }
+
+    const updatedUser = {
+      is_pan_verified: 1, 
+      updated_at: moment.utc().valueOf(),
+    };
+
+    const userUpdateResult = await User.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(user_id) },
+      updatedUser,
+      { new: true }
+    );
+
+    const panData = new PanDetails({
+      user_id,
+      row_data:userData,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+
+     await panData.save();
+    console.log("userUpdateResult", userUpdateResult);
+
+    if (userUpdateResult) {
+       await PanDocument.findOneAndUpdate(
+        { user_id: mongoose.Types.ObjectId(user_id) },
+        { status: 1 },
+        { new: true }
+      );
+      const notification = new Notification({
+        user_id:  mongoose.Types.ObjectId(user_id) ,
+        title: "Pan Verification",
+        description: "Your pan has been verified successfully.",
+      });
+      await notification.save();
+
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: "Pan Verified Successfully",
+          data: userUpdateResult,
+        })
+      );
+    } else {
+      throw new Error("User update failed");
+    }
+  } catch (error) {
+    console.error("Error in pan Verification:", error.message);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "message.something_went_wrong",
       })
     );
   }

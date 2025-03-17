@@ -209,4 +209,52 @@ module.exports.aadharList = async function (req, res, next) {
     }
   };
 
+  module.exports.verifyPan = async function (req, res, next) {
+    try {
+      const { user_id, bank_id } = req.body;
+      if (!user_id || !bank_id) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.invalid_input"),
+          })
+        );
+      }
+  
+      const bankObjectId = mongoose.Types.ObjectId(bank_id);
+      const userObjectId = mongoose.Types.ObjectId(user_id);
+  
+      const updates = [
+        BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
+        BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
+        User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
+      ];
+  
+      const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
+  
+      if (!bankUpdate || !bank2Update || !userUpdate) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+  
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.update_success"),
+        })
+      );
+    } catch (error) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    }
+  };
+
   
