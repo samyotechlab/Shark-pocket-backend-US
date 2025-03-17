@@ -44,7 +44,7 @@ module.exports.PanVerifications = async function (req, res, next) {
         if (response?.data?.registered_name?.toLowerCase()?.trim() !== name?.toLowerCase()?.trim()) {
           return res.json({
             status: ConstantJs.failStatus,
-            message: "Details provided does not match with PAN card details",
+            message: `Pan card name (${response?.data?.registered_name}) and aadhar card name (${name}) does not match,please upload the pan card documents for verification`,
           });
         }
         const panData = new PanDetails({
