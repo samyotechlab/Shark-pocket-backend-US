@@ -49,11 +49,8 @@ module.exports.store = async function (req, res, next) {
       },
       data: { bank_account, ifsc, name },
     };
-    console.log("options", options);
     const response = await axios(options);
-    console.log("response", response);
     const userBankData = response.data;
-    console.log("userBankData", userBankData);
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
     const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
     let bankDataStatus = "approved";
@@ -62,7 +59,7 @@ module.exports.store = async function (req, res, next) {
     const isFirstBankAccount = userBankAccounts.length === 0;
     if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
       console.log("name not match ")
-      bankDataStatus = "pending";
+      bankDataStatus = "provide reason";
       if (isFirstBankAccount) {
         isAccountVerified = 0;
       }
@@ -121,7 +118,6 @@ module.exports.store = async function (req, res, next) {
       throw new Error("Bank update failed");
     }
   } catch (error) {
-    console.error("Error in Bank Verification:", error.message);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.errorStatus,
