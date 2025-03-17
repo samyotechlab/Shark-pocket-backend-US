@@ -128,7 +128,6 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.getById = function (req, res, next) {
-  console.log("req.body", req.body);
   var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
   var project = {
     _id: "$_id",
@@ -144,7 +143,6 @@ module.exports.getById = function (req, res, next) {
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
-        console.log("data", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -159,7 +157,6 @@ module.exports.getById = function (req, res, next) {
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
-            console.log("arrayOfResults", arrayOfResults);
             return next(UtilJs.generateOutput(data, err));
           });
       } else {

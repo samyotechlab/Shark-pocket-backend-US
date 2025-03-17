@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const Documents = require("../schemas/Documents.js");
-const BankAccount2 = require('../schemas/BankAccount2.js')
+const BankAccount = require('../schemas/BankAccount2.js')
 const DocumentValidator = require("./validators/DocumentValidator.js");
 const CommonHelper = require("../../helpers/CommonHelper.js");
 const UploadHelper = require("../../helpers/UploadHelper");
@@ -356,66 +356,140 @@ module.exports.panCard = async function (req, res, next) {
   });
 };
 
+// module.exports.bankAccount = async function (req, res, next) {
+//   req.body.file_data = [
+//     {
+//       file_name: "bank",
+//       file_path: locals.documents_image.base_path,
+//       max_file: 1,
+//     },
+//   ];
+//   const respUpload = await UploadHelper.uploadMultiFile(req, res);
+//   if (respUpload.error != undefined) {
+//     return res.json({ status: 0, message: "Something went wrong" });
+//   }
+//   const { user_id, bank_id, mobile, remark, reason } = req.body;
+//   const params = {
+//     Bucket: bucketName,
+//     Key: `bank_account/${respUpload.files.bank[0].originalname}`,
+//     Body: respUpload.files.bank[0].buffer,
+//     ContentType: respUpload.files.bank[0].mimetype,
+
+//   }
+//   const command = new PutObjectCommand(params)
+//   await s3.send(command)
+
+//   const bankData = new BankAccountDocument({
+//     user_id: user_id,
+//     mobile: mobile,
+//     bank_id: bank_id,
+//     status: 0,
+//     bank_image: respUpload.files.bank[0].originalname,
+//     remark: remark,
+//     reasons: reason,
+//     created_at: moment().valueOf(),
+//     updated_at: moment().valueOf(),
+//   });
+
+//   BankAccount.findOneAndUpdate({ _id: mongoose.Types.ObjectId(bank_id) }, { status: "pending" }, async function (err, data) {
+
+//     if (err) {
+//       return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+//     }
+//     if (!data) {
+//       return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+//     }
+//     if (data) {
+//       return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.update_success') }))
+//     }
+//     // const dd = await Game.findById(req.body._id);
+//     // return next(UtilJs.generateOutput(dd,err))
+//   });
+
+//   bankData.save(function (error, data) {
+//     if (error) {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: trans.lang("message.something_went_wrong"),
+//         })
+//       );
+//     } else {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.successStatus,
+//           message: trans.lang("message.panCard.success"),
+//         })
+//       );
+//     }
+//   });
+// };
+
+
 module.exports.bankAccount = async function (req, res, next) {
-  req.body.file_data = [
-    {
-      file_name: "bank",
-      file_path: locals.documents_image.base_path,
-      max_file: 1,
-    },
-  ];
-  const respUpload = await UploadHelper.uploadMultiFile(req, res);
-  if (respUpload.error != undefined) {
-    return res.json({ status: 0, message: "Something went wrong" });
-  }
-  const { user_id, bank_id, mobile, remark, reason } = req.body;
-  const params = {
-    Bucket: bucketName,
-    Key: `bank_account/${respUpload.files.bank[0].originalname}`,
-    Body: respUpload.files.bank[0].buffer,
-    ContentType: respUpload.files.bank[0].mimetype,
+  try {
+    req.body.file_data = [
+      {
+        file_name: "bank",
+        file_path: locals.documents_image.base_path,
+        max_file: 1,
+      },
+    ];
 
-  }
-  const command = new PutObjectCommand(params)
-  await s3.send(command)
-
-  const bankData = new BankAccountDocument({
-    user_id: user_id,
-    mobile: mobile,
-    bank_id: bank_id,
-    status: 0,
-    bank_image: respUpload.files.bank[0].originalname,
-    remark: remark,
-    reasons: reason,
-    created_at: moment().valueOf(),
-    updated_at: moment().valueOf(),
-  });
-  const status = {
-    status: "pending"
-  }
-
-  console.log("bankData=====>",bankData)
-        const bankObjectId = mongoose.Types.ObjectId(bank_id);
-  BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "pending" }),
-  
-
-  bankData.save(function (error, data) {
-    if (error) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
-        })
-      );
-    } else {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: trans.lang("message.panCard.success"),
-        })
-      );
+    const respUpload = await UploadHelper.uploadMultiFile(req, res);
+    if (respUpload.error) {
+      return next(UtilJs.generateNormalOutput({ status: 0, message: "Something went wrong" }));
     }
-  });
+
+    const { user_id, bank_id, mobile, remark, reason } = req.body;
+
+    const params = {
+      Bucket: bucketName,
+      Key: `bank_account/${respUpload.files.bank[0].originalname}`,
+      Body: respUpload.files.bank[0].buffer,
+      ContentType: respUpload.files.bank[0].mimetype,
+    };
+
+    const command = new PutObjectCommand(params);
+    await s3.send(command);
+
+    const bankData = new BankAccountDocument({
+      user_id: user_id,
+      mobile: mobile,
+      bank_id: bank_id,
+      status: 0,
+      bank_image: respUpload.files.bank[0].originalname,
+      remark: remark,
+      reasons: reason,
+      created_at: moment().valueOf(),
+      updated_at: moment().valueOf(),
+    });
+
+    const updatedBank = await BankAccount.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(bank_id) },
+      { status: "pending" },
+      { new: true }
+    );
+
+    console.log("updatedBank",updatedBank)
+
+    if (!updatedBank) {
+      return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
+    }
+
+    await bankData.save();
+    
+    return next(UtilJs.generateNormalOutput({
+      status: ConstantJs.successStatus,
+      message: trans.lang("message.panCard.success"),
+    }));
+
+  } catch (error) {
+    return next(UtilJs.generateNormalOutput({
+      status: ConstantJs.failStatus,
+      message: trans.lang("message.something_went_wrong"),
+    }));
+  }
 };
 
 
