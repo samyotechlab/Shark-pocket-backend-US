@@ -248,7 +248,9 @@ router.post(
   // Auth.userLogin,
   AadharVerificationController.ManualAadharVerification
 );
+router.post("aadharVerificationConfirmation", AadharVerificationController.AadharVerifcationConfirmation)
 // Pan Verification
+
 
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");
 router.post(

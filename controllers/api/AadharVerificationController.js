@@ -17,3 +17,9 @@ exports.ManualAadharVerification = function (req, res, next) {
     res.send(data);
   });
 };
+
+exports.AadharVerifcationConfirmation = function (req, res, next) {
+  AadharVerification.AadharVerificationConfirmation(req, res, function (data) {
+    res.send(data);
+  });
+}
