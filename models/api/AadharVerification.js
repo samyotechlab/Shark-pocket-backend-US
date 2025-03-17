@@ -153,7 +153,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: "Adhar verified sucessfully",
+            message: `Welcome To SharkPocket.Could you Please Confirm if you are ${userData.name}`,
             data: userUpdateResult,
             token: token,
           })
