@@ -5,8 +5,6 @@ const UtilJs = require("../../helpers/Util.js");
 
 module.exports.GetBonusData = async function (req, res, next) {
   const id = req.body.user_id
-  console.log("s_data", id);
-
   try {
     const project = {
       note: 1,
@@ -58,7 +56,6 @@ module.exports.GetBonusData = async function (req, res, next) {
             });
           },
             Promise.resolve(null)).then(function (arrayOfResults) {
-              console.log("data", data)
               return next({ status: 1, message: trans.lang('message.loaded_success'), data: data});
             });
         } else {

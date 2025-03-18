@@ -13,7 +13,6 @@ const User = require("../schemas/User.js");
 module.exports.getDataByMerchantTransactioId = async (
   merchant_transaction_id    
 ) => {
-  console.log("merchant_transaction_id", merchant_transaction_id);
   return new Promise(function (resolve, reject) {
     Transaction.findOne()
       .where({ merchant_transaction_id: merchant_transaction_id })
@@ -24,9 +23,7 @@ module.exports.getDataByMerchantTransactioId = async (
 };
 
 module.exports.store = async function (req, res, next) {
-  console.log("req?.decryptedData",req?.decryptedData)
   const transaction_amount = JSON.parse(req?.decryptedData)
-  console.log("transaction_amount",transaction_amount)
   const actual_amt = (transaction_amount * 100) / 128;
   const gst_amt = transaction_amount - actual_amt;
   const transactionId = CommonHelper.generateCustomId();
@@ -74,7 +71,6 @@ module.exports.store = async function (req, res, next) {
     updated_at: moment.utc().valueOf(),
   });
   ticketData.save(function (error, data) {
-    console.log("data", data)
     if (error) {
       return next(
         UtilJs.generateNormalOutput({
@@ -114,7 +110,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
           ConstantJs.merchantId +
           "/" +
           req.body.transactionId;
-        console.log(surl, "surl");
         let string =
           "/pg/v1/status/" +
           ConstantJs.merchantId +
@@ -123,7 +118,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
           saltKey;
         let sha256_val = sha256(string);
         let checksum = sha256_val + "###" + saltIndex;
-        console.log(checksum, "checksumm----");
         axios
           .get(surl, {
             headers: {
@@ -134,8 +128,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             },
           })
           .then(async function (response) {
-            console.log("reponse ==== > ", response.data.data);
-
             if (response.data.data.state == "COMPLETED") {
               const transactionData =
                 await module.exports.getDataByMerchantTransactioId(
@@ -167,7 +159,6 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
                 })
               );
             } else {
-              console.log("else");
               return next(
                 UtilJs.generateNormalOutput({
                   status: ConstantJs.failStatus,
@@ -241,12 +232,6 @@ module.exports.update = async function (
   status,
   paymentInstrument
 ) {
-  console.log("merchant_transaction_id",
-    _id,
-    merchant_transaction_id,
-    transaction_id,
-    status,
-    paymentInstrument)
   try {
     return new Promise(function (resolve, reject) {
       Transaction.findOneAndUpdate(
@@ -296,7 +281,6 @@ module.exports.update = async function (
 };
 
 module.exports.updateBonusWallet = async function (req, res, next) {
-  console.log("updateBonusWallet", req)
   try {
     return new Promise(async function (resolve, reject) {
       await User.updateOne(

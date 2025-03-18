@@ -61,10 +61,7 @@ module.exports.list = async function (req, res, next) {
                   "DD-MM-YYYY hh:mm:ss"
                 );
                 if (row.game_id) {
-                  console.log(row.game_id)
                   const gameDetails = await Game.getAllById(row.game_id);
-                  console.log("gameDetails",gameDetails)
-                  // row.gameTitle = gameDetails.title;
                 }
                 resolve(row);
               });
@@ -93,12 +90,10 @@ module.exports.list = async function (req, res, next) {
 };
 
 module.exports.addAmount = async function (req, res, next) {
-  console.log("req.body", req.params.id);
   const { winning_amount, is_displayed } = req.body;
   const amount = await FinalScore.findById({
     _id: req.params.id,
   });
-  console.log("amount",amount)
   try {
     const updateAmount = await FinalScore.findByIdAndUpdate(
       req.params.id,
@@ -116,9 +111,7 @@ module.exports.addAmount = async function (req, res, next) {
       },
       { new: true }
     );
-    console.log("updated_amount",updateAmount)
     if (updateAmount.is_displayed == null) {
-      console.log("updateAmount",updateAmount)
       return res.json({
         status: ConstantJs.successStatus,
         data: updateAmount,

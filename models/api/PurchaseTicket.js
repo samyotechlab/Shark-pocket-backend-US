@@ -329,8 +329,7 @@ module.exports.store = async function (req, res, next) {
       })
     );
   }
-  console.log('---------req.body', req.body)
-  const PurchaseTicketData = new PurchaseTicket({
+    const PurchaseTicketData = new PurchaseTicket({
     user_id: req?.body?.user_id,
     ticket_id: req?.body?.ticket_id,
     game_id: req?.body?.game_id,
@@ -394,11 +393,6 @@ module.exports.store = async function (req, res, next) {
         remainingAmount -= bonusWallet;
       }
     }
-
-    console.log("updatedBalance.total_balance",updatedBalance.total_balance)
-    console.log("updatedBalance.total_balance",updatedBalance.total_earning)
-    console.log("updatedBalance.total_balance",updatedBalance.bonus_wallet)
-
     const walletData = new WalletSchema({
       user_id: PurchaseTicketData?.user_id,
       transaction_amount:updatedBalance.total_balance,
@@ -433,7 +427,6 @@ module.exports.store = async function (req, res, next) {
       }
 
       walletData.save(async (error, data) => {
-        console.log("data",data)
         if (error) {
           return next(
             UtilJs.generateNormalOutput({
@@ -444,9 +437,7 @@ module.exports.store = async function (req, res, next) {
         }
 
         bonus_wallet.save(async (error,data)=>{
-          console.log("data",data)
           if (error) {
-            console.log("error",error)
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
@@ -472,7 +463,6 @@ module.exports.store = async function (req, res, next) {
 
     });
   } else {
-    console.log("------->else")
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

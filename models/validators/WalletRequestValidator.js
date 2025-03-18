@@ -12,7 +12,6 @@ module.exports.store = function (req) {
 };
 
 module.exports.approve = function (req) {
-  console.log("req.body", req.body);
   var data = req;
   let rules = {
     _id: "required",

@@ -53,7 +53,6 @@ module.exports.addWinningRange = async function (data, res) {
 };
 
 module.exports.getWinningRange = async function (game_id,res) {
-  console.log("===================>",game_id)
     try {
         const rangeData = await RangeModel.findOne({ game_id:mongoose.Types.ObjectId(game_id) });
         if (!rangeData) {

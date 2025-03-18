@@ -189,7 +189,6 @@ module.exports.checkOtpMobile = function (mobile_number, otp) {
 
 module.exports.verifyOtp = async function (req, res, next) {
   const self = this;
-  console.log(req.body)
   const isValid = UserValidator.verifyOtp(req.body);
   if (isValid.fails()) {
     return next({
@@ -199,7 +198,6 @@ module.exports.verifyOtp = async function (req, res, next) {
     });
   }
   let userData = await self.getById(req.body.user_id);
-  console.log("userData", userData)
   var token = jwt.sign(
     {
       user_id: req.body.user_id,
@@ -240,9 +238,7 @@ module.exports.verifyOtp = async function (req, res, next) {
 
 module.exports.verifyLogin = async function (req, res, next) {
   const { userId, token } = req.body;
-  console.log("req.body", req.body)
   const userData = await this.getById(userId);
-  console.log("userData", userData)
   if (!userData || userData.token !== token) {
     return res.status(401).json({ status: 'fail', message: 'Invalid credentials' });
   }
@@ -261,7 +257,6 @@ module.exports.verifyLogin = async function (req, res, next) {
 }
 
 module.exports.signUp = async function (req, res, next) {
-  console.log("req.body", req.body);
   const self = this;
   const isValid = UserValidator.signUp(req.body);
   if (isValid.fails()) {
@@ -275,7 +270,6 @@ module.exports.signUp = async function (req, res, next) {
   const isExistsUser = await self.isMobileExists(mobile);
   // var salt_pass = CommonHelper.hashPassword(req.body.password);
   var otp = await CommonHelper.generateOTP();
-  console.log("otp", otp);
   if (!isExistsUser) {
     const userObjData = new User({
       name: req.body.name,
@@ -334,10 +328,7 @@ module.exports.signUp = async function (req, res, next) {
   }
 };
 module.exports.loginByPhoneNumber = async function (req, res, next) {
-  console.log("req.body", req.body)
   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
-  console.log("isExistsUser", isExistsUser);
-
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP()
     const mobile = (String(req.body.phoneNumber))
@@ -356,7 +347,6 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
     userObjData.save(async function (error, respData) {
       if (error) {
-        console.log("error",error)
         return next(UtilJs.returnJson({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong'), data: [] }))
       } else {
         await SmsHelper.sendSms(req.body.phoneNumber, otp);
@@ -375,7 +365,6 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
 module.exports.profileUpdate = async function (req, res, next) {
   const { userData } = req.body
   try {
-    console.log("req.body ========= >", userData.mobile)
     const user_data = {
       user_id: userData.user_id,
       mobile: userData.mobile || "",
@@ -392,7 +381,6 @@ module.exports.profileUpdate = async function (req, res, next) {
       data: userUpdateData,
     });
   } catch (error) {
-    console.log("error", error)
     return next({ status: 0, message: error.message });
   }
 };
@@ -549,40 +537,18 @@ module.exports.imageUpdate = async function (req, res, next) {
         max_file: 1,
       },
     ];
-
-    console.log("req.body", req.body)
-    console.log("req.body", req.body.file_data)
     const respUpload = await UploadHelper.uploadMultiFile(req, res);
-
-    console.log("respUpload", respUpload.body)
-
-
-
     if (respUpload.error) {
       return next({ status: 0, message: "Something went wrong" });
     }
 
     const _body = respUpload.body;
-    console.log("req.body=======>", _body)
-    // const isValid = UserValidator.userUpdateProfile(_body);
-    // console.log("isValid",isValid.fails())
-    // if (isValid.fails()) {
-    //   return next(
-    //     UtilJs.generateNormalOutput({
-    //       status: ConstantJs.failStatus,
-    //       message: CommonHelper.errorsValidate(isValid.errors.errors),
-    //     })
-    //   );
-    // }
     const user_data = {
       user_id: _body.user_id,
       mobile: _body.mobile || 0,
       email: _body.email || 0,
       updated_at: moment.utc().valueOf(),
     };
-
-    console.log("user_data", user_data)
-
     if (
       respUpload.files &&
       respUpload.files.avatar &&
@@ -590,8 +556,6 @@ module.exports.imageUpdate = async function (req, res, next) {
     ) {
       user_data.avatar = respUpload.files.avatar[0].filename;
     }
-
-    console.log("--------------->")
     await User.updateOne({ _id: _body.user_id }, user_data);
 
     const userData = await this.getById(_body.user_id);
@@ -606,7 +570,6 @@ module.exports.imageUpdate = async function (req, res, next) {
       },
     });
   } catch (error) {
-    console.log("eroror", error)
     return next({ status: 0, message: error.message });
   }
 };

@@ -20,7 +20,6 @@ module.exports.getById = async function (id) {
 
 module.exports.store = async function (req, res, next) {
     const data = JSON.parse(req?.decryptedData)
-    console.log("data=======>",data.amount)
     const isValid = WalletRequestValidator.store(data);
     if (isValid.fails()) {
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: CommonHelper.errorsValidate(isValid.errors.errors) }));
@@ -165,15 +164,11 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
             );
         }
         const updateUser = await this.getById(user_id);
-        console.log("updateUser", updateUser)
         const total_deposit = updateUser.total_deposits.find(item => item.financialYear === financialYear)?.amount || 0;
         const total_withdraw = updateUser.total_withdraw.find(item => item.financialYear === financialYear)?.amount || 0;
         const opening_balance = updateUser.opening_balance.find(item => item.financialYear === financialYear)?.openingBalance || 0;
 
         const tds_deducted = updateUser.tds_deducted || 0;
-
-        console.log("tds_deducted======>", tds_deducted)
-
         const taxable_amount = (withdraw_request + total_withdraw) - total_deposit - opening_balance
         let currentWithdraw;
         if (taxable_amount < 0) {
@@ -211,7 +206,6 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
 }
 
 module.exports.showTdsCalculation = async function (req, res, next) {
-    console.log("withdraw_request",req.body.withdraw_request)
     try {
         const isValid = WalletRequestValidator.wallet(req.body);
         if (isValid.fails()) {

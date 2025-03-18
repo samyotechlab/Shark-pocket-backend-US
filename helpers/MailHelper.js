@@ -8,8 +8,8 @@ module.exports.sendEmail = function (to, subject, html) {
             email: process.env.SEND_EMAIL_FROM,
         }
         const msg = {
-            to: to, // Change to your recipient
-            from: formsection, // Change to your verified sender
+            to: to,
+            from: formsection,
             subject: subject,
             html: html,
         }
@@ -18,12 +18,9 @@ module.exports.sendEmail = function (to, subject, html) {
             .send(msg)
             .then((response) => {
                 resolve(true)
-                // console.log("aaaaaaaa-----",response)
-                // console.log(response[0].headers)
             })
             .catch((error) => {
                 resolve(false)
-                // console.error("email errrr----",error)
             })
     });
 };

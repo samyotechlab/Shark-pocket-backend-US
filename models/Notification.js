@@ -6,7 +6,6 @@ const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 
 module.exports.store = async function (notificationReq) {
-  console.log("notificationReq",notificationReq)
   const isValid = NotificationValidator.store(notificationReq.body);
   if (isValid.fails()) {
     return next(
@@ -26,7 +25,6 @@ module.exports.store = async function (notificationReq) {
     updated_at: moment.utc().valueOf(),
   });
   notificationData.save(function (error, data) {
-    console.log("data",data)
     if (error) {
       return (
         UtilJs.generateNormalOutput({

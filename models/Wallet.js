@@ -161,8 +161,6 @@ module.exports.addUserBalance = async function (req, res, next) {
 };
 
 module.exports.getTotalDepositBalance = async function (userId) {
-  // try {
-  // console.log(userId);
   const totalDepositBalance = await Wallet.aggregate([
     {
       $match: {
@@ -177,9 +175,5 @@ module.exports.getTotalDepositBalance = async function (userId) {
       },
     },
   ]);
-  console.log("getTotalDepositBalance", totalDepositBalance);
   return totalDepositBalance.length > 0 ? totalDepositBalance[0].total : 0;
-  // } catch (e) {
-  //     console.log("err--", e);
-  // }
 };

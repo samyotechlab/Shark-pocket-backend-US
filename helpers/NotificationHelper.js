@@ -42,10 +42,8 @@ module.exports.send = function(title, msg, receiver_token,type) {
                 token: receiver_token
             };
             admin.messaging().send(message).then(res => {
-                console.log("Success", res)
                 resolve(true);
             }).catch(err => {
-                console.log("Error:", err)
                 resolve(false);
             })
         }

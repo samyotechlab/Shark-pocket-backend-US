@@ -86,7 +86,6 @@ module.exports.taxInvoiceById = async (req, res, next) => {
     TaxInvoice.aggregate(
       [{ $project: project }, { $match: s_data }],
       async function (err, data) {
-        console.log("data", data);
         if (data && data.length > 0) {
           await data
             .reduce(function (promiesRes, row, index) {

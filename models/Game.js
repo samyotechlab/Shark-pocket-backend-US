@@ -30,8 +30,6 @@ module.exports.getAllById = function (id) {
 
 module.exports.store = async function (req, res, next) {
   const colors = ["yellow", "pink", "green","blue"];
-
-  console.log("req.body", req.body);
   req.body.file_data = [
     {
       file_name: "image",
@@ -39,7 +37,6 @@ module.exports.store = async function (req, res, next) {
       max_file: 1,
     },
   ];
-  console.log("req.body.file_data", req.body.file_data);
 
   const respUpload = await UploadHelper.uploadMultiFile(req, res);
   if (respUpload.error != undefined) {
@@ -47,7 +44,6 @@ module.exports.store = async function (req, res, next) {
   }
 
   const _body = respUpload.body;
-  console.log("------>", respUpload.body);
   const isValid = GameValidator.store(_body);
   if (isValid.fails()) {
     return next(
@@ -85,11 +81,9 @@ module.exports.store = async function (req, res, next) {
     updated_at: moment().valueOf(),
   
   });
-  console.log("respUpload.files", respUpload.files);
   gameData.image = respUpload.files?.image?.[0]?.filename || "";
   gameData.image_name = respUpload.files?.image?.[0]?.originalname;
   gameData.save(function (error, data) {
-    console.log("data", data);
     if (error) {
       return next(
         UtilJs.generateNormalOutput({
@@ -297,9 +291,7 @@ module.exports.update = async function (req, res, next) {
 };
 
 module.exports.status = async function (req, next) {
-  console.log("request body", req.body);
   const ticket = await Ticket.getDataByGameId(req.body._id);
-  console.log("ticket", ticket);
   if (ticket) {
     Game.updateOne(
       { _id: req.body._id },
@@ -322,9 +314,7 @@ module.exports.endGame = async function (req, next) {
   const id = JSON.parse(req.decryptedData)
   try {
     const topUserGameScore = await GameScore.getTopScoreUser(id);
-    console.log("topUserGameScore",topUserGameScore)
     const gameData = await this.getAllById(id);
-    console.log("gameData",gameData)
     if (topUserGameScore) {
       Game.updateOne(
         { _id: id },
@@ -341,7 +331,6 @@ module.exports.endGame = async function (req, next) {
             created_at: moment().valueOf(),
           });
           winningsData.save(async function (error, data) {
-            console.log("data",data)
             if (error) {
               console.error("Error saving winnings data:", error);
               return next(

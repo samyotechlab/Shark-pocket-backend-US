@@ -81,7 +81,6 @@ module.exports.credit = async function (req, res, next) {
 };
 
 module.exports.userCredit = async function (req, res, next) {
-  console.log("wallet data", req);
   return new Promise(async function (resolve, reject) {
     const isValid = WalletValidators.store(req);
     if (isValid.fails()) {
@@ -129,10 +128,7 @@ module.exports.userCredit = async function (req, res, next) {
         const existingDeposit = await User.findOne({
           _id: req.user_id,
           "total_deposits.financialYear": financialYear,
-        });
-        
-        console.log("existingDeposit", existingDeposit);
-        
+        });        
         if (existingDeposit) {
           await User.updateOne(
             { _id: req.user_id, "total_deposits.financialYear": financialYear },
@@ -249,7 +245,6 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("data", data);  
       let total = await Wallet.aggregate([
         { $match: s_data },
         { $project: project },
@@ -272,7 +267,6 @@ module.exports.list = async function (req, res, next) {
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
-            console.log("data", data);
             return next({
               status: 1,
               message: trans.lang("message.loaded_success"),
@@ -302,7 +296,6 @@ module.exports.checkStatus = async function (req, res, next) {
       ConstantJs.merchantId +
       "/" +
       req.body.merchantTransactionId;
-    console.log(surl, "surl");
     let string =
       "/pg/v1/status/" +
       ConstantJs.merchantId +
@@ -311,7 +304,6 @@ module.exports.checkStatus = async function (req, res, next) {
       saltKey;
     let sha256_val = sha256(string);
     let checksum = sha256_val + "###" + saltIndex;
-    console.log(checksum, "checksum----");
 
     const response = await axios.get(surl, {
       headers: {
@@ -321,7 +313,6 @@ module.exports.checkStatus = async function (req, res, next) {
         accept: "application/json",
       },
     });
-    console.log("response", response);
     // Types of code
     //PAYMENT_PENDING
     //PAYMENT_ERROR
@@ -384,7 +375,6 @@ module.exports.checkStatus = async function (req, res, next) {
 
 module.exports.transactionDetails = async function (_id, next) {
   var s_data = { _id: mongoose.Types.ObjectId(_id) };
-  console.log("s_data", s_data);
   try {
     var project = {
       transaction_id: "$transaction_id",
@@ -395,7 +385,6 @@ module.exports.transactionDetails = async function (_id, next) {
     Wallet.aggregate(
       [{ $match: s_data }, { $project: project }],
       async function (err, data) {
-        console.log("data", data);
         if (data && data.length > 0) {
           await data
             .reduce(function (promiesRes, row, index) {
@@ -440,9 +429,6 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
   const data = JSON.parse(req?.decryptedData)
   const user_id = data
   const {transaction_id} = req.params
-
-  console.log("req",req.body)
-  console.log("s_data", transaction_id);
   try {
     const project = {
       transaction_id: 1,
@@ -468,7 +454,6 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
         { $project: project },
       ],
       async function (err, data) {
-        console.log("data",data)
         if (err) {
           console.error("Error:", err);
           return next(
@@ -479,7 +464,6 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
           );
         }
         if (data && data.length > 0) {
-          console.log("data",data)
           const row = data[0]; 
           row.request_raised = moment(row.created_at).format(
             "DD-MM-YYYY hh:mm:ss"

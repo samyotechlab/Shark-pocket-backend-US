@@ -55,7 +55,6 @@ module.exports.list = async function (req, res, next) {
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
-        console.log("data",data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -141,7 +140,6 @@ module.exports.getById = function (_id, next) {
 };
 
 module.exports.reject = async function (req, res, next) {
-  console.log("gdygdyj", req.body);
   const WalletRequestData = {
     _id: req.body._id,
     user_id: req.body.user_id,
@@ -186,7 +184,6 @@ module.exports.reject = async function (req, res, next) {
 };
 
 module.exports.approve = async function (req, res, next) {
-  console.log("request body", req.body);
   req.body.file_data = [
     {
       file_name: "image",
@@ -194,16 +191,13 @@ module.exports.approve = async function (req, res, next) {
       max_file: 1,
     },
   ];
-  console.log("req.body.file", req.body.file_data);
   var respUpload = await UploadHelper.uploadMultiFile(req, res);
   if (respUpload.error != undefined) {
     return next({ status: 2, message: "Image is too large" });
   }
 
   const _body = respUpload.body;
-  // console.log(respUpload.files, "body data");
   const isValid = WalletRequestValidator.approve(_body);
-  // console.log("bdbcfghsdbvzc", isValid.fails());
   if (isValid.fails()) {
     return next(
       UtilJs.generateNormalOutput({
@@ -227,7 +221,6 @@ module.exports.approve = async function (req, res, next) {
   ) {
     WalletRequestData.image = respUpload.files.image[0].filename;
   }
-  console.log("req.body", req.body._id);
   WalletRequest.findOneAndUpdate(
     { _id: mongoose.Types.ObjectId(req.body._id) },
     WalletRequestData,
@@ -252,7 +245,6 @@ module.exports.approve = async function (req, res, next) {
         const depositAmt = await WalletModel.getTotalDepositBalance(
           WalletRequestData.user_id
         );
-        // console.log("depositAmt--", depositAmt);
         const tds =
           (WalletRequestData.amount - depositAmt) * ConstantJs.tdsDeduction;
         const user_amount = WalletRequestData.amount - tds;

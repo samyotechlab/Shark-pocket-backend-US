@@ -11,10 +11,7 @@
 const jwt = require('jsonwebtoken');
 module.exports.adminLogin = function(req, res, next) {
     try {
-        // console.log(req.headers.token)
         const decoded = jwt.verify(req.headers.token, 'secret');
-        // console.log(decoded)
-
         req.tokendata = decoded;
         // also check on login process
         // check status = 1

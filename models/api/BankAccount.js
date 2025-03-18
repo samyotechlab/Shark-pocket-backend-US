@@ -15,12 +15,10 @@ function normalizeName(name) {
 module.exports.store = async function (req, res, next) {
   let verification = req.body.verificationData;
   const { bank_account, ifsc, name, user_id } = verification;
-  console.log("verification", bank_account, ifsc, name, user_id);
   try {
     const existingBankAccount = await BankAccount2.findOne({
       account_no: bank_account,
     });
-    console.log("existingBankAccount", existingBankAccount);
     if (existingBankAccount) {
       return next(
         UtilJs.generateNormalOutput({
@@ -58,7 +56,6 @@ module.exports.store = async function (req, res, next) {
     const userBankAccounts = await BankAccount2.find({ user_id: mongoose.Types.ObjectId(user_id) });
     const isFirstBankAccount = userBankAccounts.length === 0;
     if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
-      console.log("name not match ")
       bankDataStatus = "provide reason";
       if (isFirstBankAccount) {
         isAccountVerified = 0;

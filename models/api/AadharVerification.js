@@ -11,11 +11,9 @@ const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
-  console.log("aadhaar_number", aadhaar_number);
   try {
     const existingUser = await User.findOne({ aadhaar: aadhaar_number });
     if (existingUser) {
-      console.log("existingUser====>");
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -35,7 +33,6 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       data: { aadhaar_number },
     };
     const response = await axios(options);
-    console.log("response================>", response.data);
     if (response) {
       if (response.data.status === "INVALID") {
         return next(
@@ -72,12 +69,9 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
 };
 
 module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
-  // console.log("req.body", req.body);
   let verification = req.body.verificationData;
   const { otp, ref_id, status, user_id, aadhaar_number, mobileNumber } =
     verification;
-
-  console.log("verification", otp, ref_id, status, user_id);
   if (status !== "SUCCESS") {
     return next(
       UtilJs.generateNormalOutput({
@@ -98,7 +92,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       data: { otp, ref_id },
     };
     const response = await axios(options);
-    console.log("response.data", response);
     const userData = response.data;
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -116,7 +109,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       }
       const birthYear = userData.year_of_birth;
       const age = calculateAge(birthYear);
-      console.log(age);
       var token = jwt.sign(
         {
           user_id: user_id,
@@ -124,8 +116,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         "secret",
         { expiresIn: "30d" }
       );
-      console.log("token", token);
-
       const updatedUser = {
         name: userData.name,
         dob: userData.dob,
@@ -145,9 +135,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         updatedUser,
         { new: true }
       );
-
-      console.log("userUpdateResult", userUpdateResult);
-
       if (userUpdateResult) {
         return next(
           UtilJs.generateNormalOutput({
@@ -180,7 +167,6 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 };
 
 module.exports.ManualAadharVerification = async function (req, res, next) {
-  console.log("req.body", req.body);
   try {
     const { name, age, state, gender, dob, mobile, aadhaar, user_id } =
       req.body;
@@ -227,8 +213,6 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       updatedUser,
       { new: true }
     );
-    console.log("userUpdateResult", userUpdateResult);
-
     if (userUpdateResult) {
       await AadhaarDocument.findOneAndUpdate(
         { user_id: mongoose.Types.ObjectId(user_id) },
@@ -270,11 +254,8 @@ module.exports.AadharVerificationConfirmation = async function (
 ) {
   try {
     const { user_id } = req.body;
-    console.log("req.body ",req.body)
-    console.log(user_id)
 
     const user = await User.findById({_id: mongoose.Types.ObjectId(user_id) });
-    console.log("user ======= >",user)
     if (!user) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -291,7 +272,6 @@ module.exports.AadharVerificationConfirmation = async function (
     )}${creationDate}`;
     const stateName = user.state;
     const state = await State.findOne({ name: stateName });
-    console.log("state--->", state);
     let is_valid_state = 0;
     if (state && state.status !== 0) {
       is_valid_state = 1;
@@ -309,7 +289,7 @@ module.exports.AadharVerificationConfirmation = async function (
       { new: true }
     );
 
-    console.log("userUpdateResult",userUpdateResult)
+    ("userUpdateResult",userUpdateResult)
 
     if (!userUpdateResult) {
       return res.status(500).json({
