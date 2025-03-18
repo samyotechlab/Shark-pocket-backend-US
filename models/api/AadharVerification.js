@@ -33,8 +33,8 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       },
       data: { aadhaar_number },
     };
-    console.log("response",response)
     const response = await axios(options);
+    console.log("response",response)
     if (response) {
       if (response.data.status === "INVALID") {
         return next(
