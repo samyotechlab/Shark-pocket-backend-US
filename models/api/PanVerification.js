@@ -65,6 +65,7 @@ module.exports.PanVerifications = async function (req, res, next) {
         );
       }
     } else {
+      console.log("errore",error)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -73,6 +74,7 @@ module.exports.PanVerifications = async function (req, res, next) {
       );
     }
   } catch (error) {
+    console.log("errore",error)
      return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
