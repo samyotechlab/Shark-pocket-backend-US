@@ -326,3 +326,51 @@ module.exports.AadharVerificationConfirmation = async function (
     });
   }
 };
+
+module.exports.AadharVerificationRejection = async function (req, res, next) {
+  try {
+    const { user_id } = req.body;
+
+    const user = await User.findById(mongoose.Types.ObjectId(user_id));
+    if (!user) {
+      return res.status(404).json({
+        status: ConstantJs.failStatus,
+        message: "User not found",
+      });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      mongoose.Types.ObjectId(user_id),
+      {
+        $unset: {
+          aadhaar: 0,
+          is_aadhar_verified:0,
+          is_valid_state: 0,
+          state: "",
+          userName: "",
+        },
+        updated_at: moment.utc().valueOf(),
+      },
+      { new: true }
+    );
+
+    if (!updatedUser) {
+      return res.status(500).json({
+        status: ConstantJs.failStatus,
+        message: "Failed to update user",
+      });
+    }
+
+    return res.status(200).json({
+      status: ConstantJs.successStatus,
+      message: "Aadhar data removed successfully",
+      data: updatedUser,
+    });
+  } catch (error) {
+    console.error("Error in Aadhar Verification Rejection:", error.message);
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: "Something went wrong",
+    });
+  }
+};

@@ -249,6 +249,7 @@ router.post(
   AadharVerificationController.ManualAadharVerification
 );
 router.post("aadharVerificationConfirmation", AadharVerificationController.AadharVerifcationConfirmation)
+router.post("aadharVerificationRejection", AadharVerificationController.AadharVerificationRejection)
 // Pan Verification
 
 

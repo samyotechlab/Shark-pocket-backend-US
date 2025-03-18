@@ -23,3 +23,9 @@ exports.AadharVerifcationConfirmation = function (req, res, next) {
     res.send(data);
   });
 }
+
+exports.AadharVerificationRejection = function (req, res, next) {
+  AadharVerification.AadharVerificationRejection(req, res, function (data) {
+    res.send(data);
+  });
+}
