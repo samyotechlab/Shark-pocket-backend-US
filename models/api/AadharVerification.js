@@ -315,6 +315,7 @@ module.exports.AadharVerificationConfirmation = async function (
 module.exports.AadharVerificationRejection = async function (req, res, next) {
   try {
     const { user_id } = req.body;
+    console.log("user_id",user_id)
 
     const user = await User.findById({_id:mongoose.Types.ObjectId(user_id)});
     if (!user) {
@@ -338,6 +339,8 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
       },
       { new: true }
     );
+
+    console.log("updatedUser",updatedUser)
 
     if (!updatedUser) {
       return res.status(500).json({
