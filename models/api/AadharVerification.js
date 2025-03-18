@@ -11,6 +11,7 @@ const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
+  console.log("aadhaar_number",aadhaar_number)
   try {
     const existingUser = await User.findOne({ aadhaar: aadhaar_number });
     if (existingUser) {
@@ -21,7 +22,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
         })
       );
     }
-
+    console.log("existingUser",existingUser)
     const options = {
       method: "POST",
       url: ConstantJs.send_otp_url,
@@ -32,6 +33,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       },
       data: { aadhaar_number },
     };
+    console.log("response",response)
     const response = await axios(options);
     if (response) {
       if (response.data.status === "INVALID") {
@@ -51,6 +53,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
         })
       );
     } else {
+      console.log("Error in send Otp ",error)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -59,6 +62,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
+    console.log("Error in send Otp ",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -348,7 +352,6 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
         message: "Failed to update user",
       });
     }
-
     return res.status(200).json({
       status: ConstantJs.successStatus,
       message: "Aadhar data removed successfully",
