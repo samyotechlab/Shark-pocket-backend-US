@@ -330,9 +330,14 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
     }
 
     const updatedUser = await User.findByIdAndUpdate(
-      mongoose.Types.ObjectId(user_id),
+     {_id:mongoose.Types.ObjectId(user_id)},
       {
         $unset: {
+          name:"",
+          age:0,
+          gender:"",
+          dob:"",
+          yob:0,
           aadhaar: 0,
           is_aadhar_verified:0,
           is_valid_state: 0,
