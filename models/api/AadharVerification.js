@@ -316,7 +316,7 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
   try {
     const { user_id } = req.body;
 
-    const user = await User.findById(mongoose.Types.ObjectId(user_id));
+    const user = await User.findById({_id:mongoose.Types.ObjectId(user_id)});
     if (!user) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
