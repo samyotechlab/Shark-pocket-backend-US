@@ -245,7 +245,6 @@ module.exports.list = async function (req, res, next) {
 module.exports.gameListByUserId = async function (req, res, next) {
   try {
     const { user_id } = req?.params
-    console.log("user_id", user_id)
     const tickets = await PurchaseTicket?.find({ user_id: mongoose.Types.ObjectId(user_id) }).select("game_id");
 
     if (!tickets || tickets?.length === 0) {

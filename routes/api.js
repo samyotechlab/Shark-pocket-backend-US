@@ -248,8 +248,8 @@ router.post(
   // Auth.userLogin,
   AadharVerificationController.ManualAadharVerification
 );
-router.post("aadharVerificationConfirmation", AadharVerificationController.AadharVerifcationConfirmation)
-router.post("aadharVerificationRejection", AadharVerificationController.AadharVerificationRejection)
+router.post("/aadharVerificationConfirmation", AadharVerificationController.AadharVerifcationConfirmation)
+router.post("/aadharVerificationRejection", AadharVerificationController.AadharVerificationRejection)
 // Pan Verification
 
 
