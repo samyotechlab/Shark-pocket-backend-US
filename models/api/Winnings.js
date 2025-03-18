@@ -59,9 +59,7 @@ module.exports.list = async function (req, res, next) {
                     "DD-MM-YYYY hh:mm:ss"
                   );
                   if (row.game_id) {
-                    console.log(row.game_id)
                     const gameDetails = await Game.getAllById(row.game_id);
-                    console.log("gameDetails",gameDetails)
                     // row.gameTitle = gameDetails.title;
                   }
                   resolve(row);

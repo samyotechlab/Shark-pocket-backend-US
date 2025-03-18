@@ -19,7 +19,6 @@ module.exports.list = async function (req, res, next) {
       game_id: mongoose.Types.ObjectId(req.body.game_id),
     });
   }
-  console.log("s_data", s_data);
   var project = {
     _id: "$_id",
     ticket_id: "$ticket_id",
@@ -102,12 +101,10 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("data", data);
       let total = await FinalScore.aggregate([
         { $match: s_data },
         { $project: project },
       ]);
-      // console.log("total", total);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
         let ranking = 1;
@@ -254,7 +251,6 @@ module.exports.getByUserId = function (req, res, next) {
     ],
     async function (err, data) {
       if (data && data.length > 0) {
-        console.log("data", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
@@ -568,10 +564,8 @@ module.exports.getByDate = function (req, res, next) {
 };
 
 module.exports.getTopScoreUser = function (game_id) {
-  console.log("game_id", game_id);
   return new Promise((resolve, reject) => {
     const s_data = { game_id: mongoose.Types.ObjectId(game_id) };
-    console.log("S_data", s_data);
     const project = {
       _id: "$_id",
       user_id: "$user_id",

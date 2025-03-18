@@ -13,10 +13,8 @@ const PanDocument = require("../schemas/PanDocument.js");
 const Notification = require("../schemas/Notification.js");
 
 module.exports.PanVerifications = async function (req, res, next) {
-  console.log("req.body", req.body);
   let verification = req.body.verificationData;
   const { pan, name, user_id } = verification;
-  console.log("pan, name, user_id", pan, name, user_id);
   try {
     const existingPan = await PanDetails.findOne({ "row_data.pan": pan });
     if (existingPan) {
@@ -39,7 +37,6 @@ module.exports.PanVerifications = async function (req, res, next) {
     };
     const response = await axios(options);
     if (response) {
-      console.log("response.data", response?.data);
       if (response.data?.valid === true) {
         if (response?.data?.registered_name?.toLowerCase()?.trim() !== name?.toLowerCase()?.trim()) {
           return res.json({
@@ -54,14 +51,11 @@ module.exports.PanVerifications = async function (req, res, next) {
           updated_at: moment.utc().valueOf(),
         });
   
-        const panData2 = await panData.save();
-        console.log(panData2, "panData2");
-  
+        const panData2 = await panData.save();  
         const userUpdateResult = await User.findOneAndUpdate(
           { _id: mongoose.Types.ObjectId(user_id) },
           { is_pan_verified: 1 }
         );
-        console.log("userUpdateResult", userUpdateResult);
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
@@ -89,7 +83,6 @@ module.exports.PanVerifications = async function (req, res, next) {
 };
 
 module.exports.ManualPanVerifications = async function (req, res, next) {
-  console.log("req.body", req.body);
   try {
     const { name, pan, user_id } = req.body;
 
@@ -117,8 +110,6 @@ module.exports.ManualPanVerifications = async function (req, res, next) {
     });
 
      await panData.save();
-    console.log("userUpdateResult", userUpdateResult);
-
     if (userUpdateResult) {
        await PanDocument.findOneAndUpdate(
         { user_id: mongoose.Types.ObjectId(user_id) },

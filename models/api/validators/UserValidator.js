@@ -43,7 +43,6 @@ module.exports.userResetPin = function (data) {
 };
 
 module.exports.verifyOtp = function (data) {
-  console.log("data",data)
   let rules = {
     user_id: "required",
     mobile:"required",

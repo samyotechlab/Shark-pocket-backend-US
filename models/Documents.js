@@ -97,7 +97,6 @@ module.exports.aadharList = async function (req, res, next) {
         { $match: { status: "pending" } },
         { $sort: { created_at: -1 } }
       ]);
-      console.log("data",data)
       if (data && data.length > 0) {
         const promises = data.map(async (row) => {
             row.created_at = moment(row.created_at).format("DD-MM-YYYY");
@@ -120,16 +119,13 @@ module.exports.aadharList = async function (req, res, next) {
   }
 
   module.exports.bankAccountById = async function (req, res, next) {
-    console.log("hellooooo",req.body.bank_id)
     try {
       const bankId = mongoose.Types.ObjectId(req.body.bank_id);
-      console.log("s_data", bankId);
   
       const data = await BankAccount.aggregate([
         { $match: { bank_id: bankId } },
         { $sort: { created_at: -1 } }
       ]);
-      console.log("data",data)
       if (data && data.length > 0) {      
         const promises = data.map(async (row) => {
           if (row.bank_image) {

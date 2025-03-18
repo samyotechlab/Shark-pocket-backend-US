@@ -138,15 +138,12 @@ module.exports.getUserTickets = async function (req, res, next) {
                       userId,
                       ticketId
                     );
-                  console.log("scoreCount", scoreCount);
                   if (scoreCount) {
                     if (purchaseData > scoreCount) {
-                      console.log("purchase data is greater than scorecount");
                       remainingEntries = purchaseData - scoreCount;
                       isBought = 1;
                     }
                     if (purchaseData === scoreCount) {
-                      console.log("scoreCount is equal to purchase daat");
                       await GameScore.updateScoreByUserIdAndTicketId(
                         userId,
                         ticketId
@@ -162,13 +159,11 @@ module.exports.getUserTickets = async function (req, res, next) {
                         userId,
                         ticketId
                       );
-                    console.log("total_entries", totalEntries);
                     const totalScorePlayed =
                       await GameScore.getPlayedCountByUserIdAndTicketId(
                         userId,
                         ticketId
                       );
-                    console.log("totalscoredplayed", totalScorePlayed);
                     if (totalEntries === totalScorePlayed) {
                       row.remaining_entries = 0;
                       row.is_bought = 0; // 0- false/ 1 - true

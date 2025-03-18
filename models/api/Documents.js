@@ -31,7 +31,6 @@ module.exports.getAllById = function (id) {
   });
 };
 module.exports.store = async function (req, res, next) {
-  console.log('request body', req.body.file_data)
   try {
     req.body.file_data = [
       {
@@ -50,14 +49,12 @@ module.exports.store = async function (req, res, next) {
         max_file: 1,
       },
     ];
-    console.log("body", req.body.file_data);
     const respUpload = await UploadHelper.uploadMultiFile(req, res);
     if (respUpload.error != undefined) {
       return res.json({ status: 0, message: "Something went wrong" });
     }
 
     const _body = respUpload.body;
-    console.log("------>", _body);
     const isValid = DocumentValidator.store(_body);
 
     if (isValid.fails()) {
@@ -107,7 +104,6 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.update = async function (req, res, next) {
-  console.log("req.body", req.body);
   req.body.file_data = [
     {
       file_name: "aadhar_front",
@@ -131,7 +127,6 @@ module.exports.update = async function (req, res, next) {
   }
   const _body = respUpload.body;
   const isValid = DocumentValidator.update(_body);
-  console.log(isValid.fails());
   if (isValid.fails()) {
     return next({
       status: 2,
@@ -385,8 +380,6 @@ module.exports.bankAccount = async function (req, res, next) {
     await s3.send(command);
 
     if (existingUser) {
-      console.log("helloooooo ===== >")
-      // Update existing document
       existingUser.mobile = mobile;
       existingUser.status = 0;
       existingUser.bank_image = respUpload.files.bank[0].originalname;
@@ -396,7 +389,6 @@ module.exports.bankAccount = async function (req, res, next) {
 
       await existingUser.save();
     } else {
-      // Create a new document if not found
       existingUser = new BankAccountDocument({
         user_id: user_id,
         mobile: mobile,

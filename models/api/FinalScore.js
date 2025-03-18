@@ -5,7 +5,6 @@ const UtilJs = require("../../helpers/Util.js");
 const  mongoose  = require("mongoose");
 
 module.exports.finalscore = async function (req, res, next) {
-  console.log("req.decryptedData---->",req?.decryptedData) 
   const data = JSON.parse(req?.decryptedData)
 
   const game_id = data.game_id
@@ -172,8 +171,6 @@ module.exports.finalscore = async function (req, res, next) {
     });
 
     const result = await finalResult.save();
-    console.log("result", result);
-     // Fetch all scores for ranking
      const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
 
      allScores?.sort((a, b) => {
@@ -183,9 +180,7 @@ module.exports.finalscore = async function (req, res, next) {
        if (a?.prime_number?.selected !== b?.prime_number?.selected) return b?.prime_number?.selected - a?.prime_number?.selected;
        return a?.even_number?.selected - b?.even_number?.selected; 
      });
- 
-     // Assign ranks
-     let currentRank = 1;
+      let currentRank = 1;
      for (let i = 0; i < allScores?.length; i++) {
        if (i > 0 && 
            allScores[i]?.score === allScores[i - 1]?.score &&
@@ -208,7 +203,6 @@ module.exports.finalscore = async function (req, res, next) {
       })
     );
   } catch (error) {
-    console.log("error",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -220,8 +214,6 @@ module.exports.finalscore = async function (req, res, next) {
 
  module.exports.updateRanksForAllGames = async () => {
   try {
-
-    // Fetch all unique game_ids
     const gameIds = await FinalScore.distinct("game_id");
 
     if (!gameIds.length) {
@@ -233,8 +225,6 @@ module.exports.finalscore = async function (req, res, next) {
 
     for (const game_id of gameIds) {
       console.log(`Processing ranks for game_id: ${game_id}`);
-
-      // Fetch all scores for this game_id
       const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
 
       allScores?.sort((a, b) => {
@@ -244,9 +234,7 @@ module.exports.finalscore = async function (req, res, next) {
         if (a?.prime_number?.selected !== b?.prime_number?.selected) return b?.prime_number?.selected - a?.prime_number?.selected;
         return a?.even_number?.selected - b?.even_number?.selected; 
       });
-  
-      // Assign ranks
-      let currentRank = 1;
+        let currentRank = 1;
       for (let i = 0; i < allScores?.length; i++) {
         if (i > 0 && 
             allScores[i]?.score === allScores[i - 1]?.score &&
