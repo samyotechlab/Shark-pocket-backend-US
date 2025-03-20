@@ -12,3 +12,9 @@ exports.ManualPanVerification = function (req, res, next) {
   });
 };
 
+
+exports.getPandetailsByUserId = function (req, res, next) {
+  PanVerification.GetPanDocumentByUserId(req, res, function (data) {
+    res.send(data);
+  });
+}

@@ -145,3 +145,30 @@ module.exports.ManualPanVerifications = async function (req, res, next) {
     );
   }
 };
+
+module.exports.GetPanDocumentByUserId = async function (req, res, next) {
+  try {
+    const { user_id } = req.params; 
+
+    const panDocument = await PanDocument.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
+
+    if (!panDocument) {
+      return res.status(404).json({
+        status: ConstantJs.failStatus,
+        message: "Pan document not found",
+      });
+    }
+
+    return res.status(200).json({
+      status: ConstantJs.successStatus,
+      message: "Pan document fetched successfully",
+      data: panDocument,
+    });
+  } catch (error) {
+    console.error("Error fetching Pan Document:", error.message);
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: "Something went wrong",
+    });
+  }
+};
