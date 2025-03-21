@@ -9,8 +9,8 @@ module.exports.sendSms = async function (mobile_no, otp) {
             authorization: process.env.FAST_TO_SMS_API_KEY,
             route: 'dlt',
             sender_id: 'SHRKPT',
-            message: '181374',
-            variables_values: otp,
+            message: '181715',
+            variables_values: `${otp}|L7ho4qxpKr6`,
             flash: 0,
             numbers: mobile_no
         };
