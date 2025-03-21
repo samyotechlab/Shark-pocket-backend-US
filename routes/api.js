@@ -297,4 +297,9 @@ router.post("/userWinningRange/add", UserWinningRangeController.add);
 router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
 router.get("/userWinningRange/:game_id", UserWinningRangeController.get);
 
+// check versioning '
+const Version = require('../controllers/api/VersionController.js')
+router.post('/postVersion',Version.postVersion)
+router.get('/getVersion',Version.getVersion)
+
 module.exports = router;

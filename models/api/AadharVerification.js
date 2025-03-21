@@ -62,7 +62,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
-    console.log("Error in send Otp ",error)
+    console.log("Error in send Otp ",error.data.message)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

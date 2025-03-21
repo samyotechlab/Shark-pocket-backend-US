@@ -301,46 +301,108 @@ module.exports.aadhar = async function (req, res, next) {
   }
 };
 
+// module.exports.panCard = async function (req, res, next) {
+//   req.body.file_data = [
+//     {
+//       file_name: "pancard",
+//       file_path: locals.documents_image.base_path,
+//       max_file: 1,
+//     },
+//   ];
+//   const respUpload = await UploadHelper.uploadMultiFile(req, res);
+//   if (respUpload.error != undefined) {
+//     return res.json({ status: 0, message: "Something went wrong" });
+//   }
+//   const { user_id, mobile } = req.body;
+//   const params = {
+//     Bucket: bucketName,
+//     Key: `pan_card/${respUpload.files.pancard[0].originalname}`,
+//     Body: respUpload.files.pancard[0].buffer,
+//     ContentType: respUpload.files.pancard[0].mimetype,
+
+//   }
+//   const command = new PutObjectCommand(params)
+//   await s3.send(command)
+
+//   const panData = new PanCard({
+//     user_id: user_id,
+//     mobile: mobile,
+//     status: 0,
+//     pan_card: respUpload.files.pancard[0].originalname,
+//     created_at: moment().valueOf(),
+//     updated_at: moment().valueOf(),
+//   });
+//   panData.save(function (error, data) {
+//     if (error) {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: trans.lang("message.something_went_wrong"),
+//         })
+//       );
+//     } else {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.successStatus,
+//           message: trans.lang("message.panCard.success"),
+//         })
+//       );
+//     }
+//   });
+// };
+
 module.exports.panCard = async function (req, res, next) {
-  req.body.file_data = [
-    {
-      file_name: "pancard",
-      file_path: locals.documents_image.base_path,
-      max_file: 1,
-    },
-  ];
-  const respUpload = await UploadHelper.uploadMultiFile(req, res);
-  if (respUpload.error != undefined) {
-    return res.json({ status: 0, message: "Something went wrong" });
-  }
-  const { user_id, mobile } = req.body;
-  const params = {
-    Bucket: bucketName,
-    Key: `pan_card/${respUpload.files.pancard[0].originalname}`,
-    Body: respUpload.files.pancard[0].buffer,
-    ContentType: respUpload.files.pancard[0].mimetype,
+  try {
+    req.body.file_data = [
+      {
+        file_name: "pancard",
+        file_path: locals.documents_image.base_path,
+        max_file: 1,
+      },
+    ];
 
-  }
-  const command = new PutObjectCommand(params)
-  await s3.send(command)
+    const respUpload = await UploadHelper.uploadMultiFile(req, res);
+    if (respUpload.error !== undefined) {
+      return res.json({ status: 0, message: "Something went wrong" });
+    }
 
-  const panData = new PanCard({
-    user_id: user_id,
-    mobile: mobile,
-    status: 0,
-    pan_card: respUpload.files.pancard[0].originalname,
-    created_at: moment().valueOf(),
-    updated_at: moment().valueOf(),
-  });
-  panData.save(function (error, data) {
-    if (error) {
+    const { user_id, mobile } = req.body;
+    const params = {
+      Bucket: bucketName,
+      Key: `pan_card/${respUpload.files.pancard[0].originalname}`,
+      Body: respUpload.files.pancard[0].buffer,
+      ContentType: respUpload.files.pancard[0].mimetype,
+    };
+
+    const command = new PutObjectCommand(params);
+    await s3.send(command);
+    const existingPanData = await PanCard.findOne({ user_id });
+
+    if (existingPanData) {
+      existingPanData.mobile = mobile;
+      existingPanData.pan_card = respUpload.files.pancard[0].originalname;
+      existingPanData.updated_at = moment().valueOf();
+
+      await existingPanData.save();
+      
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.panCard.updated"),
         })
       );
     } else {
+      const panData = new PanCard({
+        user_id: user_id,
+        mobile: mobile,
+        status: 0,
+        pan_card: respUpload.files.pancard[0].originalname,
+        created_at: moment().valueOf(),
+        updated_at: moment().valueOf(),
+      });
+
+      await panData.save();
+      
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
@@ -348,8 +410,16 @@ module.exports.panCard = async function (req, res, next) {
         })
       );
     }
-  });
+  } catch (error) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      })
+    );
+  }
 };
+
 module.exports.bankAccount = async function (req, res, next) {
   try {
     req.body.file_data = [
