@@ -11,21 +11,20 @@ module.exports.getVersion = async function (req, res, next) {
         }
 
         const formatDecimal = (value) => {
-            if (!value) return "0.0"; 
+            if (!value) return "0.0";
             return parseFloat(value.toString()).toFixed(1);
         };
 
-        const data =  {
-            android: formatDecimal(latestVersion.android), 
-            ios: formatDecimal(latestVersion.ios), 
+        const data = {
+            android: formatDecimal(latestVersion.android),
+            ios: formatDecimal(latestVersion.ios),
             created_at: latestVersion.created_at,
             updated_at: latestVersion.updated_at,
         }
-        console.log("dtaa",data)
         res.status(200).json({
             success: true,
             message: "Latest version fetched successfully.",
-            data:data
+            data: data
         });
     } catch (error) {
         console.error("Error fetching version:", error);

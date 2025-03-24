@@ -9,8 +9,9 @@ const Banner = require("../schemas/Banner.js");
 const { GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../../helpers/S3Bucket.js");
+const FinalScore = require("../schemas/FinalScore.js");
 
-const s3 = s3Bucket(); 
+const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME
 
 
@@ -115,7 +116,7 @@ module.exports.list = async function (req, res, next) {
     let perPage = locals.pages;
     let start = parseInt(page * perPage) - perPage;
     var ticket_s_data = {
-      status: { $ne: 2 },
+      status: { $ne: [2, 4] },
       user_id: mongoose.Types.ObjectId(req.body.user_id),
     };
     var ticket_project = {
@@ -150,7 +151,12 @@ module.exports.list = async function (req, res, next) {
         },
       },
       { $unwind: { path: "$game", preserveNullAndEmptyArrays: true } },
-      { $match: ticket_s_data },
+      {
+        $match: {
+          ...ticket_s_data,
+          "game.status": { $nin: [2, 4] },
+        },
+      },
       { $sort: { _id: -1 } },
       {
         $group: {
@@ -223,7 +229,7 @@ module.exports.list = async function (req, res, next) {
     }
 
     return next({
-      status: 1,
+      status: ConstantJs.successStatus,
       message: trans.lang("message.loaded_success"),
       data: gameData,
       myGames: ticketData,
@@ -234,8 +240,8 @@ module.exports.list = async function (req, res, next) {
     });
   } catch (err) {
     return next({
-      status: 0,
-      message: trans.lang("message.error_occurred"),
+      status: ConstantJs.failStatus,
+      message: trans.lang("message.something_went_wrong"),
       error: err.message,
     });
   }
@@ -300,3 +306,60 @@ module.exports.gameListByUserId = async function (req, res, next) {
     return next({ status: 0, message: "Internal server error" });
   }
 };
+
+module.exports.historyListByUserId = async function (req, res, next) {
+  console.log("historyListByUserId", req.body);
+  
+  try {
+    if (!req.body.user_id) {
+      return next({ status: ConstantJs.failStatus, message: trans.lang("message.user_id_not_found") });
+    }
+
+    let userId;
+    try {
+      userId = mongoose.Types.ObjectId(req.body.user_id);
+    } catch (err) {
+      return next({ status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
+    }
+
+    let finalScoreGames = await FinalScore.find(
+      { user_id: userId },
+      { game_id: 1, ticket_id: 1, user_id: 1 }
+    );
+
+    if (!finalScoreGames.length) {
+      return next({ status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
+    }
+
+    let gameIdsInFinalScore = finalScoreGames.map((fs) => fs.game_id);
+
+    let gamesInFinalScore = await Game.find({
+      status: 4,
+      _id: { $in: gameIdsInFinalScore },
+    });
+
+    if (!gamesInFinalScore.length) {
+      return next({ status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
+    }
+    let formattedGames = gamesInFinalScore.map((game) => ({
+      ...game.toObject(),
+      start_date: moment(game.start_date).format("DD-MM-YYYY"),
+      end_date: moment(game.end_date).format("DD-MM-YYYY"),
+    }));
+
+    console.log("Formatted Games:", formattedGames);
+
+    return next({
+      status: ConstantJs.successStatus,
+      message: trans.lang("message.loaded_success"),
+      data: formattedGames,
+      totalRecords: formattedGames.length,
+    });
+
+  } catch (error) {
+    console.error("Error in historyListByUserId:", error);
+    return next({ status: 0, message: trans.lang("message.something_went_wrong") });
+  }
+};
+
+

@@ -17,3 +17,9 @@ module.exports.gameListByUserId = async function (req, res, next) {
     res.send(data);
   });
 };
+
+module.exports.historyListByUserId = async function (req, res, next) {
+  Game.historyListByUserId(req, res, function (data) {
+    res.send(data);
+  });
+};

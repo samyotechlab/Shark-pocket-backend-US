@@ -35,6 +35,7 @@ router.post(
   //  Auth.adminLogin,
   GameController.gameList
 );
+router.post('/gameHistory/byUserId',GameController.historyListByUserId)
 router.get(
   "/availableGame/list/:user_id",
   //  Auth.adminLogin,
