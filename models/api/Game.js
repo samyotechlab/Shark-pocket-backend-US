@@ -319,7 +319,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     try {
       userId = mongoose.Types.ObjectId(req.body.user_id);
     } catch (err) {
-      return next({ status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
+      return next({data:[], status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
     }
 
     let finalScoreGames = await FinalScore.find(
@@ -328,7 +328,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     );
 
     if (!finalScoreGames.length) {
-      return next({ status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
+      return next({ data:[],status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
     }
 
     let gameIdsInFinalScore = finalScoreGames.map((fs) => fs.game_id);
@@ -339,7 +339,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     });
 
     if (!gamesInFinalScore.length) {
-      return next({ status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
+      return next({ data:[],status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
     }
     let formattedGames = gamesInFinalScore.map((game) => ({
       ...game.toObject(),
@@ -358,7 +358,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
 
   } catch (error) {
     console.error("Error in historyListByUserId:", error);
-    return next({ status: 0, message: trans.lang("message.something_went_wrong") });
+    return next({ data:[],status: 0, message: trans.lang("message.something_went_wrong") });
   }
 };
 
