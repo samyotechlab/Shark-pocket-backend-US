@@ -95,8 +95,8 @@ module.exports.userCredit = async function (req, res, next) {
     const walletData = new Wallet({
       user_id: req.user_id,
       transaction_amount: req.transaction_amount,
-      type: 1,
-      transaction_note: ConstantJs.credit_winning_transaction_note,
+      type: ConstantJs.credit,
+      transaction_note: ConstantJs.credit_transaction_note,
       transaction_id: req.transaction_id,
       status: ConstantJs.activeStatus,
       created_at: moment.utc().valueOf(),

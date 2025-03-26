@@ -42,6 +42,10 @@ module.exports.credit_winning_transaction_note = "Amount credit in earning";
 
 module.exports.debit_winning_transaction_note = "Amount debit in earning";
 
+module.exports.credit_bonus_transaction_note = "Amount credit in bonus";
+
+module.exports.debit_bonus_transaction_note = "Amount debit in bonus";
+
 module.exports.tdsDeduction = 0.3;
 
 module.exports.transactionPending = 0;
@@ -51,6 +55,10 @@ module.exports.transactionComplete = 1;
 module.exports.transactionFailure = 2;
 
 module.exports.transactionNotFound = 3;
+
+module.exports.credit = 1;
+
+module.exports.debit = 0;
 
 module.exports.redirectUrlTest =
   "http://localhost:3001/phonePay/pay-return-url/";

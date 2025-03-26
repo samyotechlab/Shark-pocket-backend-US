@@ -200,8 +200,8 @@ module.exports.bonusWallet = async function (req, res, next) {
     transaction_id: transaction_id,
     actual_amount: actual_amt,
     gst_amount: gst_amt,
-    type: 0,
-    note: "bonus wallet debit successfully",
+    type: ConstantJs.credit,
+    note: ConstantJs.credit_bonus_transaction_note,
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   })

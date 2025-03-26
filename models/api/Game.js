@@ -305,8 +305,6 @@ module.exports.gameListByUserId = async function (req, res, next) {
 };
 
 module.exports.historyListByUserId = async function (req, res, next) {
-  console.log("historyListByUserId", req.body);
-  
   try {
     if (!req.body.user_id) {
       return next({ status: ConstantJs.failStatus, message: trans.lang("message.user_id_not_found") });

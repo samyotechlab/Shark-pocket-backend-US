@@ -409,6 +409,7 @@ module.exports.getByGameId = function (req, res, next) {
     entries: "$entries",
     status: "$status",
     score: "$score",
+    winning_amount:"$winning_amount",
     userName:"$_user.userName",
     prime_number: {
       selected: "$prime_number.selected",
