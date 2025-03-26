@@ -153,7 +153,6 @@ module.exports.ManualPanVerifications = async function (req, res, next) {
     );
   }
 };
-
 module.exports.GetPanDocumentByUserId = async function (req, res, next) {
   try {
     const { user_id } = req.params;
@@ -163,11 +162,13 @@ module.exports.GetPanDocumentByUserId = async function (req, res, next) {
     });
 
     if (!panDocument) {
-      return res.status(404).json({
+      return res.status(200).json({
         status: ConstantJs.failStatus,
         message: "Pan document not found",
       });
     }
+
+    let imageUrl = null;
 
     if (panDocument.pan_card) {
       const imageName = panDocument.pan_card;
@@ -176,16 +177,16 @@ module.exports.GetPanDocumentByUserId = async function (req, res, next) {
         Key: `pan_card/${imageName}`,
       };
       const command = new GetObjectCommand(getObjectParams);
-      const imageUrl = await getSignedUrl(s3, command, {
-        expiresIn: 3600,
-      });
-      panDocument.pan_card = imageUrl
+      imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
     }
-     
+
     return res.status(200).json({
       status: ConstantJs.successStatus,
       message: "Pan document fetched successfully",
-      data: panDocument,
+      data: {
+        ...panDocument.toObject(),
+        imageUrl,
+      },
     });
   } catch (error) {
     console.error("Error fetching Pan Document:", error.message);

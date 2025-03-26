@@ -1,5 +1,5 @@
 module.exports = {
-  loaded_success: "Successfully Loaded",
+  loaded_success: "Data loaded successfully",
   update_success: "Data Updated Successfully",
   auth_fail: "Authentication Fail",
   email_not_send: "Email Not Send",
@@ -25,6 +25,7 @@ module.exports = {
   transaction_success: "Transaction Success",
   transaction_pending: "Transaction Pending",
   doc_not_found: "Document not found",
+  user_id_not_found : "User ID is required",
   user: {
     not_found: "User not found",
     mobile_already_exists: "Mobile number already exists",
@@ -46,6 +47,7 @@ module.exports = {
     success_logout: "Successfully Logout",
     account_update: "Account updated successfully",
     worng_password: "Wrong Password",
+    invalid:"Invalid User ID"
   },
 
   cms: {

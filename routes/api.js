@@ -35,6 +35,7 @@ router.post(
   //  Auth.adminLogin,
   GameController.gameList
 );
+router.post('/gameHistory/byUserId',GameController.historyListByUserId)
 router.get(
   "/availableGame/list/:user_id",
   //  Auth.adminLogin,
@@ -58,7 +59,9 @@ router.post("/documents/bank_account", Auth.userLogin, DocumentsController.bank_
 const WalletController = require("../controllers/api/WalletController.js");
 // router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post("/wallet/debit", Auth.userLogin, WalletController.debit);
-router.post("/wallet/transactionList", Auth.userLogin, WalletController.list);
+router.post("/wallet/transactionList",
+  //  Auth.userLogin,
+    WalletController.list);
 router.post(
   "/wallet/checkStatus",
   Auth.userLogin,
@@ -296,5 +299,10 @@ const UserWinningRangeController = require("../controllers/api/WinningRangeContr
 router.post("/userWinningRange/add", UserWinningRangeController.add);
 router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
 router.get("/userWinningRange/:game_id", UserWinningRangeController.get);
+
+// check versioning '
+const Version = require('../controllers/api/VersionController.js')
+router.post('/postVersion',Version.postVersion)
+router.get('/getVersion',Version.getVersion)
 
 module.exports = router;
