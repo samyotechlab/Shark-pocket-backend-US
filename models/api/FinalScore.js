@@ -171,8 +171,19 @@ module.exports.finalscore = async function (req, res, next) {
     });
 
     const result = await finalResult.save();
-     const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+    const userHighestScores = {};
 
+    const filteredScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+    filteredScores?.forEach((score) => {
+      if (
+        !userHighestScores[score?.user_id] ||
+        userHighestScores[score?.user_id].score < score?.score
+      ) {
+        userHighestScores[score?.user_id] = score;
+      }
+    });
+
+    const allScores = Object.values(userHighestScores);
      allScores?.sort((a, b) => {
        if (a?.score !== b?.score) return b?.score - a?.score;
        if (a?.super_number?.score !== b?.super_number?.score) return b?.super_number?.score - a?.super_number?.score;
@@ -225,7 +236,19 @@ module.exports.finalscore = async function (req, res, next) {
 
     for (const game_id of gameIds) {
       console.log(`Processing ranks for game_id: ${game_id}`);
-      const allScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+      const userHighestScores = {};
+
+      const filteredScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+      filteredScores?.forEach((score) => {
+        if (
+          !userHighestScores[score?.user_id] ||
+          userHighestScores[score?.user_id].score < score?.score
+        ) {
+          userHighestScores[score?.user_id] = score;
+        }
+      });
+
+      const allScores = Object.values(userHighestScores);
 
       allScores?.sort((a, b) => {
         if (a?.score !== b?.score) return b?.score - a?.score;

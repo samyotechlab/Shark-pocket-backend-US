@@ -14,6 +14,7 @@ const connectDB = async (DATABASE_URL) => {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
+    // updateRanksForAllGames()
     let adminExisting = await Admin.find();
     if (adminExisting.length <= 0) {
       const mobile = 9876543210;
@@ -46,6 +47,7 @@ app.use("/api", api);
 
 const phonePay = require("./routes/phonePay.js");
 const User = require("./models/schemas/User.js");
+const { updateRanksForAllGames } = require("./models/api/FinalScore.js");
 
 app.use("/phonePay", phonePay);
 
