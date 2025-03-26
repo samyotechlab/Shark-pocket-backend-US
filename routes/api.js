@@ -59,7 +59,9 @@ router.post("/documents/bank_account", Auth.userLogin, DocumentsController.bank_
 const WalletController = require("../controllers/api/WalletController.js");
 // router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post("/wallet/debit", Auth.userLogin, WalletController.debit);
-router.post("/wallet/transactionList", Auth.userLogin, WalletController.list);
+router.post("/wallet/transactionList",
+  //  Auth.userLogin,
+    WalletController.list);
 router.post(
   "/wallet/checkStatus",
   Auth.userLogin,

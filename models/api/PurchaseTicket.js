@@ -329,7 +329,7 @@ module.exports.store = async function (req, res, next) {
       })
     );
   }
-    const PurchaseTicketData = new PurchaseTicket({
+  const PurchaseTicketData = new PurchaseTicket({
     user_id: req?.body?.user_id,
     ticket_id: req?.body?.ticket_id,
     game_id: req?.body?.game_id,
@@ -339,13 +339,13 @@ module.exports.store = async function (req, res, next) {
     status: ConstantJs?.activeStatus,
   });
 
+  console.log("helooooooo", PurchaseTicketData)
+
   const ticketData = await Ticket?.getDataById(PurchaseTicketData.ticket_id);
   PurchaseTicketData.ticket_price = ticketData?.price;
   PurchaseTicketData.entries = ticketData?.entries;
 
-
-
-
+  console.log("ticketData", ticketData)
 
   const userData = await UserModel.getById(PurchaseTicketData?.user_id);
   const totalBalance = userData?.total_balance || 0;
@@ -374,12 +374,11 @@ module.exports.store = async function (req, res, next) {
       if (totalEarning >= remainingAmount) {
         balanceUpdates.total_earning = -remainingAmount;
         updatedBalance.total_earning = remainingAmount;
-        remainingAmount = 0;
       } else {
         balanceUpdates.total_earning = -totalEarning;
         updatedBalance.total_earning = totalEarning;
-        remainingAmount -= totalEarning; 
-       }
+        remainingAmount -= totalEarning;
+      }
     }
 
     if (remainingAmount > 0 && bonusWallet > 0) {
@@ -395,7 +394,7 @@ module.exports.store = async function (req, res, next) {
     }
     const walletData = new WalletSchema({
       user_id: PurchaseTicketData?.user_id,
-      transaction_amount:updatedBalance.total_balance,
+      transaction_amount: updatedBalance.total_balance,
       ticket_id: PurchaseTicketData?.ticket_id,
       type: 0,
       transaction_note: ConstantJs.debit_transaction_note,
@@ -404,16 +403,28 @@ module.exports.store = async function (req, res, next) {
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
     });
+    if (updatedBalance.bonus_wallet > 0) {
+      const bonus_wallet = new BonusWallet({
+        user_id: req?.body?.user_id,
+        gst_amount: updatedBalance.bonus_wallet,
+        type: 1,
+        transaction_id: PurchaseTicketData?.transaction_id,
+        note: "bonus wallet credit successfully",
+        created_at: moment.utc().valueOf(),
+        updated_at: moment.utc().valueOf(),
+      });
 
-    const bonus_wallet = new BonusWallet({
-      user_id: req?.body?.user_id,
-      gst_amount: updatedBalance.bonus_wallet,
-      type: 1,
-      transaction_id:PurchaseTicketData?.transaction_id,
-      note: "bonus wallet credit successfully",
-      created_at: moment.utc().valueOf(),
-      updated_at: moment.utc().valueOf(),
-    })
+      bonus_wallet.save(async (error, data) => {
+        if (error) {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: trans.lang("message.something_went_wrong"),
+            })
+          );
+        }
+      });
+    }
 
 
     PurchaseTicketData.save(async (error, data) => {
@@ -436,15 +447,7 @@ module.exports.store = async function (req, res, next) {
           );
         }
 
-        bonus_wallet.save(async (error,data)=>{
-          if (error) {
-            return next(
-              UtilJs.generateNormalOutput({
-                status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
-              })
-            );
-          }
+
 
         await User.updateOne(
           { _id: mongoose.Types.ObjectId(PurchaseTicketData?.user_id) },
@@ -458,7 +461,7 @@ module.exports.store = async function (req, res, next) {
             message: trans.lang("message.purchaseTicket.add_success"),
           })
         );
-      });
+
       });
 
     });
@@ -467,9 +470,9 @@ module.exports.store = async function (req, res, next) {
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: trans.lang("message.wallet.insufficient"),
-        total_balance : totalBalance,
-        total_earning :totalEarning,
-        bonus_wallet : bonusWallet
+        total_balance: totalBalance,
+        total_earning: totalEarning,
+        bonus_wallet: bonusWallet
       })
     );
   }

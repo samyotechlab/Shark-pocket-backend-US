@@ -74,9 +74,6 @@ module.exports.gameList = async function (req, res, next) {
   );
 };
 
-
-
-
 module.exports.list = async function (req, res, next) {
   try {
 
