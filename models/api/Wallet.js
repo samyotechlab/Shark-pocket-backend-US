@@ -117,14 +117,12 @@ module.exports.userCredit = async function (req, res, next) {
         await User.updateOne(
           { _id: req.user_id },
           {
-            $inc: { total_balance: +Number(req.transaction_amount) },
+            $inc: { total_balance: +Number(req.actual_amount) },
             $setOnInsert: { total_deposits: [] },
             $set: { updated_at: moment.utc().valueOf() },
           },
           { upsert: true }
         );
-
-
         const existingDeposit = await User.findOne({
           _id: req.user_id,
           "total_deposits.financialYear": financialYear,
