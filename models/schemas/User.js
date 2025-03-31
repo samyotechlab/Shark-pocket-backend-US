@@ -9,7 +9,7 @@ const UserSchema = mongoose.Schema({
   dob: { type: String, required: false, default: "" },
   yob: { type: Number, required: false, default: "" },
   mobile: { type: String, required: false, default: "" },
-  aadhaar: { type: Number, required: false, default: ""},
+  aadhaar: { type: Number, required: false, default: "" },
   userName: { type: String, required: false, default: "" },
   email: { type: String, required: false, default: "" },
   avatar: { type: [String], required: false, default: "" },
@@ -21,27 +21,32 @@ const UserSchema = mongoose.Schema({
   is_account_verified: { type: Number, required: false, default: 0 },
   total_balance: { type: Number, required: false, default: 0 },
   total_earning: { type: Number, required: false, default: 0 },
-  bonus_wallet :{ type: Number, required: false, default: 0 },
+  bonus_wallet: { type: Number, required: false, default: 0 },
   total_deposits: [
     {
-      financialYear: { type: String, required: false }, 
+      financialYear: { type: String, required: false },
       amount: { type: Number, required: false, default: 0 },
     },
   ],
   total_withdraw: [
     {
-      financialYear: { type: String, required: false }, 
+      financialYear: { type: String, required: false },
       amount: { type: Number, required: false, default: 0 },
     },
   ],
   opening_balance: [
     {
-      financialYear: { type: String, required: false }, 
+      financialYear: { type: String, required: false },
       amount: { type: Number, required: false, default: 0 },
       openingBalance: { type: Number, required: false, default: 0 },
     },
   ],
-  tds_deducted :{ type: Number, required: false, default: 0 },
+  tds_deducted: { type: Number, required: false, default: 0 },
+  razorpay_contact_data: {
+    type: mongoose.Schema.Types.Mixed,
+    required: false,
+  },
+  razorpay_contact_id: { type: String, required: false, default: "" },
   wallet: { type: Number, required: false, default: "" },
   bonus_wallet: { type: Number, required: false, default: 0 },
   address: { type: String, trim: true, required: false },
@@ -52,7 +57,7 @@ const UserSchema = mongoose.Schema({
   token: {
     type: String,
     required: false,
-    default: null
+    default: null,
   },
   status: { type: Number, required: true, default: 0 },
   created_at: { type: Number, required: true, default: 0 },

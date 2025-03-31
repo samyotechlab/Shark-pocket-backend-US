@@ -104,3 +104,5 @@ module.exports.pan_url = "https://api.cashfree.com/verification/pan";
 
 module.exports.verify_Account_url =
   "https://api.cashfree.com/verification/bank-account/sync";
+
+  module.exports.razorpay_create_contact_url="https://api.razorpay.com/v1/contacts";
