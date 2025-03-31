@@ -95,8 +95,8 @@ module.exports.userCredit = async function (req, res, next) {
     const walletData = new Wallet({
       user_id: req.user_id,
       transaction_amount: req.transaction_amount,
-      type: 1,
-      transaction_note: ConstantJs.credit_winning_transaction_note,
+      type: ConstantJs.credit,
+      transaction_note: ConstantJs.credit_transaction_note,
       transaction_id: req.transaction_id,
       status: ConstantJs.activeStatus,
       created_at: moment.utc().valueOf(),
@@ -117,14 +117,12 @@ module.exports.userCredit = async function (req, res, next) {
         await User.updateOne(
           { _id: req.user_id },
           {
-            $inc: { total_balance: +Number(req.transaction_amount) },
+            $inc: { total_balance: +Number(req.actual_amount) },
             $setOnInsert: { total_deposits: [] },
             $set: { updated_at: moment.utc().valueOf() },
           },
           { upsert: true }
         );
-
-
         const existingDeposit = await User.findOne({
           _id: req.user_id,
           "total_deposits.financialYear": financialYear,

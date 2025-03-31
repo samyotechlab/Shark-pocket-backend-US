@@ -35,6 +35,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
     };
     const response = await axios(options);
     console.log("response",response)
+    console.log("response.data",response.data)
     if (response) {
       if (response.data.status === "INVALID") {
         return next(
@@ -96,6 +97,8 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       data: { otp, ref_id },
     };
     const response = await axios(options);
+    console.log("response",response)
+    console.log("response.data",response.data)
     const userData = response.data;
     if (userData?.status === "VALID") {
       const aadharData = new AadharDetails({
@@ -152,6 +155,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         throw new Error("User update failed");
       }
     } else {
+      console.log("userData",error)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,

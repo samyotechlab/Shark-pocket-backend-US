@@ -41,6 +41,7 @@ module.exports.PanVerifications = async function (req, res, next) {
       data: { pan, name },
     };
     const response = await axios(options);
+    console.log("response", response);
     if (response) {
       if (response.data?.valid === true) {
         if (
@@ -77,7 +78,7 @@ module.exports.PanVerifications = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: "pan data not save successfully ",
+          message: "pan data not save successfully",
         })
       );
     }
@@ -86,7 +87,7 @@ module.exports.PanVerifications = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: "pan not verified successfully ",
+        message: "pan not verified successfully",
       })
     );
   }

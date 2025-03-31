@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Bonuswallet = require('../schemas/BonusWallet.js')
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const { status } = require('../Game.js');
 
 module.exports.GetBonusData = async function (req, res, next) {
   const id = req.body.user_id
@@ -14,12 +15,14 @@ module.exports.GetBonusData = async function (req, res, next) {
       updated_at: 1,
       type: 1,
       transaction_id:1,
+      status: 1,
     };
     Bonuswallet.aggregate(
       [
         {
           $match: {
             user_id: mongoose.Types.ObjectId(id),
+            status:1
           },
         },
         { $sort: { created_at: -1 } },
@@ -27,7 +30,7 @@ module.exports.GetBonusData = async function (req, res, next) {
       ],
 
       async function (err, data) {
-
+        console.log("data", data);  
         if (err) {
           console.error("Error:", err);
           return next(
