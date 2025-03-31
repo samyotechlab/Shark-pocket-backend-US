@@ -29,6 +29,7 @@ module.exports.store = async function (req, res, next) {
     }
     // Fetch PAN details
     const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
+    console.log("panDetails",panDetails)
     if (!panDetails) {
       return next(
         UtilJs.generateNormalOutput({
@@ -105,6 +106,7 @@ module.exports.store = async function (req, res, next) {
       updatedUser
     );
     if (userUpdateResult) {
+      console.log("userUpdateResult",userUpdateResult)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
@@ -112,9 +114,11 @@ module.exports.store = async function (req, res, next) {
         })
       );
     } else {
+      console.log("bank update failed")
       throw new Error("Bank update failed");
     }
   } catch (error) {
+    console.log("error",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.errorStatus,
