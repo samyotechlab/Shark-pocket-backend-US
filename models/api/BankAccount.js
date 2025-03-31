@@ -113,7 +113,6 @@ module.exports.store = async function (req, res, next) {
       updatedUser
     );
     if (userUpdateResult) {
-      console.log("userUpdateResult", userUpdateResult);
       try {
         const razorpayHeaders = {
           "Content-Type": "application/json",

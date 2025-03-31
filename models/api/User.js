@@ -493,6 +493,7 @@ module.exports.getDetails = function (req, res, next) {
     status: "$status",
     avatar: "$avatar",
     aadhaar: "$aadhaar",
+    razorpay_contact_id:"$razorpay_contact_id",
     created_at: "$created_at",
     created_by: "$created_by",
     updated_at: "$updated_at",
