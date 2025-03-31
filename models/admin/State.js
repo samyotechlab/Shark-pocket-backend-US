@@ -3,6 +3,7 @@ const State = require("../schemas/State.js");
 const CommonHelper = require("../../helpers/CommonHelper.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const User = require("../schemas/User.js");
 
 module.exports.list = async function (req, res, next) {
   // var s_data = {
@@ -17,8 +18,10 @@ module.exports.list = async function (req, res, next) {
   };
   State.aggregate(
     [
-      // { $match: s_data }, 
-      { $sort: { _id: -1 } }, { $project: project }],
+      // { $match: s_data },
+      { $sort: { _id: -1 } },
+      { $project: project },
+    ],
     async function (err, data) {
       let total = await State.aggregate([
         // { $match: s_data },
@@ -54,12 +57,28 @@ module.exports.list = async function (req, res, next) {
 };
 
 module.exports.status = async function (req, next) {
-  State.updateOne(
-    { _id: req.body._id },
-    { status: req.body.status },
-    function (err, data) {
-      return next(UtilJs.changeStatus(err));
-    }
-  );
+  try {
+    const { _id, status, state } = req.body;
 
+    const stateUpdateResult = await State.updateOne(
+      { _id: mongoose.Types.ObjectId(_id) },
+      { status }
+    );
+
+    if (stateUpdateResult.nModified > 0 && status === 1) {
+      const userUpdateResult = await User.updateMany(
+        { state: state },
+        { $set: { is_valid_state: 1 } }
+      );
+
+      console.log(
+        `Updated is_valid_state for ${userUpdateResult.nModified} users with state: ${state}`
+      );
+    }
+
+    return next(UtilJs.changeStatus(null));
+  } catch (err) {
+    console.error("Error in updating state status:", err.message);
+    return next(UtilJs.changeStatus(err));
+  }
 };

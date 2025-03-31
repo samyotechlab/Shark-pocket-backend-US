@@ -234,11 +234,12 @@ module.exports.finalscore = async function (req, res, next) {
 
     console.log(`Found ${gameIds?.length} unique game_ids. Processing...`);
 
+
     for (const game_id of gameIds) {
       console.log(`Processing ranks for game_id: ${game_id}`);
       const userHighestScores = {};
 
-      const filteredScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.sort({ score: -1 })?.lean();
+      const filteredScores = await FinalScore.find({game_id:mongoose.Types.ObjectId(game_id)})?.lean();
       filteredScores?.forEach((score) => {
         if (
           !userHighestScores[score?.user_id] ||
@@ -272,6 +273,16 @@ module.exports.finalscore = async function (req, res, next) {
         currentRank++;
         await FinalScore.updateOne({ _id:mongoose.Types.ObjectId(allScores[i]?._id) }, { $set: { rank: allScores[i]?.rank } });
       }
+        // Assign rank 0 to all other scores for the same users
+    for (const score of filteredScores) {
+      if (!userHighestScores[score.user_id] || userHighestScores[score.user_id]._id.toString() !== score._id.toString()) {
+        await FinalScore.updateOne(
+          { _id: mongoose.Types.ObjectId(score._id) },
+          { $set: { rank: 0 } }
+        );
+      }
+    }
+
 
       console.log(`Ranks updated successfully for game_id: ${game_id}`);
     }

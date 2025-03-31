@@ -347,7 +347,7 @@ module.exports.getByGameId = function (req, res, next) {
         },
       },
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
-      { $match: s_data },
+      { $match: { ...s_data, rank: { $gt: 0 } } },
       { $project: project },
       { $sort: { rank: 1 } },
     ],
