@@ -10,10 +10,11 @@ const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 const PanDetails = require("../schemas/PanDetails.js");
 
 function normalizeName(name) {
+  console.log("name",name)
   return name.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "").trim();
 }
 module.exports.store = async function (req, res, next) {
-  let verification = req.body.verificationData;
+  let verification = req?.body?.verificationData;
   const { bank_account, ifsc, name, user_id,mobileNumber } = verification;
   try {
     const existingBankAccount = await BankAccount2.findOne({
@@ -53,7 +54,9 @@ module.exports.store = async function (req, res, next) {
     const response = await axios(options);
     const userBankData = response.data;
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
-    const nameOnPan = normalizeName(panDetails?.row_data?.registered_name);
+    const nameOnPan = panDetails?.row_data?.registered_name 
+    ? normalizeName(panDetails.row_data.registered_name) 
+    : normalizeName(panDetails.row_data.name_provided);    
     let bankDataStatus = "approved";
     let isAccountVerified = 1;
     const userBankAccounts = await BankAccount2.find({
