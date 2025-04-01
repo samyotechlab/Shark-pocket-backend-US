@@ -6,7 +6,7 @@ const WalletRequestSchema = mongoose.Schema({
     paying_amount: { type: Number, required: false },
     status: { type: Number, required: false },
     image: { type: String, required: false },
-
+    bank_id:{ type: mongoose.Schema.Types.ObjectId, required: false },
     created_at: { type: Number, required: false },
     created_by: { type: String, required: false },
     updated_at: { type: Number, required: false },

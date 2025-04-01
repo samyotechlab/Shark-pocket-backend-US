@@ -105,9 +105,10 @@ module.exports.store = async function (req, res, next) {
       amount: data.amount,
       paying_amount: 0,
       status: ConstantJs.walletRequestedPending,
+      bank_id:bankDetails?._id,
       created_at: moment.utc().valueOf(),
     });
-
+   console.log("WalletRequestData-->",WalletRequestData)
     const user = await this.getById(data.user_id);
 
     if (user) {

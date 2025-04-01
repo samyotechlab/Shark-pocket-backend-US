@@ -331,6 +331,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP()
+    console.log("otp-->",otp)
     const mobile = (String(req.body.phoneNumber))
     const userObjData = new User({
       mobile: mobile,
@@ -355,6 +356,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
   } else {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp-->",otp)
     await SmsHelper.sendSms(req.body.phoneNumber, otp);
 
     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
