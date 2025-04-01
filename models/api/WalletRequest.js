@@ -6,6 +6,7 @@ const User = require("../schemas/User.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
+const { default: axios } = require("axios");
 
 module.exports.getById = async function (id) {
   return new Promise(function (resolve, reject) {
@@ -23,6 +24,7 @@ module.exports.getById = async function (id) {
 
 module.exports.store = async function (req, res, next) {
     const data = JSON.parse(req?.decryptedData);
+    console.log("data====",data)
     const isValid = WalletRequestValidator.store(data);
 
     if (isValid.fails()) {
@@ -36,8 +38,10 @@ module.exports.store = async function (req, res, next) {
         // 🔹 **Find Bank Details Matching `user_id` & `account_no`**
         const bankDetails = await BankAccount2.findOne({
             user_id: mongoose.Types.ObjectId(data.user_id),
-            account_no: data.account_no, 
+            account_no: data.account_number,
         });
+
+        console.log("bankDetails",bankDetails)
 
         if (!bankDetails) {
             return next(UtilJs.generateNormalOutput({
@@ -67,8 +71,8 @@ module.exports.store = async function (req, res, next) {
             account_type: "bank_account",
             bank_account: {
                 name: data?.name,
-                ifsc: data?.ifsc_code,
-                account_number: data?.account_no,
+                ifsc: data?.ifsc,
+                account_number: data?.account_number,
             },
         };
 
@@ -77,9 +81,11 @@ module.exports.store = async function (req, res, next) {
             razorpayPayload,
             { headers: razorpayHeaders }
           );
+          console.log("razorpayResponse-->",razorpayResponse?.data)
+
       
         await BankAccount2.updateOne(
-            { user_id: mongoose.Types.ObjectId(data.user_id), account_no: data.account_no },
+            { user_id: mongoose.Types.ObjectId(data.user_id), account_no: data.account_number },
             { $set: { razorpay_fund_data: razorpayResponse.data, updated_at: moment.utc().valueOf() } }
         );
 
@@ -91,7 +97,6 @@ module.exports.store = async function (req, res, next) {
 
     } catch (razorpayError) {
         console.error("Razorpay Fund Account API failed:", razorpayError.response?.data || razorpayError.message);
-
         return next(UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
             message: "Razorpay fund account creation failed.",

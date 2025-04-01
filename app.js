@@ -8,12 +8,14 @@ dotenv.config();
 mongoose.Promise = global.Promise;
 
 const connectDB = async (DATABASE_URL) => {
+  console.log("Connecting to the database",DATABASE_URL);
   try {
     mongoose.set("strictQuery", false);
     await mongoose.connect(DATABASE_URL, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
+    console.log("Connected to the database");
     // updateRanksForAllGames()
     let adminExisting = await Admin.find();
     if (adminExisting.length <= 0) {
