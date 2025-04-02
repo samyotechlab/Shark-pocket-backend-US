@@ -219,7 +219,7 @@ module.exports.approve = async function (req, res, next) {
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
-      queue_if_low_balance: true,
+      queue_if_low_balance: false,
       reference_id: `Txn_${_body.user_id}`,
       narration: "Fund Transfer",
       notes: {
