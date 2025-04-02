@@ -28,8 +28,9 @@ module.exports.list = async function (req, res, next) {
     amount: "$amount",
     status: "$status",
     created_at: "$created_at",
-    razorpay_fund_data: "$_bankAccount.razorpay_fund_data", // Include razorpay_fund_data
-  };
+    account_number: "$_bankAccount.account_no", 
+    ifsc:"$_bankAccount.ifsc_code"
+    };
 
   WalletRequest.aggregate(
     [
@@ -197,38 +198,47 @@ module.exports.reject = async function (req, res, next) {
 
 module.exports.approve = async function (req, res, next) {
   const _body = req.body;
-  console.log("Request Body:", _body);
-  // const isValid = WalletRequestValidator.approve(_body);
-
-  // if (isValid.fails()) {
-  //     return next(UtilJs.generateNormalOutput({
-  //         status: ConstantJs.failStatus,
-  //         message: CommonHelper.errorsValidate(isValid.errors.errors),
-  //     }));
-  // }
+  const {rowData} = req.body
+  console.log("Request Body:", rowData);
 
   try {
-    // 🔹 **Generate Unique Idempotency Key (Max 36 chars)**
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
     console.log("idempotencyKey-->",idempotencyKey)
-        // 🔹 **Prepare Razorpay Payout Payload**
+
     const payoutPayload = {
-      account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
-      fund_account_id: _body.fund_account_id,
-      amount: _body.paying_amount * 100,
+      account_number : process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
+       amount: rowData.amount * 100,
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
+      fund_account: {
+          account_type: "bank_account",
+          bank_account: {
+              name: rowData.user_name,
+              ifsc: rowData.ifsc,
+              account_number: rowData.account_number
+          },
+          contact: {
+              name: rowData.user_name,
+              contact: rowData.user_mobile,
+              type: "customer",
+              reference_id: `Contact ID ${rowData.user_id}`,
+              notes: {
+                  notes_key_1: "Gamer ID",
+                  notes_key_2: "Gamer contact id creation"
+              }
+          }
+      },
       queue_if_low_balance: false,
-      reference_id: `Txn_${_body.user_id}`,
+      reference_id: `Txn_${rowData.user_id}`,
       narration: "Fund Transfer",
       notes: {
         notes_key_1: "Winning Amount",
         notes_key_2: "Winning Amount Transfer",
       },
-    };
+  }
+  
 
-    // 🔹 **Call Razorpay Payout API** `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
     const razorpayHeaders = {
       "Content-Type": "application/json",
       "X-Payout-Idempotency": idempotencyKey,
@@ -244,17 +254,15 @@ module.exports.approve = async function (req, res, next) {
     );
     console.log("Razorpay Payout Response:", razorpayResponse.data);
 
-    // 🔹 **Prepare Wallet Request Data**
     const WalletRequestData = {
       _id: _body._id,
       user_id: _body.user_id,
       amount: _body.amount,
       status: ConstantJs.walletRequestedApprove,
       updated_at: moment.utc().valueOf(),
-      razorpay_payout_data: razorpayResponse.data, // Store Razorpay response in DB
+      razorpay_payout_data: razorpayResponse.data,
     };
 
-    // 🔹 **Update Wallet Request After Successful Payout**
     const updatedWalletRequest = await WalletRequest.findOneAndUpdate(
       { _id: mongoose.Types.ObjectId(_body._id) },
       WalletRequestData,
@@ -270,7 +278,6 @@ module.exports.approve = async function (req, res, next) {
       );
     }
 
-    // 🔹 **TDS Calculation & Winnings Entry**
     const depositAmt = await WalletModel.getTotalDepositBalance(
       WalletRequestData.user_id
     );
@@ -301,7 +308,6 @@ module.exports.approve = async function (req, res, next) {
         );
       }
 
-      // 🔹 **Update User's Earnings**
       await User.updateOne(
         { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
         { $inc: { total_earning: +Number(WalletRequestData.amount) } }
