@@ -8,6 +8,7 @@ const UserHelper = require("../helpers/UserHelper");
 const ConstantJs = require("../helpers/Constant");
 const UtilJs = require("../helpers/Util.js");
 const jwt = require("jsonwebtoken");
+const { default: axios } = require("axios");
 
 module.exports.list = async function (req, res, next) {
   let page =
@@ -36,7 +37,10 @@ module.exports.list = async function (req, res, next) {
     avatar: "$avatar",
     is_mobile_verified: "$is_mobile_verified",
     is_verified: "$is_verified",
+    is_aadhar_verified: "$is_aadhar_verified",
     status: "$status",
+    razorpay_contact_id: "$razorpay_contact_id",
+    razorpay_contact_data: "$razorpay_contact_data",
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
@@ -147,6 +151,61 @@ module.exports.isVerified = async function (req, next) {
       return next(UtilJs.changeStatus(err));
     }
   );
+};
+
+module.exports.generateRazorpayContactId = async function (req, next) {
+  const { name, mobileNumber, user_id } = req.body;
+  try {
+    const razorpayHeaders = {
+      "Content-Type": "application/json",
+      Authorization: `Basic ${Buffer.from(
+        `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+      ).toString("base64")}`,
+    };
+
+    const razorpayPayload = {
+      name,
+      // email: `${user_id}@example.com`, // Assuming email is required
+      contact: mobileNumber,
+      type: "customer",
+      reference_id: `User_${user_id}`,
+      notes: {
+        notes_key_1: "Gamer ID",
+        notes_key_2: "Gamer contact id creation ",
+      },
+    };
+
+    const razorpayResponse = await axios.post(
+      ConstantJs.razorpay_create_contact_url,
+      razorpayPayload,
+      { headers: razorpayHeaders }
+    );
+    console.log("razorpayResponse--->", razorpayResponse.data);
+    await User.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(user_id) },
+      {
+        razorpay_contact_data: razorpayResponse.data,
+        razorpay_contact_id: razorpayResponse.data.id,
+      }
+    );
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Razor Pay Contact ID generated successfully",
+      })
+    );
+  } catch (razorpayError) {
+    console.error(
+      "Razorpay API failed, but continuing:",
+      razorpayError.message
+    );
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: razorpayError.message,
+      }))
+ 
+  }
 };
 
 // module.exports.getById = function (id) {

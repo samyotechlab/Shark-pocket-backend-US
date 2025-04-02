@@ -55,6 +55,7 @@
     "socket.io": "^2.4.1",
     "store": "^2.0.12",
     "uniqid": "^5.2.0",
+    "uuid": "^11.1.0",
     "validator": "^12.2.0",
     "validatorjs": "^3.22.1"
   },

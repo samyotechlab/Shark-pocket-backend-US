@@ -107,3 +107,4 @@ module.exports.verify_Account_url =
 
   module.exports.razorpay_create_contact_url="https://api.razorpay.com/v1/contacts";
   module.exports.razorpay_create_fund_account_url="https://api.razorpay.com/v1/fund_accounts";
+  module.exports.razorpay_create_Payout_url="https://api.razorpay.com/v1/payouts";

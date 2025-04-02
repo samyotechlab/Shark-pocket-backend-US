@@ -7,6 +7,7 @@ const WalletRequestSchema = mongoose.Schema({
     status: { type: Number, required: false },
     image: { type: String, required: false },
     bank_id:{ type: mongoose.Schema.Types.ObjectId, required: false },
+    razorpay_payout_data: { type: mongoose.Schema.Types.Mixed, required: false },
     created_at: { type: Number, required: false },
     created_by: { type: String, required: false },
     updated_at: { type: Number, required: false },

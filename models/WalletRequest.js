@@ -8,20 +8,19 @@ const User = require("./schemas/User.js");
 const UploadHelper = require("../helpers/UploadHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
+const { default: axios } = require("axios");
+const { v4: uuidv4 } = require('uuid');
+const uuid = uuidv4();
 
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
   let perPage = locals.pages;
   let start = parseInt(page * perPage) - perPage;
-  if (req.body.status) {
-    var s_data = {
-      status: Number(req.body.status),
-    };
-  } else {
-    var s_data = {};
-  }
-  var project = {
+
+  const s_data = req.body.status ? { status: Number(req.body.status) } : {};
+
+  const project = {
     _id: "$_id",
     user_id: "$user_id",
     user_name: "$_user.name",
@@ -29,7 +28,9 @@ module.exports.list = async function (req, res, next) {
     amount: "$amount",
     status: "$status",
     created_at: "$created_at",
+    razorpay_fund_data: "$_bankAccount.razorpay_fund_data", // Include razorpay_fund_data
   };
+
   WalletRequest.aggregate(
     [
       {
@@ -41,35 +42,46 @@ module.exports.list = async function (req, res, next) {
         },
       },
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
-      { $sort: { created_at: -1 } },
-      { $sort: { status: 1 } },
-      { $skip: Number(start) },
-      // { $limit: Number(perPage) },
+      {
+        $lookup: {
+          from: "bankaccount2",
+          localField: "bank_id",
+          foreignField: "_id",
+          as: "_bankAccount",
+        },
+      },
+      { $unwind: { path: "$_bankAccount", preserveNullAndEmptyArrays: true } },
       { $match: s_data },
+      { $sort: { created_at: -1 } },
+      { $skip: Number(start) },
+      { $limit: Number(perPage) },
       { $project: project },
     ],
     async function (err, data) {
-      let total = await WalletRequest.aggregate([
-        { $match: s_data },
-        { $project: project },
-      ]);
-      total = total ? total.length : 0;
+      if (err) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+
+      const total = await WalletRequest.countDocuments(s_data);
+
       if (data && data.length > 0) {
         await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
+          .reduce(function (promiesRes, row) {
+            return promiesRes.then(function () {
+              return new Promise(async function (resolve) {
                 row.created_at = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                row.updated_at = moment(row.updated_at).format(
                   "DD-MM-YYYY hh:mm:ss"
                 );
                 resolve(row);
               });
             });
           }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
+          .then(function () {
             return next({
               status: 1,
               message: trans.lang("message.loaded_success"),
@@ -81,7 +93,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.loaded_success"),
+            message: trans.lang("message.walletRequest.not_found"),
             totalRecords: 0,
           })
         );
@@ -184,104 +196,134 @@ module.exports.reject = async function (req, res, next) {
 };
 
 module.exports.approve = async function (req, res, next) {
-  req.body.file_data = [
-    {
-      file_name: "image",
-      file_path: locals.payment_image.base_path,
-      max_file: 1,
-    },
-  ];
-  var respUpload = await UploadHelper.uploadMultiFile(req, res);
-  if (respUpload.error != undefined) {
-    return next({ status: 2, message: "Image is too large" });
-  }
+  const _body = req.body;
+  console.log("Request Body:", _body);
+  // const isValid = WalletRequestValidator.approve(_body);
 
-  const _body = respUpload.body;
-  const isValid = WalletRequestValidator.approve(_body);
-  if (isValid.fails()) {
+  // if (isValid.fails()) {
+  //     return next(UtilJs.generateNormalOutput({
+  //         status: ConstantJs.failStatus,
+  //         message: CommonHelper.errorsValidate(isValid.errors.errors),
+  //     }));
+  // }
+
+  try {
+    // 🔹 **Generate Unique Idempotency Key (Max 36 chars)**
+    const idempotencyKey = uuid.replace(/-/g, "").substring(0, 35);
+        // 🔹 **Prepare Razorpay Payout Payload**
+    const payoutPayload = {
+      account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
+      fund_account_id: _body.fund_account_id,
+      amount: _body.paying_amount * 100,
+      currency: "INR",
+      mode: "IMPS",
+      purpose: "payout",
+      queue_if_low_balance: true,
+      reference_id: `Txn_${_body.user_id}`,
+      narration: "Fund Transfer",
+      notes: {
+        notes_key_1: "Winning Amount",
+        notes_key_2: "Winning Amount Transfer",
+      },
+    };
+
+    // 🔹 **Call Razorpay Payout API** `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+    const razorpayHeaders = {
+      "Content-Type": "application/json",
+      "X-Payout-Idempotency": idempotencyKey,
+      Authorization: `Basic ${Buffer.from(
+        `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+      ).toString("base64")}`,
+    };
+
+    const razorpayResponse = await axios.post(
+      ConstantJs.razorpay_create_Payout_url,
+      payoutPayload,
+      { headers: razorpayHeaders }
+    );
+    console.log("Razorpay Payout Response:", razorpayResponse.data);
+
+    // 🔹 **Prepare Wallet Request Data**
+    const WalletRequestData = {
+      _id: _body._id,
+      user_id: _body.user_id,
+      amount: _body.amount,
+      status: ConstantJs.walletRequestedApprove,
+      updated_at: moment.utc().valueOf(),
+      razorpay_payout_data: razorpayResponse.data, // Store Razorpay response in DB
+    };
+
+    // 🔹 **Update Wallet Request After Successful Payout**
+    const updatedWalletRequest = await WalletRequest.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(_body._id) },
+      WalletRequestData,
+      { new: true }
+    );
+
+    if (!updatedWalletRequest) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.something_went_wrong"),
+        })
+      );
+    }
+
+    // 🔹 **TDS Calculation & Winnings Entry**
+    const depositAmt = await WalletModel.getTotalDepositBalance(
+      WalletRequestData.user_id
+    );
+    const tds =
+      (WalletRequestData.amount - depositAmt) * ConstantJs.tdsDeduction;
+    const user_amount = WalletRequestData.amount - tds;
+
+    const winningsData = new Winnings({
+      user_id: WalletRequestData.user_id,
+      winning_amount: WalletRequestData.amount,
+      user_amount: user_amount,
+      transaction_id: CommonHelper.generateCustomId(),
+      transaction_note: ConstantJs.credit_winning_transaction_note,
+      type: ConstantJs.credit,
+      tds: tds,
+      status: ConstantJs.activeStatus,
+      created_at: moment().valueOf(),
+    });
+
+    await winningsData.save(async function (error, data) {
+      if (error) {
+        console.error("Error saving winnings data:", error);
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+
+      // 🔹 **Update User's Earnings**
+      await User.updateOne(
+        { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+        { $inc: { total_earning: +Number(WalletRequestData.amount) } }
+      );
+
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: trans.lang("message.walletRequest.approve"),
+        })
+      );
+    });
+  } catch (razorpayError) {
+    console.error(
+      "Razorpay Payout API failed:",
+      razorpayError.response?.data || razorpayError.message
+    );
+
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: CommonHelper.errorsValidate(isValid.errors.errors),
+        message: "Razorpay payout processing failed.",
       })
     );
   }
-  const WalletRequestData = {
-    _id: _body._id,
-    user_id: _body.user_id,
-    amount: _body.amount,
-    status: ConstantJs.walletRequestedApprove,
-    updated_at: moment.utc().valueOf(),
-  };
-  if (
-    respUpload.files &&
-    respUpload.files.image &&
-    respUpload.files.image[0].filename !== undefined &&
-    respUpload.files.image !== ""
-  ) {
-    WalletRequestData.image = respUpload.files.image[0].filename;
-  }
-  WalletRequest.findOneAndUpdate(
-    { _id: mongoose.Types.ObjectId(req.body._id) },
-    WalletRequestData,
-    async function (err, data) {
-      if (err) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          })
-        );
-      }
-      if (!data) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
-          })
-        );
-      }
-      if (data) {
-        const depositAmt = await WalletModel.getTotalDepositBalance(
-          WalletRequestData.user_id
-        );
-        const tds =
-          (WalletRequestData.amount - depositAmt) * ConstantJs.tdsDeduction;
-        const user_amount = WalletRequestData.amount - tds;
-        const winningsData = new Winnings({
-          user_id: WalletRequestData.user_id,
-          winning_amount: WalletRequestData.amount,
-          user_amount: user_amount,
-          transaction_id: CommonHelper.generateCustomId(),
-          transaction_note: ConstantJs.credit_winning_transaction_note,
-          user_amount: user_amount,
-          type: ConstantJs.credit,
-          tds: tds,
-          status: ConstantJs.activeStatus,
-          created_at: moment().valueOf(),
-        });
-        winningsData.save(async function (error, data) {
-          if (error) {
-            console.error("Error saving winnings data:", error);
-            return next(
-              UtilJs.generateNormalOutput({
-                status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
-              })
-            );
-          }
-          await User.updateOne(
-            { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-            { $inc: { total_earning: +Number(WalletRequestData.amount) } }
-          );
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.successStatus,
-              message: trans.lang("message.walletRequest.approve"),
-            })
-          );
-        });
-      }
-    }
-  );
 };
