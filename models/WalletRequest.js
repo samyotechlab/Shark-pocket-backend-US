@@ -9,8 +9,8 @@ const UploadHelper = require("../helpers/UploadHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const { default: axios } = require("axios");
-const { v4: uuidv4 } = require('uuid');
-const uuid = uuidv4();
+const { v4: uuidv4 } = require("uuid"); 
+
 
 module.exports.list = async function (req, res, next) {
   let page =
@@ -209,7 +209,8 @@ module.exports.approve = async function (req, res, next) {
 
   try {
     // 🔹 **Generate Unique Idempotency Key (Max 36 chars)**
-    const idempotencyKey = uuid.replace(/-/g, "").substring(0, 35);
+    const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
+    console.log("idempotencyKey-->",idempotencyKey)
         // 🔹 **Prepare Razorpay Payout Payload**
     const payoutPayload = {
       account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
