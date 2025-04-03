@@ -36,79 +36,72 @@ module.exports.store = async function (req, res, next) {
   }
 
   try {
-    // 🔹 **Find Bank Details Matching `user_id` & `account_no`**
     const bankDetails = await BankAccount2.findOne({
       user_id: mongoose.Types.ObjectId(data.user_id),
-      account_no: data.account_number, // Ensure the provided account_no matches the user's stored account
+      account_no: data.account_number,
     });
 
-    if (!bankDetails) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Bank details not found or do not match the user.",
-        })
-      );
-    }
+    // if (!bankDetails) {
+    //   return next(
+    //     UtilJs.generateNormalOutput({
+    //       status: ConstantJs.failStatus,
+    //       message: "Bank details not found or do not match the user.",
+    //     })
+    //   );
+    // }
 
-    // const { account_no, ifsc_code, bank_name } = bankDetails;
+    // if (!data.contact_id) {
+    //   return next(
+    //     UtilJs.generateNormalOutput({
+    //       status: ConstantJs.failStatus,
+    //       message: "Missing required `contact_id` for Razorpay.",
+    //     })
+    //   );
+    // }
 
-    // 🔹 **Ensure `contact_id` is provided**
-    if (!data.contact_id) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Missing required `contact_id` for Razorpay.",
-        })
-      );
-    }
+    // const razorpayHeaders = {
+    //   "Content-Type": "application/json",
+    //   Authorization: `Basic ${Buffer.from(
+    //     `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+    //   ).toString("base64")}`,
+    // };
+    // const razorpayPayload = {
+    //   contact_id: data?.contact_id,
+    //   account_type: "bank_account",
+    //   bank_account: {
+    //     name: data?.name,
+    //     ifsc: data?.ifsc,
+    //     account_number: data?.account_number,
+    //   },
+    // };
 
-    // 🔹 **Call Razorpay API to Create Fund Account**
-    const razorpayHeaders = {
-      "Content-Type": "application/json",
-      Authorization: `Basic ${Buffer.from(
-        `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
-      ).toString("base64")}`,
-    };
-    const razorpayPayload = {
-      contact_id: data?.contact_id,
-      account_type: "bank_account",
-      bank_account: {
-        name: data?.name,
-        ifsc: data?.ifsc,
-        account_number: data?.account_number,
-      },
-    };
+    // const razorpayResponse = await axios.post(
+    //   ConstantJs.razorpay_create_fund_account_url,
+    //   razorpayPayload,
+    //   { headers: razorpayHeaders }
+    // );
+    // console.log("razorpayResponse-->", razorpayResponse?.data);
+    // await BankAccount2.updateOne(
+    //   {
+    //     user_id: mongoose.Types.ObjectId(data.user_id),
+    //     account_no: data.account_number,
+    //   },
+    //   {
+    //     $set: {
+    //       razorpay_fund_data: razorpayResponse.data,
+    //       updated_at: moment.utc().valueOf(),
+    //     },
+    //   }
+    // );
 
-    const razorpayResponse = await axios.post(
-      ConstantJs.razorpay_create_fund_account_url,
-      razorpayPayload,
-      { headers: razorpayHeaders }
-    );
-    console.log("razorpayResponse-->", razorpayResponse?.data);
-    await BankAccount2.updateOne(
-      {
-        user_id: mongoose.Types.ObjectId(data.user_id),
-        account_no: data.account_number,
-      },
-      {
-        $set: {
-          razorpay_fund_data: razorpayResponse.data,
-          updated_at: moment.utc().valueOf(),
-        },
-      }
-    );
-
-    // 🔹 **Proceed with Wallet Request Handling**
     const WalletRequestData = new WalletRequest({
       user_id: data.user_id,
       amount: data.amount,
-      paying_amount: 0,
+      paying_amount: data.pay_amount,
       status: ConstantJs.walletRequestedPending,
       bank_id:bankDetails?._id,
       created_at: moment.utc().valueOf(),
     });
-   console.log("WalletRequestData-->",WalletRequestData)
     const user = await this.getById(data.user_id);
 
     if (user) {
@@ -167,15 +160,10 @@ module.exports.store = async function (req, res, next) {
       );
     }
   } catch (razorpayError) {
-    console.error(
-      "Razorpay Fund Account API failed:",
-      razorpayError.response?.data || razorpayError.message
-    );
-
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: "Razorpay fund account creation failed.",
+        message: trans.lang("message.walletRequest.reject"),
       })
     );
   }
@@ -212,6 +200,7 @@ module.exports.list = async function (req, res, next) {
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
+        console.log("paying",data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {

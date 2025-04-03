@@ -10,10 +10,10 @@ const BankAccountSchema2 = mongoose.Schema({
     type: mongoose.Schema.Types.Mixed,
     required: true,
   },
-  razorpay_fund_data: {
-    type: mongoose.Schema.Types.Mixed,
-    required: false,
-  },
+  // razorpay_fund_data: {
+  //   type: mongoose.Schema.Types.Mixed,
+  //   required: false,
+  // },
   account_no : {type:Number,required:false},
   ifsc_code :{type:String,required:false},
   status: { type: String, required: false, default: "pending"},

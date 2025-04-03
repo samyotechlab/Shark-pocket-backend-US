@@ -112,57 +112,57 @@ module.exports.store = async function (req, res, next) {
       { _id: mongoose.Types.ObjectId(user_id) },
       updatedUser
     );
-    if (userUpdateResult) {
-      try {
-        const razorpayHeaders = {
-          "Content-Type": "application/json",
-          Authorization: `Basic ${Buffer.from(
-            `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
-          ).toString("base64")}`,
-        };
+    // if (userUpdateResult) {
+    //   try {
+    //     const razorpayHeaders = {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Basic ${Buffer.from(
+    //         `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+    //       ).toString("base64")}`,
+    //     };
   
-        const razorpayPayload = {
-          name,
-          // email: `${user_id}@example.com`, // Assuming email is required
-          contact: mobileNumber,
-          type: "customer",
-          reference_id: `User_${user_id}`,
-          notes: {
-            notes_key_1: "Gamer ID",
-            notes_key_2: "Gamer contact id creation ",
-          },
-        };
+    //     const razorpayPayload = {
+    //       name,
+    //       // email: `${user_id}@example.com`, // Assuming email is required
+    //       contact: mobileNumber,
+    //       type: "customer",
+    //       reference_id: `User_${user_id}`,
+    //       notes: {
+    //         notes_key_1: "Gamer ID",
+    //         notes_key_2: "Gamer contact id creation ",
+    //       },
+    //     };
   
-        const razorpayResponse = await axios.post(
-          ConstantJs.razorpay_create_contact_url,
-          razorpayPayload,
-          { headers: razorpayHeaders }
-        );
+    //     const razorpayResponse = await axios.post(
+    //       ConstantJs.razorpay_create_contact_url,
+    //       razorpayPayload,
+    //       { headers: razorpayHeaders }
+    //     );
   
-        await User.findOneAndUpdate(
-          { _id: mongoose.Types.ObjectId(user_id) },
-          {
-            razorpay_contact_data: razorpayResponse.data,
-            razorpay_contact_id: razorpayResponse.data.id,
-          }
-        );
-      } catch (razorpayError) {
-        console.error(
-          "Razorpay API failed, but continuing:",
-          razorpayError.message
-        );
-      }
+    //     await User.findOneAndUpdate(
+    //       { _id: mongoose.Types.ObjectId(user_id) },
+    //       {
+    //         razorpay_contact_data: razorpayResponse.data,
+    //         razorpay_contact_id: razorpayResponse.data.id,
+    //       }
+    //     );
+    //   } catch (razorpayError) {
+    //     console.error(
+    //       "Razorpay API failed, but continuing:",
+    //       razorpayError.message
+    //     );
+    //   }
 
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Bank verified successfully",
-        })
-      );
-    } else {
-      console.log("bank update failed");
-      throw new Error("Bank update failed");
-    }
+    //   return next(
+    //     UtilJs.generateNormalOutput({
+    //       status: ConstantJs.successStatus,
+    //       message: "Bank verified successfully",
+    //     })
+    //   );
+    // } else {
+    //   console.log("bank update failed");
+    //   throw new Error("Bank update failed");
+    // }
   } catch (error) {
     console.log("error", error);
     return next(

@@ -42,11 +42,11 @@ const UserSchema = mongoose.Schema({
     },
   ],
   tds_deducted: { type: Number, required: false, default: 0 },
-  razorpay_contact_data: {
-    type: mongoose.Schema.Types.Mixed,
-    required: false,
-  },
-  razorpay_contact_id: { type: String, required: false, default: "" },
+  // razorpay_contact_data: {
+  //   type: mongoose.Schema.Types.Mixed,
+  //   required: false,
+  // },
+  // razorpay_contact_id: { type: String, required: false, default: "" },
   wallet: { type: Number, required: false, default: "" },
   bonus_wallet: { type: Number, required: false, default: 0 },
   address: { type: String, trim: true, required: false },

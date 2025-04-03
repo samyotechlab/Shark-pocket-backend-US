@@ -26,6 +26,7 @@ module.exports.list = async function (req, res, next) {
     user_name: "$_user.name",
     user_mobile: "$_user.mobile",
     amount: "$amount",
+    paying_amount:"$paying_amount",
     status: "$status",
     created_at: "$created_at",
     account_number: "$_bankAccount.account_no", 
@@ -59,6 +60,7 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
+      console.log("data",data)
       if (err) {
         return next(
           UtilJs.generateNormalOutput({
@@ -111,6 +113,7 @@ module.exports.getById = function (_id, next) {
     user_name: "$_user.name",
     user_total_balance: "$_user.total_balance",
     amount: "$amount",
+    paying_amount:"$paying_amount",
     created_at: "$created_at",
   };
   WalletRequest.aggregate(
@@ -207,7 +210,7 @@ module.exports.approve = async function (req, res, next) {
 
     const payoutPayload = {
       account_number : process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
-       amount: rowData.amount * 100,
+       amount: rowData.paying_amount * 100,
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
