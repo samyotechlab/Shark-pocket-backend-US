@@ -52,6 +52,7 @@ module.exports.store = async function (req, res, next) {
       data: { bank_account, ifsc, name },
     };
     const response = await axios(options);
+    console.log("response====>", response);
     const userBankData = response.data;
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
     const nameOnPan = panDetails?.row_data?.registered_name 
@@ -87,6 +88,7 @@ module.exports.store = async function (req, res, next) {
         updatedUser
       );
       return next(
+         console.log("bank account name mismatch"),
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
           message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
@@ -112,6 +114,7 @@ module.exports.store = async function (req, res, next) {
       { _id: mongoose.Types.ObjectId(user_id) },
       updatedUser
     );
+    console.log("userUpdateResult", userUpdateResult);
     // if (userUpdateResult) {
     //   try {
     //     const razorpayHeaders = {
