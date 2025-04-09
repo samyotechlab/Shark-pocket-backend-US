@@ -10,12 +10,12 @@ const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 const PanDetails = require("../schemas/PanDetails.js");
 
 function normalizeName(name) {
-  console.log("name",name)
+  console.log("name", name)
   return name?.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "")?.trim();
 }
 module.exports.store = async function (req, res, next) {
   let verification = req?.body?.verificationData;
-  const { bank_account, ifsc, name, user_id,mobileNumber } = verification;
+  const { bank_account, ifsc, name, user_id, mobileNumber } = verification;
   try {
     const existingBankAccount = await BankAccount2.findOne({
       account_no: bank_account,
@@ -56,9 +56,9 @@ module.exports.store = async function (req, res, next) {
 
     const userBankData = response.data;
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
-    const nameOnPan = panDetails?.row_data?.registered_name && panDetails?.row_data?.registered_name!==null
-    ? normalizeName(panDetails?.row_data?.registered_name) 
-    : normalizeName(panDetails?.row_data?.name_provided);  
+    const nameOnPan = panDetails?.row_data?.registered_name && panDetails?.row_data?.registered_name !== null
+      ? normalizeName(panDetails?.row_data?.registered_name)
+      : normalizeName(panDetails?.row_data?.name_provided);
 
     let bankDataStatus = "approved";
     let isAccountVerified = 1;
@@ -90,7 +90,7 @@ module.exports.store = async function (req, res, next) {
         updatedUser
       );
       return next(
-         console.log("bank account name mismatch"),
+        console.log("bank account name mismatch"),
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
           message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
@@ -118,6 +118,12 @@ module.exports.store = async function (req, res, next) {
       updatedUser
     );
     console.log("userUpdateResult", userUpdateResult);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Bank verified successfully",
+      })
+    );
     // if (userUpdateResult) {
     //   try {
     //     const razorpayHeaders = {
@@ -126,7 +132,7 @@ module.exports.store = async function (req, res, next) {
     //         `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
     //       ).toString("base64")}`,
     //     };
-  
+
     //     const razorpayPayload = {
     //       name,
     //       // email: `${user_id}@example.com`, // Assuming email is required
@@ -138,13 +144,13 @@ module.exports.store = async function (req, res, next) {
     //         notes_key_2: "Gamer contact id creation ",
     //       },
     //     };
-  
+
     //     const razorpayResponse = await axios.post(
     //       ConstantJs.razorpay_create_contact_url,
     //       razorpayPayload,
     //       { headers: razorpayHeaders }
     //     );
-  
+
     //     await User.findOneAndUpdate(
     //       { _id: mongoose.Types.ObjectId(user_id) },
     //       {
