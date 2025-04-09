@@ -283,7 +283,6 @@ module.exports.delete = async function (req, res, next) {
   const { user_id, account_no } = req.body;
 
   try {
-    // Find the bank account to be deleted
     const bankAccount = await BankAccount2.findOne({ user_id, account_no });
     if (!bankAccount) {
       return next(
@@ -293,6 +292,7 @@ module.exports.delete = async function (req, res, next) {
         })
       );
     }
+
     const deletedBankAccount = new DeletedBankAccount({
       user_id: bankAccount?.user_id,
       account_no: bankAccount?.account_no,
@@ -304,6 +304,17 @@ module.exports.delete = async function (req, res, next) {
     await deletedBankAccount.save();
 
     await BankAccount2.deleteOne({ _id: bankAccount?._id });
+
+    const remainingAccounts = await BankAccount2.find({
+      user_id,
+      status: "approved", 
+    });
+
+    const isAccountVerified = remainingAccounts?.length > 0 ? 1 : 0;
+    await User.updateOne(
+      { _id: mongoose.Types.ObjectId(user_id) },
+      { $set: { is_account_verified: isAccountVerified } }
+    );
 
     return next(
       UtilJs.generateNormalOutput({
