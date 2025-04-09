@@ -11,7 +11,7 @@ const PanDetails = require("../schemas/PanDetails.js");
 
 function normalizeName(name) {
   console.log("name",name)
-  return name.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "").trim();
+  return name?.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "")?.trim();
 }
 module.exports.store = async function (req, res, next) {
   let verification = req?.body?.verificationData;
@@ -52,12 +52,14 @@ module.exports.store = async function (req, res, next) {
       data: { bank_account, ifsc, name },
     };
     const response = await axios(options);
-    console.log("response====>", response);
+    console.log("response====>", response.data);
+
     const userBankData = response.data;
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
-    const nameOnPan = panDetails?.row_data?.registered_name 
-    ? normalizeName(panDetails.row_data.registered_name) 
-    : normalizeName(panDetails.row_data.name_provided);    
+    const nameOnPan = panDetails?.row_data?.registered_name && panDetails?.row_data?.registered_name!==null
+    ? normalizeName(panDetails?.row_data?.registered_name) 
+    : normalizeName(panDetails?.row_data?.name_provided);  
+
     let bankDataStatus = "approved";
     let isAccountVerified = 1;
     const userBankAccounts = await BankAccount2.find({
@@ -96,6 +98,7 @@ module.exports.store = async function (req, res, next) {
         })
       );
     }
+
     const bankData = new BankAccount2({
       user_id,
       row_data: userBankData,
