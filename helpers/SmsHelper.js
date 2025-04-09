@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-module.exports.sendSms = async function (mobile_no, otp) {
+module.exports.sendSms = async function (mobile_no, otp,hash) {
 
     if (locals.isLive == 1) {
         const url = `https://www.fast2sms.com/dev/bulkV2`;
@@ -10,7 +10,7 @@ module.exports.sendSms = async function (mobile_no, otp) {
             route: 'dlt',
             sender_id: 'SHRKPT',
             message: '181715',
-            variables_values: `${otp}|L7ho4qxpKr6`,
+            variables_values: `${otp}|${hash}`,
             flash: 0,
             numbers: mobile_no
         };
