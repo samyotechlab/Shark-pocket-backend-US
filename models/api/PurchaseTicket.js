@@ -26,6 +26,34 @@ const Winnings = require("../schemas/Winnings.js");
 //     );
 // };
 
+// module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
+//   console.log("user_id", user_id);
+//   console.log("ticket_id", ticket_id);
+//   return new Promise(function (resolve, reject) {
+//     PurchaseTicket.aggregate(
+//       [
+//         {
+//           $match: {
+//             user_id: mongoose.Types.ObjectId(user_id),
+//             ticket_id: mongoose.Types.ObjectId(ticket_id),
+//           },
+//         },
+//         {
+//           $group: {
+//             _id: "$user_id",
+//             totalEntries: { $sum: "$entries" },
+//             // totalEntries:  "$entries" ,
+//           },
+//         },
+//       ],
+//       async function (err, data) {
+//         console.log("data", data);
+//         return resolve(data && data.length > 0 ? data[0].totalEntries : 0);
+//       }
+//     );
+//   });
+// };
+
 module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
   return new Promise(function (resolve, reject) {
     PurchaseTicket.aggregate(
@@ -37,18 +65,21 @@ module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
           },
         },
         {
-          $group: {
-            _id: "$user_id",
-            totalEntries: { $sum: "$entries" },
+          $project: {
+            _id: 0,
+            entries: 1,
           },
         },
       ],
       async function (err, data) {
-        return resolve(data && data.length > 0 ? data[0].totalEntries : 0);
+        if (err) return reject(err);
+        console.log("entries data", data);
+        return resolve(data && data.length > 0 ? data[0].entries : 0);
       }
     );
   });
 };
+
 
 module.exports.deleteTicketWhenEntriesZero = (user_id, ticket_id) => {
   PurchaseTicket.updateOne(

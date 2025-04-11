@@ -342,8 +342,6 @@ module.exports.historyListByUserId = async function (req, res, next) {
       end_date: moment(game.end_date).format("DD-MM-YYYY"),
     }));
 
-    console.log("Formatted Games:", formattedGames);
-
     return next({
       status: ConstantJs.successStatus,
       message: trans.lang("message.loaded_success"),

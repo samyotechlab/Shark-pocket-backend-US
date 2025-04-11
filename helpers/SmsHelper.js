@@ -16,7 +16,6 @@ module.exports.sendSms = async function (mobile_no, otp,hash) {
         };
         try {
             const response = await axios.get(url, { params });
-            console.log('API Response:', response.data);
             return response.data;
         } catch (error) {
             console.error('Error making API call:', error.response?.data || error.message);
