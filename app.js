@@ -6,7 +6,6 @@ const bcrypt = require("bcrypt")
 const dotenv = require('dotenv')
 dotenv.config();
 mongoose.Promise = global.Promise;
-
 const connectDB = async (DATABASE_URL) => {
   console.log("Connecting to the database",DATABASE_URL);
   try {
@@ -40,26 +39,20 @@ connectDB(process.env.DATABASE_URL)
 mongoose.set("useCreateIndex", true);
 mongoose.set("debug", false);
 mongoose.set("useFindAndModify", false);
-
 const admin = require("./routes/admin.js");
 app.use("/", admin);
-
 var api = require("./routes/api.js");
 app.use("/api", api);
-
 const phonePay = require("./routes/phonePay.js");
 const User = require("./models/schemas/User.js");
 const { updateRanksForAllGames } = require("./models/api/FinalScore.js");
-
 app.use("/phonePay", phonePay);
-
 app.set("view engine", "ejs");
-
-app.listen(process.env.PORT, function (err) {
+const PORT = process.env.PORT || 8080
+app.listen(PORT,'0.0.0.0', function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
 });
-
 // app.listen(process.env.PORT,"192.168.29.57", function (err) {
 //   console.log(`Server running at ${process.env.BASE_URL}`);
 //   console.log("listening on *:" + process.env.PORT);
