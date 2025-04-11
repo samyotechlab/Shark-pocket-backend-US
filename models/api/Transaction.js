@@ -128,6 +128,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             },
           })
           .then(async function (response) {
+            console.log("response", response.data);
             if (response.data.data.state == "COMPLETED") {
               const transactionData =
                 await module.exports.getDataByMerchantTransactioId(
@@ -160,6 +161,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
                 })
               );
             } else {
+              console.log("response=====>",response)
               return next(
                 UtilJs.generateNormalOutput({
                   status: ConstantJs.failStatus,
@@ -169,6 +171,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             }
           })
           .catch(async function (error) {
+            console.log("error=====>",error)
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
