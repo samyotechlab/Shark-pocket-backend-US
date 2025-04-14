@@ -72,3 +72,13 @@ module.exports.sendOtp = function (data) {
   validation.setAttributeNames(trans.validationFieldLang());
   return validation;
 };
+
+module.exports.login = function (data) {
+  let rules = {
+    phoneNumber: "required|numeric|digits:10",
+    mobilHash:"required",
+  };
+  let validation = new Validator(data, rules, trans.validationLang());
+  validation.setAttributeNames(trans.validationFieldLang());
+  return validation;
+};

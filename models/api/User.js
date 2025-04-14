@@ -327,7 +327,17 @@ module.exports.signUp = async function (req, res, next) {
     );
   }
 };
+
 module.exports.loginByPhoneNumber = async function (req, res, next) {
+  const isValid = UserValidator.login(req.body);
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+
   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
   const hash = req.body.mobilHash;
   if (!isExistsUser) {
