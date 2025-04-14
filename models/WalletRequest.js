@@ -60,7 +60,6 @@ module.exports.list = async function (req, res, next) {
       { $project: project },
     ],
     async function (err, data) {
-      console.log("data",data)
       if (err) {
         return next(
           UtilJs.generateNormalOutput({
@@ -210,7 +209,7 @@ module.exports.approve = async function (req, res, next) {
 
     const payoutPayload = {
       account_number : process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
-       amount: rowData.paying_amount * 100,
+       amount: parseInt(rowData.paying_amount) * 100,
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
