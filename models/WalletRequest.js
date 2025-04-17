@@ -217,8 +217,8 @@ module.exports.approve = async function (req, res, next) {
           account_type: "bank_account",
           bank_account: {
               name: rowData.user_name,
-              ifsc: rowData.ifsc || 'BARB0MGRIND',
-              account_number: rowData.account_number || '42710100004805'
+              ifsc: rowData.ifsc ,
+              account_number: rowData.account_number 
           },
           contact: {
               name: rowData.user_name,
