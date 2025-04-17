@@ -557,8 +557,6 @@ module.exports.imageUpdate = async function (req, res, next) {
     const _body = respUpload.body;
     const user_data = {
       user_id: _body.user_id,
-      mobile: _body.mobile || 0,
-      email: _body.email || 0,
       updated_at: moment.utc().valueOf(),
     };
     if (

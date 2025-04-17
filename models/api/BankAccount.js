@@ -9,182 +9,6 @@ const BankAccount2 = require("../schemas/BankAccount2.js");
 const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 const PanDetails = require("../schemas/PanDetails.js");
 
-// function normalizeName(name) {
-//   console.log("name", name)
-//   return name?.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "")?.trim();
-// }
-// module.exports.store = async function (req, res, next) {
-//   let verification = req?.body?.verificationData;
-//   const { bank_account, ifsc, name, user_id, mobileNumber } = verification;
-//   try {
-//     const existingBankAccount = await BankAccount2.findOne({
-//       account_no: bank_account,
-//     });
-//     if (existingBankAccount) {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.errorStatus,
-//           message: "Bank account already exists",
-//         })
-//       );
-//     }
-//     // Fetch PAN details
-//     const panDetails = await PanDetails.findOne({
-//       user_id: mongoose.Types.ObjectId(user_id),
-//     });
-//     console.log("panDetails", panDetails);
-//     if (!panDetails) {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.errorStatus,
-//           message: "PAN details not found",
-//         })
-//       );
-//     }
-//     const options = {
-//       method: "POST",
-//       url: ConstantJs.verify_Account_url,
-//       headers: {
-//         "x-client-id": ConstantJs.x_client_id,
-//         "x-client-secret": ConstantJs.x_client_secret,
-//         "Content-Type": "application/json",
-//       },
-//       data: { bank_account, ifsc, name },
-//     };
-//     const response = await axios(options);
-//     console.log("response====>", response.data);
-
-//     const userBankData = response.data;
-//     const nameAtBank = normalizeName(userBankData?.name_at_bank);
-//     const nameOnPan = panDetails?.row_data?.registered_name && panDetails?.row_data?.registered_name !== null
-//       ? normalizeName(panDetails?.row_data?.registered_name)
-//       : normalizeName(panDetails?.row_data?.name_provided);
-
-//     let bankDataStatus = "approved";
-//     let isAccountVerified = 1;
-//     const userBankAccounts = await BankAccount2.find({
-//       user_id: mongoose.Types.ObjectId(user_id),
-//     });
-//     const isFirstBankAccount = userBankAccounts.length === 0;
-//     if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
-//       bankDataStatus = "provide reason";
-//       if (isFirstBankAccount) {
-//         isAccountVerified = 0;
-//       }
-//       const bankData = new BankAccount2({
-//         user_id: user_id,
-//         row_data: userBankData,
-//         account_no: bank_account,
-//         ifsc_code: ifsc,
-//         bank_name: userBankData.bank_name,
-//         status: bankDataStatus,
-//         created_at: moment.utc().valueOf(),
-//         updated_at: moment.utc().valueOf(),
-//       });
-//       await bankData.save();
-//       const updatedUser = {
-//         is_account_verified: isAccountVerified,
-//       };
-//       await User.findOneAndUpdate(
-//         { _id: mongoose.Types.ObjectId(user_id) },
-//         updatedUser
-//       );
-//       return next(
-//         console.log("bank account name mismatch"),
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.failStatus,
-//           message: `Bank account name (${nameAtBank}) and PAN details name (${nameOnPan}) do not match`,
-//           data: bankData,
-//         })
-//       );
-//     }
-
-//     const bankData = new BankAccount2({
-//       user_id,
-//       row_data: userBankData,
-//       account_no: bank_account,
-//       ifsc_code: ifsc,
-//       bank_name: userBankData.bank_name,
-//       status: bankDataStatus,
-//       created_at: moment.utc().valueOf(),
-//       updated_at: moment.utc().valueOf(),
-//     });
-//     await bankData.save();
-//     const updatedUser = {
-//       is_account_verified: isAccountVerified,
-//     };
-//     const userUpdateResult = await User.findOneAndUpdate(
-//       { _id: mongoose.Types.ObjectId(user_id) },
-//       updatedUser
-//     );
-//     console.log("userUpdateResult", userUpdateResult);
-//     return next(
-//       UtilJs.generateNormalOutput({
-//         status: ConstantJs.successStatus,
-//         message: "Bank verified successfully",
-//       })
-//     );
-//     // if (userUpdateResult) {
-//     //   try {
-//     //     const razorpayHeaders = {
-//     //       "Content-Type": "application/json",
-//     //       Authorization: `Basic ${Buffer.from(
-//     //         `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
-//     //       ).toString("base64")}`,
-//     //     };
-
-//     //     const razorpayPayload = {
-//     //       name,
-//     //       // email: `${user_id}@example.com`, // Assuming email is required
-//     //       contact: mobileNumber,
-//     //       type: "customer",
-//     //       reference_id: `User_${user_id}`,
-//     //       notes: {
-//     //         notes_key_1: "Gamer ID",
-//     //         notes_key_2: "Gamer contact id creation ",
-//     //       },
-//     //     };
-
-//     //     const razorpayResponse = await axios.post(
-//     //       ConstantJs.razorpay_create_contact_url,
-//     //       razorpayPayload,
-//     //       { headers: razorpayHeaders }
-//     //     );
-
-//     //     await User.findOneAndUpdate(
-//     //       { _id: mongoose.Types.ObjectId(user_id) },
-//     //       {
-//     //         razorpay_contact_data: razorpayResponse.data,
-//     //         razorpay_contact_id: razorpayResponse.data.id,
-//     //       }
-//     //     );
-//     //   } catch (razorpayError) {
-//     //     console.error(
-//     //       "Razorpay API failed, but continuing:",
-//     //       razorpayError.message
-//     //     );
-//     //   }
-
-//     //   return next(
-//     //     UtilJs.generateNormalOutput({
-//     //       status: ConstantJs.successStatus,
-//     //       message: "Bank verified successfully",
-//     //     })
-//     //   );
-//     // } else {
-//     //   console.log("bank update failed");
-//     //   throw new Error("Bank update failed");
-//     // }
-//   } catch (error) {
-//     console.log("error", error);
-//     return next(
-//       UtilJs.generateNormalOutput({
-//         status: ConstantJs.errorStatus,
-//         message: "message.something_went_wrong",
-//       })
-//     );
-//   }
-// };
 
 const normalizeName = (name) => {
   console.log("Raw name:", name);
@@ -214,7 +38,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    // Check if bank account already exists
     const existingBankAccount = await BankAccount2.findOne({ account_no: bank_account });
     if (existingBankAccount) {
       return next(
@@ -225,7 +48,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    // Fetch PAN details
     const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
     if (!panDetails) {
       return next(
@@ -236,7 +58,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    // Call 3rd party API to verify bank
     const verifyBankOptions = {
       method: "POST",
       url: ConstantJs.verify_Account_url,
@@ -260,7 +81,6 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    // Normalize and compare names
     const nameAtBank = normalizeName(userBankData?.name_at_bank);
     const nameOnPan = panDetails?.row_data?.registered_name
       ? normalizeName(panDetails?.row_data?.registered_name)
@@ -277,7 +97,6 @@ module.exports.store = async function (req, res, next) {
       if (isFirstBankAccount) isAccountVerified = 0;
     }
 
-    // Save Bank Account
     const bankData = new BankAccount2({
       user_id,
       row_data: userBankData,
@@ -289,11 +108,8 @@ module.exports.store = async function (req, res, next) {
       updated_at: moment.utc().valueOf(),
     });
 
-    // await bankData.save();
-
     bankData.save(async function (error, data) {
       if (error) {
-        console.log("erro======>", error);
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
@@ -301,7 +117,6 @@ module.exports.store = async function (req, res, next) {
           })
         );
       } else if (bankDataStatus === "provide reason"){
-        console.log('bank account name mismatch');
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
@@ -310,7 +125,6 @@ module.exports.store = async function (req, res, next) {
           })
         );
       }else {
-        console.log("Bank account saved successfully",data);
         await User.findOneAndUpdate(
           { _id: mongoose.Types.ObjectId(user_id) },
           { is_account_verified: isAccountVerified }
@@ -324,32 +138,46 @@ module.exports.store = async function (req, res, next) {
         );
       }
     });
+     // if (userUpdateResult) {
+    //   try {
+    //     const razorpayHeaders = {
+    //       "Content-Type": "application/json",
+    //       Authorization: `Basic ${Buffer.from(
+    //         `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+    //       ).toString("base64")}`,
+    //     };
 
-    // Update User verification status
-    // await User.findOneAndUpdate(
-    //   { _id: mongoose.Types.ObjectId(user_id) },
-    //   { is_account_verified: isAccountVerified }
-    // );
+    //     const razorpayPayload = {
+    //       name,
+    //       // email: `${user_id}@example.com`, // Assuming email is required
+    //       contact: mobileNumber,
+    //       type: "customer",
+    //       reference_id: `User_${user_id}`,
+    //       notes: {
+    //         notes_key_1: "Gamer ID",
+    //         notes_key_2: "Gamer contact id creation ",
+    //       },
+    //     };
 
-    // Handle Name mismatch case
-    // if (bankDataStatus === "provide reason") {
-    //   return next(
-    //     UtilJs.generateNormalOutput({
-    //       status: ConstantJs.failStatus,
-    //       message: `Bank account name (${nameAtBank}) and PAN name (${nameOnPan}) do not match`,
-    //       data: bankData,
-    //     })
-    //   );
-    // }
+    //     const razorpayResponse = await axios.post(
+    //       ConstantJs.razorpay_create_contact_url,
+    //       razorpayPayload,
+    //       { headers: razorpayHeaders }
+    //     );
 
-    // Success response
-    // return next(
-    //   UtilJs.generateNormalOutput({
-    //     status: ConstantJs.successStatus,
-    //     message: "Bank verified successfully",
-    //     data: bankData,
-    //   })
-    // );
+    //     await User.findOneAndUpdate(
+    //       { _id: mongoose.Types.ObjectId(user_id) },
+    //       {
+    //         razorpay_contact_data: razorpayResponse.data,
+    //         razorpay_contact_id: razorpayResponse.data.id,
+    //       }
+    //     );
+    //   } catch (razorpayError) {
+    //     console.error(
+    //       "Razorpay API failed, but continuing:",
+    //       razorpayError.message
+    //     );
+    //   }
   } catch (error) {
     console.error("Bank verification error:", error.message || error);
     return next(
