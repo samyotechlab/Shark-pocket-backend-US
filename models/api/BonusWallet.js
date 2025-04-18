@@ -6,6 +6,7 @@ const { status } = require('../Game.js');
 
 module.exports.GetBonusData = async function (req, res, next) {
   const id = req.body.user_id
+  console.log("_id", id)
   try {
     const project = {
       note: 1,
@@ -14,7 +15,7 @@ module.exports.GetBonusData = async function (req, res, next) {
       created_at: 1,
       updated_at: 1,
       type: 1,
-      transaction_id:1,
+      transaction_id: 1,
       status: 1,
     };
     Bonuswallet.aggregate(
@@ -22,7 +23,7 @@ module.exports.GetBonusData = async function (req, res, next) {
         {
           $match: {
             user_id: mongoose.Types.ObjectId(id),
-            status:1
+            status: 0
           },
         },
         { $sort: { created_at: -1 } },
@@ -30,7 +31,7 @@ module.exports.GetBonusData = async function (req, res, next) {
       ],
 
       async function (err, data) {
-        console.log("data", data);  
+        console.log("data", data);
         if (err) {
           console.error("Error:", err);
           return next(
@@ -44,22 +45,23 @@ module.exports.GetBonusData = async function (req, res, next) {
           await data.reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
-                row.request_raised = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                row.deposite_date = moment(row.updated_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                row.created_at = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
+                row.created_at = moment(row.created_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
 
+                row.deposite_date = moment(row.updated_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
+
+                row.request_raised = moment(row.created_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
                 resolve(row);
               });
             });
           },
             Promise.resolve(null)).then(function (arrayOfResults) {
-              return next({ status: 1, message: trans.lang('message.loaded_success'), data: data});
+              return next({ status: 1, message: trans.lang('message.loaded_success'), data: data });
             });
         } else {
           return next(

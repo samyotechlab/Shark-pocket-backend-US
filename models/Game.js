@@ -13,6 +13,12 @@ const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
 const NotificationModel = require("../models/Notification.js")
 const env = process.env;
+const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../helpers/S3Bucket.js");
+
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
 
 module.exports.getAllById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -42,6 +48,15 @@ module.exports.store = async function (req, res, next) {
   if (respUpload.error != undefined) {
     return res.json({ status: 0, message: "Something went wrong" });
   }
+
+    const params = {
+      Bucket: bucketName,
+      Key: `game_image/${respUpload.files.image[0].originalname}`,
+      Body: respUpload.files.image[0].buffer,
+      ContentType: respUpload.files.image[0].mimetype,
+    }
+    const command = new PutObjectCommand(params)
+    await s3.send(command)
 
   const _body = respUpload.body;
   const isValid = GameValidator.store(_body);
@@ -79,10 +94,8 @@ module.exports.store = async function (req, res, next) {
     questions: _body.questions,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
-  
+    image_name:respUpload.files.image[0].originalname
   });
-  gameData.image = respUpload.files?.image?.[0]?.filename || "";
-  gameData.image_name = respUpload.files?.image?.[0]?.originalname;
   gameData.save(function (error, data) {
     if (error) {
       return next(
@@ -236,6 +249,15 @@ module.exports.update = async function (req, res, next) {
 
   const _body = respUpload.body;
 
+  const params = {
+    Bucket: bucketName,
+    Key: `game_image/${respUpload.files.image[0].originalname}`,
+    Body: respUpload.files.image[0].buffer,
+    ContentType: respUpload.files.image[0].mimetype,
+  }
+  const command = new PutObjectCommand(params)
+  await s3.send(command)
+
   const isValid = GameValidator.update(_body);
   if (isValid.fails()) {
     return next({
@@ -255,9 +277,8 @@ module.exports.update = async function (req, res, next) {
     game_info: _body.game_info,
     frequency: _body.frequency,
     questions: _body.questions,
+    image_name:respUpload.files.image[0].originalname
   };
-  gameData.image = respUpload.files?.image?.[0]?.filename || "";
-  gameData.image_name = respUpload.files?.image?.[0]?.originalname;
   Game.findOneAndUpdate(
     { _id: mongoose.Types.ObjectId(_body._id) },
     gameData,
@@ -320,54 +341,60 @@ module.exports.endGame = async function (req, next) {
         { _id: id },
         { status: ConstantJs.endGame },
         async function (err, data) {
-           const winningsData = new Winnings({
-            user_id: topUserGameScore.user_id,
-            game_id: topUserGameScore.game_id,
-            winning_amount: gameData.winning_cost,
-            transaction_id: CommonHelper.generateCustomId(),
-            transaction_note: ConstantJs.credit_winning_transaction_note,
-            type: 1,
-            status: ConstantJs.activeStatus,
-            created_at: moment().valueOf(),
-          });
-          winningsData.save(async function (error, data) {
-            if (error) {
-              console.error("Error saving winnings data:", error);
-              return next(
-                UtilJs.generateNormalOutput({
-                  status: ConstantJs.failStatus,
-                  message: trans.lang("message.something_went_wrong"),
-                })
-              );
-            }
-            await User.updateOne(
-              { _id: mongoose.Types.ObjectId(topUserGameScore.user_id) },
-              {
-                $inc: { total_earning: +Number(gameData.winning_cost) },
-              }
-            );
-            next(
-              UtilJs.generateNormalOutput({
-                status: ConstantJs.successStatus,
-                message: trans.lang("message.winnings.success"),
-              })
-            );
-          });
-          const notificationReq = {
-            body: {
-              user_id: topUserGameScore.user_id,
-              title: "Congratulations!",
-              description: `You have won ${gameData.winning_cost} in the game.`,
-            },
-          };
-          await NotificationModel.store(notificationReq);
+          next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.successStatus,
+              message: "Game Ended Succesfully",
+            })
+          );
+        //    const winningsData = new Winnings({
+        //     user_id: topUserGameScore.user_id,
+        //     game_id: topUserGameScore.game_id,
+        //     winning_amount: gameData.winning_cost,
+        //     transaction_id: CommonHelper.generateCustomId(),
+        //     transaction_note: ConstantJs.credit_winning_transaction_note,
+        //     type: 1,
+        //     status: ConstantJs.activeStatus,
+        //     created_at: moment().valueOf(),
+        //   });
+        //   winningsData.save(async function (error, data) {
+        //     if (error) {
+        //       console.error("Error saving winnings data:", error);
+        //       return next(
+        //         UtilJs.generateNormalOutput({
+        //           status: ConstantJs.failStatus,
+        //           message: trans.lang("message.something_went_wrong"),
+        //         })
+        //       );
+        //     }
+        //     await User.updateOne(
+        //       { _id: mongoose.Types.ObjectId(topUserGameScore.user_id) },
+        //       {
+        //         $inc: { total_earning: +Number(gameData.winning_cost) },
+        //       }
+        //     );
+        //     next(
+        //       UtilJs.generateNormalOutput({
+        //         status: ConstantJs.successStatus,
+        //         message: trans.lang("message.winnings.success"),
+        //       })
+        //     );
+        //   });
+        //   const notificationReq = {
+        //     body: {
+        //       user_id: topUserGameScore.user_id,
+        //       title: "Congratulations!",
+        //       description: `You have won ${gameData.winning_cost} in the game.`,
+        //     },
+        //   };
+        //   await NotificationModel.store(notificationReq);
         }
       );
     } else {
       next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.winnings.no_played"),
+          message: "Something Went Wrong",
         })
       );
     }

@@ -55,13 +55,14 @@ module.exports.list = async function (req, res, next) {
             .reduce(function (promiesRes, row, index) {
               return promiesRes.then(function (data_d) {
                 return new Promise(async function (resolve, reject) {
-                  row.created_at = moment(row.created_at).format(
-                    "DD-MM-YYYY hh:mm:ss"
-                  );
+                  row.created_at = moment(row.created_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
                   if (row.game_id) {
                     const gameDetails = await Game.getAllById(row.game_id);
                     // row.gameTitle = gameDetails.title;
                   }
+                  console.log("row==>",row)
                   resolve(row);
                 });
               });

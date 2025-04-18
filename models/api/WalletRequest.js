@@ -182,6 +182,7 @@ module.exports.list = async function (req, res, next) {
     _id: "$_id",
     user_id: "$user_id",
     amount: "$amount",
+    paying_amount:"$paying_amount",
     status: "$status",
     created_at: "$created_at",
   };
@@ -212,7 +213,6 @@ module.exports.list = async function (req, res, next) {
                 row.updated_at = moment(row.updated_at)
                   .tz('Asia/Kolkata')
                   .format("DD-MM-YYYY hh:mm:ss A");
-                  console.log("row=======>",row)
                 resolve(row);
               });
             });

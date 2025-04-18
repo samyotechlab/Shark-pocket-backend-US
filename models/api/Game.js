@@ -76,7 +76,6 @@ module.exports.gameList = async function (req, res, next) {
 
 module.exports.list = async function (req, res, next) {
   try {
-
     var game_s_data = {
       status: { $nin: [2] },
     };
@@ -87,7 +86,7 @@ module.exports.list = async function (req, res, next) {
       start_date: "$start_date",
       winning_cost: "$winning_cost",
       enroll_cost: "$enroll_cost",
-      image: "$image",
+      image: "$image_name",
       end_date: "$end_date",
       status: "$status",
       winning_price: '$winning_price',
@@ -120,13 +119,14 @@ module.exports.list = async function (req, res, next) {
       _id: "$_id",
       game_id: "$game_id",
       game_title: "$game.title",
-      game_image: "$game.image",
+      game_image: "$game.image_name",
       game_winning_cost: "$game.winning_cost",
       game_winning_price: "$game.winning_price",
       game_description: "$game.description",
       game_start_date: "$game.start_date",
       game_end_date: "$game.end_date",
       gameColor: "$game.gameColor",
+      game_info: '$game.game_info',
       frequency: "$game.frequency",
     };
     let ticketData = await PurchaseTicket.aggregate([
@@ -179,8 +179,18 @@ module.exports.list = async function (req, res, next) {
     if (gameData.length > 0) {
       await Promise.all(
         gameData.map(async (row) => {
+          console.log("row=====>",row)
           if (row.image && row.image.length > 0) {
-            row.image[0] = await userHelper.gameImage(row.image[0]);
+            console.log("row.image",row.image)
+            const imageName = row.image;
+            const getObjectParams = {
+              Bucket: bucketName,
+              Key: `game_image/${imageName}`,
+            };
+            const command = new GetObjectCommand(getObjectParams);
+            console.log("command",command)
+            row.imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+            console.log("imageUrl",row.imageUrl)
           }
           row.start_date = moment(row.start_date).format("DD-MM-YYYY");
           row.end_date = moment(row.end_date).format("DD-MM-YYYY");
@@ -314,7 +324,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     try {
       userId = mongoose.Types.ObjectId(req.body.user_id);
     } catch (err) {
-      return next({data:[], status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
+      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
     }
 
     let finalScoreGames = await FinalScore.find(
@@ -323,7 +333,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     );
 
     if (!finalScoreGames.length) {
-      return next({ data:[],status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
+      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
     }
 
     let gameIdsInFinalScore = finalScoreGames.map((fs) => fs.game_id);
@@ -334,7 +344,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     });
 
     if (!gamesInFinalScore.length) {
-      return next({ data:[],status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
+      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
     }
     let formattedGames = gamesInFinalScore.map((game) => ({
       ...game.toObject(),
@@ -351,7 +361,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
 
   } catch (error) {
     console.error("Error in historyListByUserId:", error);
-    return next({ data:[],status: 0, message: trans.lang("message.something_went_wrong") });
+    return next({ data: [], status: 0, message: trans.lang("message.something_went_wrong") });
   }
 };
 
