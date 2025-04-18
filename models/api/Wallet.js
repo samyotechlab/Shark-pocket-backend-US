@@ -253,7 +253,6 @@ module.exports.list = async function (req, res, next) {
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
-              console.log("row===>",row)
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at).format(
                   "DD-MM-YYYY hh:mm:ss"
@@ -261,6 +260,7 @@ module.exports.list = async function (req, res, next) {
                 row.updated_at = moment(row.updated_at).format(
                   "DD-MM-YYYY hh:mm:ss"
                 );
+                console.log("row======>",row)
                 resolve(row);
               });
             });
