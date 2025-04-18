@@ -261,8 +261,6 @@ module.exports.list = async function (req, res, next) {
                 row.updated_at = moment(row.updated_at)
                   .tz('Asia/Kolkata')
                   .format("DD-MM-YYYY hh:mm:ss A");
-            
-                console.log("row======>", row);
                 resolve(row);
               });
             });
