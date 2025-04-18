@@ -5,6 +5,8 @@ const WalletValidator = require("./validators/WalletValidator.js");
 const CommonHelper = require("../helpers/CommonHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
+const Transaction = require("./schemas/Transaction.js");
+const BonusWallet = require("./schemas/BonusWallet.js");
 
 module.exports.getById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -119,6 +121,48 @@ module.exports.list = async function (req, res, next) {
   );
 };
 
+// module.exports.addUserBalance = async function (req, res, next) {
+
+//   const isValid = WalletValidator.addUserBalance(req.body);
+//   if (isValid.fails()) {
+//     return next({
+//       status: 2,
+//       message: CommonHelper.errorsValidate(isValid.errors.errors),
+//     });
+//   }
+//   const balanceData = new Wallet({
+//     transaction_id: CommonHelper.generateCustomId(),
+//     user_id: req.body.user_id,
+//     transaction_amount: req.body.transaction_amount,
+//     transaction_note: ConstantJs.credit_transaction_note,
+//     type: 1, // 1 credit
+//     status: ConstantJs.successStatus,
+//     created_at: moment.utc().valueOf(),
+//     updated_at: moment.utc().valueOf(),
+//   });
+//   balanceData.save(async function (error, data) {
+//     if (error) {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: trans.lang("message.something_went_wrong"),
+//         })
+//       );
+//     } else {
+//       await User.updateOne(
+//         { _id: mongoose.Types.ObjectId(req.body.user_id) },
+//         { $inc: { total_balance: +Number(req.body.transaction_amount) } }
+//       );
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.successStatus,
+//           message: trans.lang("message.wallet.credit"),
+//         })
+//       );
+//     }
+//   });
+// };
+
 module.exports.addUserBalance = async function (req, res, next) {
   const isValid = WalletValidator.addUserBalance(req.body);
   if (isValid.fails()) {
@@ -127,37 +171,111 @@ module.exports.addUserBalance = async function (req, res, next) {
       message: CommonHelper.errorsValidate(isValid.errors.errors),
     });
   }
-  const balanceData = new Wallet({
-    transaction_id: CommonHelper.generateCustomId(),
-    user_id: req.body.user_id,
-    transaction_amount: req.body.transaction_amount,
-    transaction_note: ConstantJs.credit_transaction_note,
-    type: 1, // 1 credit
-    status: ConstantJs.successStatus,
-    created_at: moment.utc().valueOf(),
-    updated_at: moment.utc().valueOf(),
-  });
-  balanceData.save(async function (error, data) {
-    if (error) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
-        })
-      );
-    } else {
-      await User.updateOne(
-        { _id: mongoose.Types.ObjectId(req.body.user_id) },
-        { $inc: { total_balance: +Number(req.body.transaction_amount) } }
-      );
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: trans.lang("message.wallet.credit"),
-        })
-      );
-    }
-  });
+
+  try {
+    const transaction_amount = req.body.transaction_amount;
+    const actual_amt = (transaction_amount * 100) / 128;
+    const gst_amt = transaction_amount - actual_amt;
+    const transactionId = CommonHelper.generateCustomId();
+
+    // Create a new Wallet entry
+    const balanceData = new Wallet({
+      transaction_id: transactionId,
+      user_id: req.body.user_id,
+      transaction_amount: transaction_amount,
+      actual_amount: actual_amt,
+      gst_amount: gst_amt,
+      transaction_note: ConstantJs.credit_transaction_note,
+      type: 1, // 1 for credit
+      status: ConstantJs.successStatus,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+
+    const bonus_wallet = BonusWallet({
+      user_id: req.body.user_id,
+      transaction_id: transactionId,
+      actual_amount: actual_amt,
+      gst_amount: gst_amt,
+      status: ConstantJs.successStatus,
+      type: ConstantJs.credit,
+      note: ConstantJs.credit_bonus_transaction_note,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+    await bonus_wallet.save(function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+    });
+
+    const ticketData = new Transaction({
+      transaction_id: transactionId,
+      merchant_transaction_id: transactionId,
+      user_id: req.body.user_id,
+      transaction_amount: transaction_amount,
+      actual_amount: actual_amt,
+      gst_amount: gst_amt,
+      transaction_note: ConstantJs.credit_transaction_note,
+      status: ConstantJs.transactionPending,
+      base64: "",
+      checksum: "",
+      environment_type: "Production",
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+    });
+
+    await ticketData.save(function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      }
+    });
+    await balanceData.save(async function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+          })
+        );
+      } else {
+        // Update the user's total balance
+        await User.updateOne(
+          { _id: mongoose.Types.ObjectId(req.body.user_id) },
+          { $inc: { total_balance: +Number(actual_amt) } }
+        );
+
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.wallet.credit"),
+            transaction_id: data.transaction_id,
+            actual_amount: data.actual_amount,
+            gst: data.gst_amount,
+            transaction_amount: data.transaction_amount,
+          })
+        );
+      }
+    });
+  } catch (error) {
+    console.error("Error in addUserBalance:", error.message);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: trans.lang("message.something_went_wrong"),
+      })
+    );
+  }
 };
 
 module.exports.getTotalDepositBalance = async function (userId) {
