@@ -265,6 +265,7 @@ module.exports.list = async function (req, res, next) {
             });
           }, Promise.resolve(null))
           .then(function (arrayOfResults) {
+            console.log("arrayOfResults",arrayOfResults)
             return next({
               status: 1,
               message: trans.lang("message.loaded_success"),
