@@ -15,7 +15,6 @@ const UserWinningExpectationSchema = new Schema({
   },
   userExpectations: {
     type: String,
-    required: true,
     default: "",
   },
   created_at: { type: Number, required: true },
