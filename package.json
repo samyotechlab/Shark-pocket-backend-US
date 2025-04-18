@@ -33,7 +33,7 @@
     "jsonwebtoken": "^8.5.1",
     "mailgun-js": "^0.22.0",
     "moment": "^2.29.4",
-    "moment-timezone": "^0.5.32",
+    "moment-timezone": "^0.5.48",
     "mongodb": "^3.6.3",
     "mongoose": "^5.13.14",
     "mongoose-delete": "^0.5.3",

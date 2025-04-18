@@ -10,7 +10,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 var axios = require("axios");
 var sha256 = require("sha256");
-const moment = require("moment"); 
+const moment = require('moment-timezone');
 const Transaction = require("../schemas/Transaction.js");
 
 module.exports.getById = function (id) {
@@ -254,13 +254,15 @@ module.exports.list = async function (req, res, next) {
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
-                row.created_at = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                row.updated_at = moment(row.updated_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                console.log("row======>",row)
+                row.created_at = moment(row.created_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
+            
+                row.updated_at = moment(row.updated_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
+            
+                console.log("row======>", row);
                 resolve(row);
               });
             });
