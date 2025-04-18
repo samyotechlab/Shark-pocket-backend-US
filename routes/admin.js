@@ -196,7 +196,7 @@ router.get(
   WithdrawRequestController.getById
 );
 router.post("/withdraw_request/reject", WithdrawRequestController.reject);
-router.post("/withdraw_request/approve", WithdrawRequestController.approve);
+router.post("/withdraw_request/approve",staticKeyDecryptionMiddleWare, WithdrawRequestController.approve);
 
 /*HelpAndSupport Request */
 const HelpAndSupportRequestController = require("../controllers/admin/HelpAndSupportRequestController.js");
@@ -272,7 +272,7 @@ router.get('/reason/list',ReasonController.list);
 router.put('/reason/update/:id',ReasonController.update);
 router.delete('/reason/delete/:id',ReasonController.delete);
 
-const SupportTitleController = require('../controllers/admin/SupportTitleController.js')
+const SupportTitleController = require('../controllers/admin/SupportTitleController.js');
 router.post('/supportTitle/store', SupportTitleController.store);
 router.get('/supportTitle/list',SupportTitleController.list); 
 router.put('/supportTitle/update/:id',SupportTitleController.update);

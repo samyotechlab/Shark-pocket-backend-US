@@ -99,7 +99,7 @@ module.exports.store = async function (req, res, next) {
       amount: data.amount,
       paying_amount: data.pay_amount,
       status: ConstantJs.walletRequestedPending,
-      bank_id:bankDetails?._id,
+      bank_id: bankDetails?._id,
       created_at: moment.utc().valueOf(),
     });
     const user = await this.getById(data.user_id);
@@ -200,17 +200,19 @@ module.exports.list = async function (req, res, next) {
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
-        console.log("paying",data)
+        console.log("paying", data)
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
-                row.created_at = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                row.updated_at = moment(row.updated_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
+                row.created_at = moment(row.created_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
+
+                row.updated_at = moment(row.updated_at)
+                  .tz('Asia/Kolkata')
+                  .format("DD-MM-YYYY hh:mm:ss A");
+                  console.log("row=======>",row)
                 resolve(row);
               });
             });
@@ -258,9 +260,8 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
     );
     const openingBalances = userWithOpeningBalance.opening_balance || [];
 
-    const previousFinancialYear = `${
-      parseInt(financialYear.split("-")[0], 10) - 1
-    }-${parseInt(financialYear.split("-")[1], 10) - 1}`;
+    const previousFinancialYear = `${parseInt(financialYear.split("-")[0], 10) - 1
+      }-${parseInt(financialYear.split("-")[1], 10) - 1}`;
     const previousYearEntry = openingBalances.find(
       (entry) => entry.financialYear === previousFinancialYear
     );
