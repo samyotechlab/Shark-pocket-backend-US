@@ -200,7 +200,7 @@ module.exports.reject = async function (req, res, next) {
 
 module.exports.approve = async function (req, res, next) {
 
-  const rowData = JSON.parse(req?.decryptedData)
+  const {rowData} = JSON.parse(req?.decryptedData)
   console.log("Request Body:", rowData);
 
   try {
