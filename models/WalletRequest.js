@@ -200,7 +200,8 @@ module.exports.reject = async function (req, res, next) {
 
 module.exports.approve = async function (req, res, next) {
 
-  const rowData = JSON.parse(req?.decryptedData)
+  const data = JSON.parse(req?.decryptedData)
+  const {rowData} = JSON.parse(req?.decryptedData)
   console.log("Request Body:", rowData);
 
   try {
@@ -257,16 +258,16 @@ module.exports.approve = async function (req, res, next) {
     console.log("Razorpay Payout Response:", razorpayResponse.data);
 
     const WalletRequestData = {
-      _id: rowData._id,
-      user_id: rowData.user_id,
-      amount: rowData.amount,
+      _id: data._id,
+      user_id: data.user_id,
+      amount: data.amount,
       status: ConstantJs.walletRequestedApprove,
       updated_at: moment.utc().valueOf(),
       razorpay_payout_data: razorpayResponse.data,
     };
 
     const updatedWalletRequest = await WalletRequest.findOneAndUpdate(
-      { _id: mongoose.Types.ObjectId(rowData._id) },
+      { _id: mongoose.Types.ObjectId(data._id) },
       WalletRequestData,
       { new: true }
     );
