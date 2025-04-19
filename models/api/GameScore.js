@@ -396,9 +396,10 @@ module.exports.getByDate = function (req, res, next) {
     }
   );
 };
+
 module.exports.getByGameId = function (req, res, next) {
-  var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
-  var project = {
+  const s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
+  const project = {
     _id: "$_id",
     user_id: "$user_id",
     user_name: "$_user.name",
@@ -409,8 +410,8 @@ module.exports.getByGameId = function (req, res, next) {
     entries: "$entries",
     status: "$status",
     score: "$score",
-    winning_amount:"$winning_amount",
-    userName:"$_user.userName",
+    winning_amount: "$winning_amount",
+    userName: "$_user.userName",
     prime_number: {
       selected: "$prime_number.selected",
     },
@@ -418,66 +419,93 @@ module.exports.getByGameId = function (req, res, next) {
       selected: "$super_number.selected",
       score: "$super_number.score",
     },
-    even_number:{
+    even_number: {
       selected: "$even_number.selected",
     },
     created_at: "$created_at",
     updated_at: "$updated_at",
     rank: "$rank",
   };
-  FinalScore.aggregate(
-    [
-      {
-        $lookup: {
-          from: "users",
-          localField: "user_id",
-          foreignField: "_id",
-          as: "_user",
-        },
+  FinalScore.aggregate([
+    {
+      $lookup: {
+        from: "users",
+        localField: "user_id",
+        foreignField: "_id",
+        as: "_user",
       },
-      { $unwind: { path: "$_user", preserveNullAndEmptyArrays: true } },
-      { $match: s_data },
-      { $sort: { user_id: 1, rank: 1 } },
-      { $group: { _id: "$user_id", data: { $first: "$$ROOT" } } },
-      { $replaceRoot: { newRoot: "$data" } },
-      { $sort: { rank: 1 } },
-      { $project: project },
-    ],
-    async function (err, data) {
-      if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.userAvatar && row.userAvatar.length > 0) {
-                  row.userAvatar = await UserHelper.userAvatar(
-                    row.userAvatar[0]
-                  );
-                }
-                if (row.userAvatar && row.userAvatar == "") {
-                  row.userAvatar = "";
-                }
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                resolve(row);
-              });
+    },
+    {
+      $unwind: {
+        path: "$_user",
+        preserveNullAndEmptyArrays: true,
+      },
+    },
+    {
+      $match: s_data,
+    },
+    {
+      $sort: {
+        user_id: 1,
+        score: -1,
+        "super_number.score": -1,
+        "super_number.selected": -1,
+        "prime_number.selected": -1,
+        "even_number.selected": -1,
+        created_at: 1, // tie-breaker
+      },
+    },
+    {
+      $group: {
+        _id: "$user_id",
+        data: { $first: "$$ROOT" },
+      },
+    },
+    {
+      $replaceRoot: {
+        newRoot: "$data",
+      },
+    },
+    {
+      $sort: {
+        rank: 1,
+      },
+    },
+    {
+      $project: project,
+    },
+  ], async function (err, data) {
+    console.log("data",data)
+    if (data && data.length > 0) {
+      await data
+        .reduce(function (promiseRes, row, index) {
+          return promiseRes.then(function () {
+            return new Promise(async function (resolve) {
+              if (row.userAvatar && row.userAvatar.length > 0) {
+                row.userAvatar = await UserHelper.userAvatar(row.userAvatar[0]);
+              }
+              if (row.userAvatar && row.userAvatar === "") {
+                row.userAvatar = "";
+              }
+              row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+              row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+              resolve(row);
             });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next(UtilJs.generateOutput(data, err));
           });
-      } else {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
-          })
-        );
-      }
+        }, Promise.resolve(null))
+        .then(function () {
+          return next(UtilJs.generateOutput(data, err));
+        });
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: trans.lang("message.gameScore.not_found"),
+        })
+      );
     }
-  );
+  });
 };
-
 module.exports.getPlayedGamesByUserId = function (req, res, next) {
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
