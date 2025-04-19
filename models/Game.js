@@ -11,14 +11,14 @@ const UploadHelper = require("../helpers/UploadHelper");
 const UtilJs = require("../helpers/Util.js");
 const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
-const NotificationModel = require("../models/Notification.js")
+const NotificationModel = require("../models/Notification.js");
 const env = process.env;
 const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
-const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { s3Bucket } = require("../helpers/S3Bucket.js");
 
 const s3 = s3Bucket();
-const bucketName = process.env.BUCKET_NAME
+const bucketName = process.env.BUCKET_NAME;
 
 module.exports.getAllById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -54,9 +54,9 @@ module.exports.store = async function (req, res, next) {
     Key: `game_image/${respUpload.files.image[0].originalname}`,
     Body: respUpload.files.image[0].buffer,
     ContentType: respUpload.files.image[0].mimetype,
-  }
-  const command = new PutObjectCommand(params)
-  await s3.send(command)
+  };
+  const command = new PutObjectCommand(params);
+  await s3.send(command);
 
   const _body = respUpload.body;
   const isValid = GameValidator.store(_body);
@@ -94,7 +94,7 @@ module.exports.store = async function (req, res, next) {
     questions: _body.questions,
     created_at: moment().valueOf(),
     updated_at: moment().valueOf(),
-    image_name: respUpload.files.image[0].originalname
+    image_name: respUpload.files.image[0].originalname,
   });
   gameData.save(function (error, data) {
     if (error) {
@@ -115,7 +115,6 @@ module.exports.store = async function (req, res, next) {
     }
   });
 };
-
 
 module.exports.list = async function (req, res, next) {
   var s_data = {
@@ -138,7 +137,7 @@ module.exports.list = async function (req, res, next) {
     game_info: "$game_info",
     frequency: "$frequency",
     questions: "$questions",
-  }
+  };
   Game.aggregate(
     [{ $match: s_data }, { $sort: { _id: -1 } }, { $project: project }],
     async function (err, data) {
@@ -152,14 +151,20 @@ module.exports.list = async function (req, res, next) {
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
-                if (row.image && row.image.length > 0 && row.image_name != null) {
+                if (
+                  row.image &&
+                  row.image.length > 0 &&
+                  row.image_name != null
+                ) {
                   const imageName = row.image_name;
                   const getObjectParams = {
                     Bucket: bucketName,
                     Key: `game_image/${imageName}`,
                   };
                   const command = new GetObjectCommand(getObjectParams);
-                  row.imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+                  row.imageUrl = await getSignedUrl(s3, command, {
+                    expiresIn: 3600,
+                  });
                 }
                 row.start_date = moment(row.start_date).format("DD-MM-YYYY");
                 row.end_date = moment(row.end_date).format("DD-MM-YYYY");
@@ -204,6 +209,7 @@ module.exports.getById = function (_id, next) {
     winning_cost: "$winning_cost",
     enroll_cost: "$enroll_cost",
     image: "$image",
+    image_name: "$image_name",
     end_date: "$end_date",
     winning_price: "$winning_price",
     game_info: "$game_info",
@@ -213,28 +219,40 @@ module.exports.getById = function (_id, next) {
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
+
   Game.aggregate(
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.image && row.image.length > 0) {
-                  row.image = await userHelper.gameImage(row.image[0]);
-                }
-                row.start_date = moment(row.start_date).format("DD-MM-YYYY");
-                row.end_date = moment(row.end_date).format("DD-MM-YYYY");
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                resolve(row);
+        await Promise.all(
+          data.map(async (row) => {
+            if (row.image && row.image.length > 0 && row.image_name != null) {
+              const imageName = row.image_name;
+              const getObjectParams = {
+                Bucket: bucketName,
+                Key: `game_image/${imageName}`,
+              };
+              const command = new GetObjectCommand(getObjectParams);
+              row.imageUrl = await getSignedUrl(s3, command, {
+                expiresIn: 3600,
               });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next(UtilJs.generateOutput(data[0], err));
-          });
+            }
+            row.start_date = moment(row.start_date).format("DD-MM-YYYY");
+            row.end_date = moment(row.end_date).format("DD-MM-YYYY");
+            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+            return row;
+          })
+        );
+
+        return next(UtilJs.generateOutput(data[0], err));
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.no_data"),
+          })
+        );
       }
     }
   );
@@ -260,9 +278,9 @@ module.exports.update = async function (req, res, next) {
     Key: `game_image/${respUpload.files.image[0].originalname}`,
     Body: respUpload.files.image[0].buffer,
     ContentType: respUpload.files.image[0].mimetype,
-  }
-  const command = new PutObjectCommand(params)
-  await s3.send(command)
+  };
+  const command = new PutObjectCommand(params);
+  await s3.send(command);
 
   const isValid = GameValidator.update(_body);
   if (isValid.fails()) {
@@ -283,7 +301,7 @@ module.exports.update = async function (req, res, next) {
     game_info: _body.game_info,
     frequency: _body.frequency,
     questions: _body.questions,
-    image_name: respUpload.files.image[0].originalname
+    image_name: respUpload.files.image[0].originalname,
   };
   Game.findOneAndUpdate(
     { _id: mongoose.Types.ObjectId(_body._id) },
@@ -338,7 +356,7 @@ module.exports.status = async function (req, next) {
 };
 
 module.exports.endGame = async function (req, next) {
-  const id = JSON.parse(req.decryptedData)
+  const id = JSON.parse(req.decryptedData);
   try {
     const topUserGameScore = await GameScore.getTopScoreUser(id);
     const gameData = await this.getAllById(id);

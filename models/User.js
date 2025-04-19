@@ -38,6 +38,9 @@ module.exports.list = async function (req, res, next) {
     is_mobile_verified: "$is_mobile_verified",
     is_verified: "$is_verified",
     is_aadhar_verified: "$is_aadhar_verified",
+    total_balance: "$total_balance",
+    total_earning: "$total_earning",
+    bonus_wallet: "$bonus_wallet",
     status: "$status",
     razorpay_contact_id: "$razorpay_contact_id",
     razorpay_contact_data: "$razorpay_contact_data",
@@ -57,7 +60,7 @@ module.exports.list = async function (req, res, next) {
         { $match: s_data },
         { $project: project },
       ]);
-      total = total ? total.length : 0;
+      total = total ? total?.length : 0;
 
       if (data && data.length > 0) {
         await data
