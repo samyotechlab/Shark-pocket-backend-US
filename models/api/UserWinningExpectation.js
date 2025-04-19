@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const UserWinningExpectation = require("../schemas/UserWinningExpectation");
+const UserWinningExpectation = require("../schemas/UserWinningExpectation.js");
 
 module.exports.add = async function (data) {
   try {
@@ -11,6 +11,7 @@ module.exports.add = async function (data) {
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
     });
+
     const savedExpectation = await newExpectation.save();
     return { 
       status: "success", 
@@ -18,6 +19,7 @@ module.exports.add = async function (data) {
       data: savedExpectation 
     };
   } catch (error) {
+    console.log("error",error.message)
     return { status: "fail", message: "Something went wrong", error: error.message };
   }
 };

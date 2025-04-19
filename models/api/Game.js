@@ -179,7 +179,6 @@ module.exports.list = async function (req, res, next) {
     if (gameData.length > 0) {
       await Promise.all(
         gameData.map(async (row) => {
-          console.log("row=====>",row)
           if (row.image && row.image.length > 0) {
             console.log("row.image",row.image)
             const imageName = row.image;
@@ -188,9 +187,7 @@ module.exports.list = async function (req, res, next) {
               Key: `game_image/${imageName}`,
             };
             const command = new GetObjectCommand(getObjectParams);
-            console.log("command",command)
             row.imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
-            console.log("imageUrl",row.imageUrl)
           }
           row.start_date = moment(row.start_date).format("DD-MM-YYYY");
           row.end_date = moment(row.end_date).format("DD-MM-YYYY");
