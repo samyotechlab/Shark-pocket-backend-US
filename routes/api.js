@@ -7,6 +7,7 @@ const decryptMiddleware = require("../middleware/DecryptMiddleware.js");
 const AuthController = require("../controllers/api/AuthController");
 router.post("/signUp", AuthController.signUp);
 router.post("/login", AuthController.login);
+router.post("/loginwithoutotp", AuthController.loginWithoutOtp);
 router.post("/sendOtp", AuthController.sendOtp);
 router.post("/verifyOtp", AuthController.verifyOtp);
 router.post("/verify-login", AuthController.verifyLogin);

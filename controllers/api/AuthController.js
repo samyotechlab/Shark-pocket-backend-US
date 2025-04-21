@@ -24,6 +24,12 @@ module.exports.login = function (req, res, next) {
     });
 };
 
+module.exports.loginWithoutOtp = function (req, res, next) {
+    User.loginByPhoneNumberWithoutOtp(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.verifyOtp = function (req, res) {
     User.verifyOtp(req, res, function (data) {
         res.send(data);

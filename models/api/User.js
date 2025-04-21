@@ -397,6 +397,76 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   }
 };
 
+module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
+  const isValid = UserValidator.login(req.body);
+  console.log("isValid",isValid.fails())
+  if (isValid.fails()) {
+    return next({
+      status: ConstantJs.errorStatus,
+      message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+      data: [],
+    });
+  }
+  const isExistsUser = await this.getByMobile(req.body.phoneNumber);
+  console.log("isExistsUser",isExistsUser)
+  // const hash = req.body.mobilHash;
+  if (!isExistsUser) {
+    var otp = await CommonHelper.generateOTP();
+    const mobile = String(req.body.phoneNumber);
+    const userObjData = new User({
+      mobile: mobile,
+      otp: otp,
+      created_at: moment.utc().valueOf(),
+      updated_at: moment.utc().valueOf(),
+      status: ConstantJs.successStatus,
+      pin: ConstantJs.failStatus,
+      is_mobile_verified: ConstantJs.failStatus,
+      is_verified: ConstantJs.failStatus,
+      total_balance: ConstantJs.failStatus,
+      total_earning: ConstantJs.failStatus,
+      wallet: ConstantJs.failStatus,
+    });
+    await userObjData.save(async function (error, respData) {
+      console.log("respData",respData)
+      if (error) {
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.failStatus,
+            message: trans.lang("message.something_went_wrong"),
+            data: [],
+          })
+        );
+      } else {
+        // await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
+        return next(
+          UtilJs.returnJson({
+            status: ConstantJs.successStatus,
+            message: trans.lang("message.loaded_success"),
+            data: {
+              user_id: respData._id,
+              mobile: respData.mobile,
+            },
+          })
+        );
+      }
+    });
+  } else {
+    // var otp = await CommonHelper.generateOTP();
+    // await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
+    return next(
+      UtilJs.returnJson({
+        status: ConstantJs.successStatus,
+        message: trans.lang("message.loaded_success"),
+        data: {
+          user_id: isExistsUser._id,
+          mobile: isExistsUser.mobile,
+          // otp: otp,
+        },
+      })
+    );
+  }
+};
+
 module.exports.profileUpdate = async function (req, res, next) {
   const { userData } = req.body;
   try {
