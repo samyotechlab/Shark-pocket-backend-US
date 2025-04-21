@@ -11,85 +11,73 @@ const jwt = require("jsonwebtoken");
 const { default: axios } = require("axios");
 
 module.exports.list = async function (req, res, next) {
-  let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
-  let start = parseInt(page * perPage) - perPage;
-  const searchTerm = req.body.search;
-  const nameSearchRegex = new RegExp(searchTerm, "i");
-  if (req.body.search) {
-    s_data = {
-      status: { $ne: 2 },
-      $or: [{ mobile: nameSearchRegex }, { name: nameSearchRegex }],
+  try {
+    const page = req.body.page !== undefined && req.body.page !== "" ? parseInt(req.body.page) : 1;
+    const perPage = req.body.pageSize !== undefined && req.body.pageSize !== "" ? parseInt(req.body.pageSize) : 10;
+    const start = (page - 1) * perPage;
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, "i");
+    // No filter, show all users — only search if term is present
+    let s_data = {};
+    if (searchTerm) {
+      s_data.$or = [
+        { mobile: nameSearchRegex },
+        { name: nameSearchRegex },
+      ];
+    }
+    const project = {
+      _id: "$_id",
+      name: "$name",
+      age: "$age",
+      state: "$state",
+      gender: "$gender",
+      mobile: "$mobile",
+      avatar: "$avatar",
+      is_mobile_verified: "$is_mobile_verified",
+      is_verified: "$is_verified",
+      is_aadhar_verified: "$is_aadhar_verified",
+      total_balance: "$total_balance",
+      total_earning: "$total_earning",
+      bonus_wallet: "$bonus_wallet",
+      status: "$status",
+      razorpay_contact_id: "$razorpay_contact_id",
+      razorpay_contact_data: "$razorpay_contact_data",
+      created_at: "$created_at",
+      updated_at: "$updated_at",
     };
-  } else {
-    var s_data = {
-      status: { $ne: 2 },
-    };
-  }
-  var project = {
-    _id: "$_id",
-    name: "$name",
-    age: "$age",
-    state: "$state",
-    gender: "$gender",
-    mobile: "$mobile",
-    avatar: "$avatar",
-    is_mobile_verified: "$is_mobile_verified",
-    is_verified: "$is_verified",
-    is_aadhar_verified: "$is_aadhar_verified",
-    total_balance: "$total_balance",
-    total_earning: "$total_earning",
-    bonus_wallet: "$bonus_wallet",
-    status: "$status",
-    razorpay_contact_id: "$razorpay_contact_id",
-    razorpay_contact_data: "$razorpay_contact_data",
-    created_at: "$created_at",
-    updated_at: "$updated_at",
-  };
-  User.aggregate(
-    [
+    // Get paginated data
+    const data = await User.aggregate([
       { $match: s_data },
       { $sort: { _id: -1 } },
       { $project: project },
-      { $skip: Number(start) },
-      //   { $limit: Number(perPage) },
-    ],
-    async function (err, data) {
-      let total = await User.aggregate([
-        { $match: s_data },
-        { $project: project },
-      ]);
-      total = total ? total?.length : 0;
-
-      if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.avatar && row.avatar.length > 0) {
-                  row.avatar = await UserHelper.userAvatar(row.avatar[0]);
-                }
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-
-                resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: trans.lang("message.loaded_success"),
-              data: data,
-              totalRecords: total,
-            });
-          });
+      { $skip: start },
+      { $limit: perPage },
+    ]);
+    // Get total count (for pagination UI)
+    const total = await User.countDocuments(s_data);
+    // Format dates and avatars
+    for (let i = 0; i < data.length; i++) {
+      if (data[i].avatar && data[i].avatar.length > 0) {
+        data[i].avatar = await UserHelper.userAvatar(data[i].avatar[0]);
       }
+      data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
+      data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
     }
-  );
+    return next({
+      status: 1,
+      message: trans.lang("message.loaded_success"),
+      data: data,
+      totalRecords: total,
+    });
+  } catch (error) {
+    console.error("Error in user list:", error);
+    return next({
+      status: 0,
+      message: "Something went wrong while fetching users.",
+      error: error.message,
+    });
+  }
 };
-
 module.exports.delete = function (req, res, next) {
   User.updateOne(
     { _id: req.body._id },
