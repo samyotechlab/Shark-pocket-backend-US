@@ -3,6 +3,8 @@ const { getListResults } = require("../GameRule.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const mongoose = require("mongoose");
+const moment = require("moment");
+
 module.exports.finalscore = async function (req, res, next) {
   const data = JSON.parse(req?.decryptedData);
   const { game_id, ticket_id, user_id, defaultNumberStringData, superNumber } =
@@ -215,7 +217,7 @@ module.exports.finalscore = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.status,
-        message: trans.lang("message.gameScore.add_success"),
+        message: "Game Score added Successfully",
         data: result,
       })
     );
@@ -224,7 +226,7 @@ module.exports.finalscore = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

@@ -6,6 +6,8 @@ const UserHelper = require("../../helpers/UserHelper.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const FinalScore = require("../schemas/FinalScore.js");
+const moment = require("moment");
+
 const {
   check,
 } = require("express-validator/check/validation-chain-builders.js");
@@ -139,14 +141,14 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.gameScore.add_success"),
+          message: "Game Score added Successfully",
         })
       );
     }
@@ -222,7 +224,7 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
-                message: trans.lang("message.loaded_success"),
+                message: "Data Loaded Successfully",
                 data: data,
               })
             );
@@ -231,7 +233,7 @@ module.exports.getScoreByUserIdAndGameId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.not_found"),
+            message: "Data Not Found",
           })
         );
       }
@@ -309,7 +311,7 @@ module.exports.getScoreByParticularUserId = function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
-                message: trans.lang("message.loaded_success"),
+                message: "Data Loaded Successfully",
                 data: arrayOfResults,
               })
             );
@@ -318,7 +320,7 @@ module.exports.getScoreByParticularUserId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.not_found"),
+            message: "Data Not Found",
           })
         );
       }
@@ -389,7 +391,7 @@ module.exports.getByDate = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not found",
           })
         );
       }
@@ -500,7 +502,7 @@ module.exports.getByGameId = function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.gameScore.not_found"),
+          message: "Game Score Not found",
         })
       );
     }
@@ -591,7 +593,7 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not found",
           })
         );
       }
@@ -599,64 +601,4 @@ module.exports.getPlayedGamesByUserId = function (req, res, next) {
   );
 };
 
-// module.exports.getPlayedGamesByUserId = function (req, res, next) {
-//     var s_data = {
-//         user_id: mongoose.Types.ObjectId(req.body.user_id),
-//     };
 
-//     var project = {
-//         "_id": "$_id",
-//         "user_id": "$user_id",
-//         "game_id": "$game_id",
-//         "game_title": "$_game.title",
-//         "game_image": "$_game.image",
-//         "status": "$status",
-//         "created_at": "$created_at",
-//         "updated_at": "$updated_at",
-//     };
-//     GameScore.aggregate([
-//         { $lookup: { from: "users", localField: "user_id", foreignField: "_id", as: "_user" } },
-//         { $unwind: { "path": "$_user", "preserveNullAndEmptyArrays": true } },
-//         { $lookup: { from: "games", localField: "game_id", foreignField: "_id", as: "_game" } },
-//         { $unwind: { "path": "$_game", "preserveNullAndEmptyArrays": true } },
-//         { $match: s_data },
-//         {
-//             $group: {
-//                 _id: "$game_id",
-//                 game_title: { $first: "$_game.title" },
-//                 game_image: { $first: { $ifNull: ["$_game.image", ""] } },
-//                 user_id: { $first: "$user_id" },
-//                 status: { $first: "$status" },
-//                 created_at: { $first: "$created_at" },
-//                 updated_at: { $first: "$updated_at" },
-//             },
-//         },
-//         { $project: project },
-//         { $sort: { score: -1 } }
-//     ], async function (err, data) {
-//         if (data && data.length > 0) {
-//             await data.reduce(function (promiesRes, row, index) {
-//                 return promiesRes.then(function (data_d) {
-//                     return new Promise(async function (resolve, reject) {
-//                         if (row.game_image && row.game_image.length > 0) {
-//                             row.game_image = await UserHelper.game_image(row.game_image[0]);
-//                         }
-//                         if (row.game_image && row.game_image == '') {
-//                             row.game_image = ""
-//                         }
-//                         row.created_at = moment(row.created_at).format('DD-MM-YYYY');
-//                         row.updated_at = moment(row.updated_at).format('DD-MM-YYYY');
-//                         row.ranking = 1
-
-//                         resolve(row);
-//                     });
-//                 });
-//             }, Promise.resolve(null)).then(function (arrayOfResults) {
-//                 return next(UtilJs.generateOutput(data, err));
-//             });
-//         }
-//         else {
-//             return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.gameScore.not_found') }))
-//         }
-//     });
-// };

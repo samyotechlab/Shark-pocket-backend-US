@@ -9,7 +9,7 @@ module.exports.store = function (req) {
         // ticket_price: "required",
         // entries: "required",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

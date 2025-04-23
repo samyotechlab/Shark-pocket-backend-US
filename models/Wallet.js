@@ -7,6 +7,7 @@ const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const Transaction = require("./schemas/Transaction.js");
 const BonusWallet = require("./schemas/BonusWallet.js");
+const moment = require("moment");
 
 module.exports.getById = function (id) {
   return new Promise(function (resolve, reject) {
@@ -25,7 +26,7 @@ module.exports.getById = function (id) {
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage=req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -102,7 +103,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
               totalAmount: amount.total_balance,
@@ -112,7 +113,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.wallet.not_found"),
+            message: "Wallet Not Found",
             totalRecords: 0,
           })
         );
@@ -121,47 +122,6 @@ module.exports.list = async function (req, res, next) {
   );
 };
 
-// module.exports.addUserBalance = async function (req, res, next) {
-
-//   const isValid = WalletValidator.addUserBalance(req.body);
-//   if (isValid.fails()) {
-//     return next({
-//       status: 2,
-//       message: CommonHelper.errorsValidate(isValid.errors.errors),
-//     });
-//   }
-//   const balanceData = new Wallet({
-//     transaction_id: CommonHelper.generateCustomId(),
-//     user_id: req.body.user_id,
-//     transaction_amount: req.body.transaction_amount,
-//     transaction_note: ConstantJs.credit_transaction_note,
-//     type: 1, // 1 credit
-//     status: ConstantJs.successStatus,
-//     created_at: moment.utc().valueOf(),
-//     updated_at: moment.utc().valueOf(),
-//   });
-//   balanceData.save(async function (error, data) {
-//     if (error) {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.failStatus,
-//           message: trans.lang("message.something_went_wrong"),
-//         })
-//       );
-//     } else {
-//       await User.updateOne(
-//         { _id: mongoose.Types.ObjectId(req.body.user_id) },
-//         { $inc: { total_balance: +Number(req.body.transaction_amount) } }
-//       );
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.successStatus,
-//           message: trans.lang("message.wallet.credit"),
-//         })
-//       );
-//     }
-//   });
-// };
 
 module.exports.addUserBalance = async function (req, res, next) {
   const isValid = WalletValidator.addUserBalance(req.body);
@@ -208,7 +168,7 @@ module.exports.addUserBalance = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -235,7 +195,7 @@ module.exports.addUserBalance = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -245,7 +205,7 @@ module.exports.addUserBalance = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       } else {
@@ -258,7 +218,7 @@ module.exports.addUserBalance = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.wallet.credit"),
+            message:"Wallet Added Successfully",
             transaction_id: data.transaction_id,
             actual_amount: data.actual_amount,
             gst: data.gst_amount,
@@ -272,7 +232,7 @@ module.exports.addUserBalance = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

@@ -3,6 +3,7 @@ const GamePoints = require('../schemas/GamePoints.js');
 const CommonHelper = require('../../helpers/CommonHelper');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+const moment = require("moment");
 
 module.exports.getDataByGameId = function (req, res, next) {
     var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
@@ -23,7 +24,7 @@ module.exports.getDataByGameId = function (req, res, next) {
             });
         }
         else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }))
         }
     });
 };

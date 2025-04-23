@@ -9,18 +9,22 @@ const ConstantJs = require("../helpers/Constant");
 const UtilJs = require("../helpers/Util.js");
 const jwt = require("jsonwebtoken");
 const { default: axios } = require("axios");
-
+const moment = require("moment");
 module.exports.list = async function (req, res, next) {
   try {
-    const page = req.body.page !== undefined && req.body.page !== "" ? parseInt(req.body.page) : 1;
-    const perPage = req.body.pageSize !== undefined && req.body.pageSize !== "" ? parseInt(req.body.pageSize) : 10;
-    const start = (page - 1) * perPage;
+    const page =
+      req.body.page !== undefined && req.body.page !== ""
+        ? parseInt(req.body.page)
+        : 1;
+    const perPage =
+      req.body.pageSize !== undefined && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
     const searchTerm = req.body.search;
     const nameSearchRegex = new RegExp(searchTerm, "i");
-    // No filter, show all users — only search if term is present
-    let s_data = {};
+    let match = {};
     if (searchTerm) {
-      s_data.$or = [
+      match.$or = [
         { mobile: nameSearchRegex },
         { name: nameSearchRegex },
       ];
@@ -45,27 +49,25 @@ module.exports.list = async function (req, res, next) {
       created_at: "$created_at",
       updated_at: "$updated_at",
     };
-    // Get paginated data
-    const data = await User.aggregate([
-      { $match: s_data },
-      { $sort: { _id: -1 } },
-      { $project: project },
-      { $skip: start },
-      { $limit: perPage },
-    ]);
-    // Get total count (for pagination UI)
-    const total = await User.countDocuments(s_data);
-    // Format dates and avatars
-    for (let i = 0; i < data.length; i++) {
-      if (data[i].avatar && data[i].avatar.length > 0) {
-        data[i].avatar = await UserHelper.userAvatar(data[i].avatar[0]);
+
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      User,
+      match,
+      project,
+      page,
+      perPage
+    );
+
+    for (let i = 0; i < data?.length; i++) {
+      if (data[i]?.avatar && data[i]?.avatar?.length > 0) {
+        data[i].avatar = await UserHelper.userAvatar(data[i]?.avatar[0]);
       }
       data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
       data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
     }
     return next({
       status: 1,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       data: data,
       totalRecords: total,
     });
@@ -194,111 +196,10 @@ module.exports.generateRazorpayContactId = async function (req, next) {
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: razorpayError.message,
-      }))
- 
+      })
+    );
   }
 };
 
-// module.exports.getById = function (id) {
-//     return new Promise(function (resolve, reject) {
-//         User.findOne().where({ _id: mongoose.Types.ObjectId(id) }).then(async function (data, err) {
-//             if (!data) {
-//                 resolve(data); return;
-//             }
-//             resolve(data);
-//         });
-//     });
-// };
-// module.exports.adminLogin = function (req, res, next) {
-//     const password = req.body.password;
-//     let emailId = (req.body.email).trim().toLowerCase();
-//     const where = {
-//         email: emailId, status: 1
-//     };
-//     User.findOne().where(where).then(async function (data, err) {
-//         if (err) {
-//             return next({ status: 0, message: trans.lang('message.something_went_wrong') })
-//         }
-//         if (!data) {
-//             return next({ status: 0, message: trans.lang('message.auth_fail') })
-//         }
-//         var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
-//         var token = CommonHelper.generateSalt();
-//         if (is_correct) {
-//             var id = (data._id);
-//             var role = await Role.findOne({ _id: data.role });
-//             data.role_name = role.name;
-//             data.image = await UserHelper.userAvatar(data.image);
-//             req.session.user = data;
-//             CommonHelper.sessionrefresh(req);
-//             next({ status: 1, message: "Login success", token: token });
-//         } else {
-//             return next({ status: 0, message: trans.lang('message.auth_fail') })
-//         }
-//     });
-// };
 
-// module.exports.adminUpdateProfile = async function (req, res, next) {
-//     const self = this;
-//     req.body.file_data = [
-//         { file_name: 'image', file_path: locals.user_avatar.base_path },
-//     ];
-//     var respUpload = await UploadHelper.uploadMultiFile(req, res);
-//     if (respUpload.error != undefined) {
-//         return next({ status: 0, message: respUpload.message })
-//     }
-//     const _body = respUpload.body;
-//     const isValid = UserValidator.adminUpdateProfile(_body);
-//     if (isValid.fails()) {
-//         await UploadHelper.removeMultiPathImages(respUpload.files, ['image']);
-//         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-//     }
 
-//     const user_id = req.session.user._id;
-//     let userData = await self.getById(user_id);
-//     if (!userData) {
-//         return next({ status: 0, message: trans.lang('message.user.not_found') });
-//     }
-//     const isEmailExists = await self.isEmailExists(req.body.email, user_id,);
-//     if (isEmailExists) {
-//         return next({ status: 0, message: trans.lang('message.email_already_exists') });
-//     }
-//     let user_data = {
-//         name: _body.name,
-//         email: _body.email,
-//         // role: _body.role,
-//     }
-//     if (respUpload.files.image != undefined && respUpload.files.image[0] != undefined && respUpload.files.image[0].filename != undefined) {
-//         user_data.image = respUpload.files.image[0].filename;
-//     }
-//     await User.updateOne({ _id: user_id }, user_data);
-
-//     userData = await self.getById(user_id);
-//     var role = await Role.findOne({ _id: userData.role });
-//     userData.role_name = role.name;
-//     userData.image = await UserHelper.userAvatar(userData.image);
-//     req.session.user = userData;
-//     CommonHelper.sessionrefresh(req);
-//     return next({ status: 1, message: trans.lang('message.user.success_update_profile') });
-// };
-
-// module.exports.changePasswordUpdate = async function (req, res, next) {
-//     var self = this;
-//     let isValid = UserValidator.adminResetPassword(req.body);
-//     if (isValid.fails()) {
-//         return next({ status: 2, message: CommonHelper.errorsValidate(isValid.errors.errors) });
-//     }
-//     let user_id = req.session.user._id;
-//     var userData = await self.getById(user_id);
-//     if (!userData) {
-//         return next({ status: 0, message: trans.lang('message.user.not_found'), user_id });
-//     }
-//     var is_correct = CommonHelper.isPasswordCorrect(userData.password, userData.salt, req.body.old_password + "");
-//     if (is_correct) {
-//         var password_arr = CommonHelper.hashPassword(req.body.new_password.trim());
-//         await User.updateOne({ _id: user_id }, { password: password_arr.hash, salt: password_arr.salt });
-//         return next({ status: 1, message: trans.lang('message.user.success_change_password') });
-//     } else {
-//         return next({ status: 0, message: trans.lang('message.user.invalid_password') });
-//     }
-// };

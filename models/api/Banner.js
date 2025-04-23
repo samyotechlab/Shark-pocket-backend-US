@@ -4,6 +4,7 @@ const CommonHelper = require("../../helpers/CommonHelper.js");
 const userHelper = require("../../helpers/UserHelper.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
   console.log("heloooooo");
@@ -32,13 +33,13 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
           });
       } else {
-        return next({ data: [], message: trans.lang("message.no_data") });
+        return next({ data: [], message: "No Data Found" });
       }
     }
   );

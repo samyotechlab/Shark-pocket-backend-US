@@ -208,3 +208,26 @@ module.exports.getFinancialYear = async () => {
     const financialYearEnd = financialYearStart + 1;
     return `${financialYearStart}-${financialYearEnd}`;
 };
+
+
+module.exports.searchAndPaginate = async function (model, match, project, page, perPage, sort = { _id: -1 }) {
+    try {
+      const start = (page - 1) * perPage;
+  
+      const data = await model.aggregate([
+        { $match: match },
+        { $sort: sort },
+        { $project: project },
+        { $skip: start },
+        { $limit: perPage },
+      ]);
+  
+      // Fetch total count for pagination
+      const total = await model.countDocuments(match);
+  
+      return { data, total };
+    } catch (error) {
+      console.error("Error in searchAndPaginate:", error);
+      throw new Error("Something went wrong while fetching data.");
+    }
+  };

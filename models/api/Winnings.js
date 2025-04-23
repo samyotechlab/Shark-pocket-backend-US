@@ -6,11 +6,12 @@ const User = require('../schemas/User.js');
 const ConstantJs = require('../../helpers/Constant.js');
 const UtilJs = require('../../helpers/Util.js');
 const Wallet = require('../../models/Wallet.js')
+const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
     let page =
       req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-    let perPage = locals.pages;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
     let start = parseInt(page * perPage) - perPage;
   
     var s_data = {
@@ -70,7 +71,7 @@ module.exports.list = async function (req, res, next) {
             .then(function (arrayOfResults) {
               return next({
                 status: 1,
-                message: trans.lang("message.loaded_success"),
+                message: "Data Loaded Successfully",
                 data: data,
                 totalRecords: total,
                 totalEarning: winningAmount.total_earning,
@@ -80,7 +81,7 @@ module.exports.list = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               totalRecords: 0,
             })
           );

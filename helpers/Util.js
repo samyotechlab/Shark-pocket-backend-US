@@ -16,12 +16,12 @@ module.exports.changeStatus = (err) => {
   if (err) {
     return this.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: err?.message,
     });
   } else {
     return this.generateNormalOutput({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.status_success"),
+      message: "Status Changes successfully",
     });
   }
 };
@@ -30,12 +30,12 @@ module.exports.delete = (err) => {
   if (err) {
     return this.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   } else {
     return this.generateNormalOutput({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.delete_success"),
+      message: "Data deleted Successfully",
     });
   }
 };
@@ -44,12 +44,12 @@ module.exports.generateOutput = (data, err, total) => {
   if (err) {
     return this.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   } else {
     return this.returnJson({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       data: data,
       totalRecords: total,
     });
@@ -81,10 +81,10 @@ module.exports.encryptData =  (key, data) => {
 
 // module.exports.logIn =(data,err)=>{
 //     if (err) {
-//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')});
+//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"});
 //     }
 //     if (!data) {
-//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')});
+//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:"User Authentication Fail"});
 
 //     }
 //     var is_correct = CommonHelper.isPasswordCorrect(data.password, data.salt, password);
@@ -99,7 +99,7 @@ module.exports.encryptData =  (key, data) => {
 //         this.returnJson({status:ConstantJs.successStatus, message:"Login success",  token: token});
 
 //     } else {
-//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.auth_fail')});
+//         return this.generateNormalOutput({status:ConstantJs.failStatus,message:"User Authentication Fail"});
 
 //     }
 // }

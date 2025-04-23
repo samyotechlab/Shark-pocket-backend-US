@@ -4,11 +4,12 @@ const PointsCalculationValidator = require('./validators/PointsCalculationValida
 const CommonHelper = require('../helpers/CommonHelper');
 const ConstantJs = require('../helpers/Constant.js')
 const UtilJs = require('../helpers/Util.js');
+const moment = require("moment");
 
 // module.exports.getDataById = (req, res, next) => {
 //     return new Promise( function (resolve, reject) {
 //         PointsCalculation.findOne().where({_id:req.body.points_calculation_id}).then(async function (data, err) {
-//             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.loaded_success'),data:data}))
+//             return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:"Data Loaded Successfully",data:data}))
 //         });
 //     }
 //     );
@@ -31,9 +32,9 @@ module.exports.store = async function (req, res, next) {
     });
     PointsCalculationData.save(function (error, data) {
         if (error) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.pointsCalculation.add_success')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:"Points Calculation Created Successfully"}))
 
         }
     });
@@ -45,7 +46,7 @@ module.exports.list = async function (req,res, next) {
     //    return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:CommonHelper.errorsValidate(isValid.errors.errors)}));
     // }
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    let perPage = locals.pages;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
     let start = parseInt(page * perPage) - perPage;
     const gameId = mongoose.Types.ObjectId(req.body.game_id)
     var s_data = {
@@ -84,7 +85,7 @@ module.exports.list = async function (req,res, next) {
                 });
             }, 
             Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data[0], totalRecords: total });
+                return next({ status: 1, message: "Data Loaded Successfully",data:data[0], totalRecords: total });
             });
         }
     });
@@ -107,13 +108,13 @@ module.exports.update = async function (req,res, next) {
     PointsCalculation.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, pointsCalculationData,async function (err, data) {
 
         if (err) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         }
         if (!data) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         }
         if(data){
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.pointsCalculation.update_success')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:"Points Calculation Updated Successfully"}))
         }
     });
 };

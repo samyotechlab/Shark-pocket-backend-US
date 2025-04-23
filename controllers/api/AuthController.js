@@ -68,7 +68,7 @@ module.exports.forgetPasswordUpdate = async function (req, res, next) {
 
 module.exports.logout = function (req, res, next) {
     req.session.destroy(function () {
-        return res.json({ message: trans.lang('message.user.success_logout') })
+        return res.json({ message: "User Logout Successfully" })
     });
 };
 

@@ -6,8 +6,8 @@ module.exports.store = function (req) {
         title: "required",
         points: "required",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 
@@ -18,7 +18,7 @@ module.exports.update = function (req) {
         title: "required",
         points: "required",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

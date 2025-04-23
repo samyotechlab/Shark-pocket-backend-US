@@ -10,6 +10,7 @@ const { GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../../helpers/S3Bucket.js");
 const FinalScore = require("../schemas/FinalScore.js");
+const moment = require("moment");
 
 const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME
@@ -62,13 +63,13 @@ module.exports.gameList = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
           });
       } else {
-        return next({ data: [], message: trans.lang("message.no_data") });
+        return next({ data: [], message: "No Data Found" });
       }
     }
   );
@@ -109,7 +110,7 @@ module.exports.list = async function (req, res, next) {
 
     let page =
       req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-    let perPage = locals.pages;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
     let start = parseInt(page * perPage) - perPage;
     var ticket_s_data = {
       status: { $ne: [2, 4] },
@@ -234,7 +235,7 @@ module.exports.list = async function (req, res, next) {
 
     return next({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       data: gameData,
       myGames: ticketData,
       banner: bannerData,
@@ -245,7 +246,7 @@ module.exports.list = async function (req, res, next) {
   } catch (err) {
     return next({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
       error: err.message,
     });
   }
@@ -258,7 +259,7 @@ module.exports.gameListByUserId = async function (req, res, next) {
     const tickets = await PurchaseTicket?.find({ user_id: mongoose.Types.ObjectId(user_id) }).select("game_id");
 
     if (!tickets || tickets?.length === 0) {
-      return next({ status: 0, message: trans.lang("message.no_data"), data: [] });
+      return next({ status: 0, message: "No Data Found", data: [] });
     }
 
     const gameIds = tickets?.map(ticket => ticket?.game_id);
@@ -300,7 +301,7 @@ module.exports.gameListByUserId = async function (req, res, next) {
 
     return next({
       status: 1,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       data: games,
       totalRecords,
     });
@@ -314,14 +315,14 @@ module.exports.gameListByUserId = async function (req, res, next) {
 module.exports.historyListByUserId = async function (req, res, next) {
   try {
     if (!req.body.user_id) {
-      return next({ status: ConstantJs.failStatus, message: trans.lang("message.user_id_not_found") });
+      return next({ status: ConstantJs.failStatus, message: "User ID is required" });
     }
 
     let userId;
     try {
       userId = mongoose.Types.ObjectId(req.body.user_id);
     } catch (err) {
-      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.user.invalid") });
+      return next({ data: [], status: ConstantJs.failStatus, message:"Invalid User ID" });
     }
 
     let finalScoreGames = await FinalScore.find(
@@ -330,7 +331,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     );
 
     if (!finalScoreGames.length) {
-      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.not_found") });
+      return next({ data: [], status: ConstantJs.failStatus, message: "Data Not Found" });
     }
 
     let gameIdsInFinalScore = finalScoreGames.map((fs) => fs.game_id);
@@ -341,7 +342,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     });
 
     if (!gamesInFinalScore.length) {
-      return next({ data: [], status: ConstantJs.failStatus, message: trans.lang("message.game.not_found") });
+      return next({ data: [], status: ConstantJs.failStatus, message: "Game Data Not Found" });
     }
     let formattedGames = gamesInFinalScore.map((game) => ({
       ...game.toObject(),
@@ -351,14 +352,14 @@ module.exports.historyListByUserId = async function (req, res, next) {
 
     return next({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       data: formattedGames,
       totalRecords: formattedGames.length,
     });
 
   } catch (error) {
     console.error("Error in historyListByUserId:", error);
-    return next({ data: [], status: 0, message: trans.lang("message.something_went_wrong") });
+    return next({ data: [], status: 0, message: "Something Went Wrong" });
   }
 };
 

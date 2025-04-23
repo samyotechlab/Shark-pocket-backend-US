@@ -6,6 +6,7 @@ const User = require('../schemas/User.js');
 const ConstantJs = require('../../helpers/Constant.js');
 const UtilJs = require('../../helpers/Util.js');
 
+const moment = require("moment");
 
 module.exports.store = async function (req, res, next) {
     const isValid = HelpAndSupportValidator.store(req.body);
@@ -33,9 +34,9 @@ module.exports.store = async function (req, res, next) {
 
         await HelpAndSupportData.save();
 
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.helpAndSupport.success') }));
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Data Saved Successfully" }));
     } catch (error) {
-        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }));
+        return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }));
     }
 };
 
@@ -43,7 +44,7 @@ module.exports.store = async function (req, res, next) {
 
 module.exports.list = async function (req, res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    let perPage = locals.pages;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
     let start = parseInt(page * perPage) - perPage;
 
     var s_data = {
@@ -79,11 +80,11 @@ module.exports.list = async function (req, res, next) {
                 });
             },
                 Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
+                    return next({ status: 1, message: "Data Loaded Successfully", data: data, totalRecords: total });
                 });
         }
         else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.loaded_success'), totalRecords: 0 }))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Data Loaded Successfully", totalRecords: 0 }))
         }
     });
 }

@@ -13,6 +13,8 @@ const { s3Bucket } = require("../helpers/S3Bucket.js");
 const mongoose = require("mongoose");
 const User = require("./schemas/User.js");
 const s3 = s3Bucket(); 
+const moment = require("moment");
+
 const bucketName = process.env.BUCKET_NAME
 
 module.exports.aadharList = async function (req, res, next) {
@@ -45,11 +47,11 @@ module.exports.aadharList = async function (req, res, next) {
 
       return next({
         status: 1,
-        message: trans.lang("message.loaded_success"),
+        message: "Data Loaded Successfully",
         data: data,
       });
     } else {
-      return next({ data: [], message: trans.lang("message.no_data") });
+      return next({ data: [], message: "No Data Found" });
     }
   } catch (err) {
     return next({ status: 0, message: "Error fetching data" });
@@ -81,11 +83,11 @@ module.exports.aadharList = async function (req, res, next) {
             }
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
             });
           } else {
-            return next({ data: [], message: trans.lang("message.no_data") });
+            return next({ data: [], message: "No Data Found" });
           }
         }
       );
@@ -107,11 +109,11 @@ module.exports.aadharList = async function (req, res, next) {
   
         return next({
           status: 1,
-          message: trans.lang("message.loaded_success"),
+          message: "Data Loaded Successfully",
           data: data,
         });
       } else {
-        return next({ data: [], message: trans.lang("message.no_data") });
+        return next({ data: [], message: "No Data Found" });
       }
     } catch (err) {
       return next({ status: 0, message: "Error fetching data" });
@@ -145,11 +147,11 @@ module.exports.aadharList = async function (req, res, next) {
   
         return next({
           status: 1,
-          message: trans.lang("message.loaded_success"),
+          message: "Data Loaded Successfully",
           data: data,
         });
       } else {
-        return next({ data: [], message: trans.lang("message.no_data") });
+        return next({ data: [], message: "No Data Found" });
       }
     } catch (err) {
       return next({ status: 0, message: "Error fetching data" });
@@ -164,7 +166,7 @@ module.exports.aadharList = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.invalid_input"),
+            message: "Please Provide Valid Inputs",
           })
         );
       }
@@ -184,7 +186,7 @@ module.exports.aadharList = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -192,14 +194,14 @@ module.exports.aadharList = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.update_success"),
+          message: "Data Updated Successfully",
         })
       );
     } catch (error) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     }
@@ -212,7 +214,7 @@ module.exports.aadharList = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.invalid_input"),
+            message: "Please Provide Valid Inputs",
           })
         );
       }
@@ -232,7 +234,7 @@ module.exports.aadharList = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -240,14 +242,14 @@ module.exports.aadharList = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.update_success"),
+          message: "Data Updated Successfully",
         })
       );
     } catch (error) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     }

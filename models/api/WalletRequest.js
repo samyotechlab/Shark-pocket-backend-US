@@ -7,6 +7,7 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const { default: axios } = require("axios");
 const BankAccount2 = require("../schemas/BankAccount2.js");
+const moment = require("moment");
 
 module.exports.getById = async function (id) {
   return new Promise(function (resolve, reject) {
@@ -111,7 +112,7 @@ module.exports.store = async function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
+                message: "Something Went Wrong",
               })
             );
           } else {
@@ -138,7 +139,7 @@ module.exports.store = async function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
-                message: trans.lang("message.walletRequest.success"),
+                message: "Wallet Request Created Successfully",
               })
             );
           }
@@ -147,7 +148,7 @@ module.exports.store = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.walletRequest.no_amount"),
+            message: "Insufficient Balance",
           })
         );
       }
@@ -155,7 +156,7 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.user.not_found"),
+          message: "User Not Found",
         })
       );
     }
@@ -163,7 +164,7 @@ module.exports.store = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.walletRequest.reject"),
+        message: "Wallet Request Failed",
       })
     );
   }
@@ -172,7 +173,7 @@ module.exports.store = async function (req, res, next) {
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -220,7 +221,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -229,7 +230,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.loaded_success"),
+            message: "Data Loaded Successfully",
             totalRecords: 0,
           })
         );
@@ -347,7 +348,7 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   } else {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.user.not_found"),
+      message: "User Not Found",
     });
   }
 };
@@ -413,7 +414,7 @@ module.exports.showTdsCalculation = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.user.not_found"),
+          message: "User Not Found",
         })
       );
     }
@@ -421,7 +422,7 @@ module.exports.showTdsCalculation = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

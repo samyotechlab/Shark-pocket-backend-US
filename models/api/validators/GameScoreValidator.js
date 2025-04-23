@@ -8,7 +8,7 @@ module.exports.store = function (req) {
         game_id: "required",
         score: "required",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

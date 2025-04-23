@@ -10,12 +10,13 @@ const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const { default: axios } = require("axios");
 const { v4: uuidv4 } = require("uuid"); 
+const moment = require("moment");
 
 
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   const s_data = req.body.status ? { status: Number(req.body.status) } : {};
@@ -64,7 +65,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -86,7 +87,7 @@ module.exports.list = async function (req, res, next) {
           .then(function () {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -95,7 +96,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.walletRequest.not_found"),
+            message: "Wallet Request Not Found",
             totalRecords: 0,
           })
         );
@@ -170,7 +171,7 @@ module.exports.reject = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -178,7 +179,7 @@ module.exports.reject = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -190,7 +191,7 @@ module.exports.reject = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.walletRequest.reject"),
+            message: "Wallet Request Rejected Successfully",
           })
         );
       }
@@ -275,7 +276,7 @@ module.exports.approve = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     }
@@ -305,7 +306,7 @@ module.exports.approve = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -318,7 +319,7 @@ module.exports.approve = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.walletRequest.approve"),
+          message: "Wallet Request Approved Successfully",
         })
       );
     });

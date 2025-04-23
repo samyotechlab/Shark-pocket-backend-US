@@ -54,7 +54,7 @@ module.exports.credit = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       } else {
@@ -65,7 +65,7 @@ module.exports.credit = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.wallet.credit"),
+            message: "Wallet Updated Successfully",
           })
         );
       }
@@ -74,7 +74,7 @@ module.exports.credit = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.bankAccount.not_found"),
+        message: "Bank Account Not Found",
       })
     );
   }
@@ -108,7 +108,7 @@ module.exports.userCredit = async function (req, res, next) {
         resolve(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       } else {
@@ -147,7 +147,7 @@ module.exports.userCredit = async function (req, res, next) {
         resolve(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.wallet.credit"),
+            message: "Wallet Updated Successfully",
           })
         );
       }
@@ -180,7 +180,7 @@ module.exports.debit = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
@@ -191,7 +191,7 @@ module.exports.debit = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.wallet.debit"),
+          message: "Wallet Updated Successfully",
         })
       );
     }
@@ -268,7 +268,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -277,7 +277,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.wallet.not_found"),
+            message:"Wallet data not found",
             totalRecords: 0,
           })
         );
@@ -321,7 +321,7 @@ module.exports.checkStatus = async function (req, res, next) {
       res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.transaction_not_found"),
+          message: "Transaction Not Found",
           paymentStatus: ConstantJs.transactionNotFound,
         })
       );
@@ -330,7 +330,7 @@ module.exports.checkStatus = async function (req, res, next) {
       return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.transaction_pending"),
+          message: "Transaction Pending",
           paymentStatus: ConstantJs.transactionPending,
         })
       );
@@ -339,7 +339,7 @@ module.exports.checkStatus = async function (req, res, next) {
       return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.transaction_failed"),
+          message: "Transaction Failed",
           paymentStatus: ConstantJs.transactionFailure,
         })
       );
@@ -348,7 +348,7 @@ module.exports.checkStatus = async function (req, res, next) {
       return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.transaction_success"),
+          message: "Payment Successfull",
           paymentStatus: ConstantJs.transactionComplete,
         })
       );
@@ -356,7 +356,7 @@ module.exports.checkStatus = async function (req, res, next) {
       return res.json(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
           paymentStatus: ConstantJs.transactionFailure,
         })
       );
@@ -365,7 +365,7 @@ module.exports.checkStatus = async function (req, res, next) {
     return res.status(500).json(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
         error: error.message,
       })
     );
@@ -408,7 +408,7 @@ module.exports.transactionDetails = async function (_id, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.ticket.not_found"),
+              message: "Ticket Not Found",
             })
           );
         }
@@ -418,7 +418,7 @@ module.exports.transactionDetails = async function (_id, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }
@@ -491,7 +491,7 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

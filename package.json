@@ -1,5 +1,5 @@
 {
-  "name": "node-test",
+  "name": "sharkpocket",
   "version": "1.0.1",
   "description": "",
   "dependencies": {
@@ -9,7 +9,7 @@
     "assert": "^1.4.1",
     "aws-sdk": "^2.831.0",
     "axios": "^1.7.8",
-    "bcrypt": "^5.0.0",
+    "bcrypt": "^5.1.1",
     "body-parser": "^1.18.3",
     "connect": "^3.7.0",
     "connect-mongo": "^3.2.0",
@@ -61,7 +61,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "npx nodemon app.js"
   },
   "engines": {
     "node": "12.14.1"

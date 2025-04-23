@@ -9,6 +9,7 @@ var axios = require("axios");
 const WalletModel = require("./Wallet.js");
 const BonusWallet = require("../schemas/BonusWallet.js");
 const User = require("../schemas/User.js");
+const moment = require("moment");
 
 module.exports.getDataByMerchantTransactioId = async (
   merchant_transaction_id    
@@ -75,14 +76,14 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.transactionComplete,
-          message: trans.lang("message.transaction.add_success"),
+          message: "Transaction Added Successfully",
           transaction_id: data.merchant_transaction_id,
           actual_amount: data.actual_amount,
           gst: data.gst_amount,
@@ -157,7 +158,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               return next(
                 UtilJs.generateNormalOutput({
                   status: ConstantJs.successStatus,
-                  message: trans.lang("message.transaction.add_success"),
+                  message: "Transaction Added Successfully",
                 })
               );
             } else {
@@ -165,7 +166,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
               return next(
                 UtilJs.generateNormalOutput({
                   status: ConstantJs.failStatus,
-                  message: trans.lang("message.transaction.fail_payment"),
+                  message: "Transaction Failed",
                 })
               );
             }
@@ -175,7 +176,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
+                message: "Something Went Wrong",
               })
             );
           });
@@ -183,7 +184,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -191,7 +192,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }
@@ -215,7 +216,7 @@ module.exports.bonusWallet = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     }
@@ -223,7 +224,7 @@ module.exports.bonusWallet = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.data_add_successfully")
+          message:"Transaction Added Successfully",
         })
       )
     }
@@ -253,7 +254,7 @@ module.exports.update = async function (
             return resolve(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
+                message: "Something Went Wrong",
               })
             );
           }
@@ -261,7 +262,7 @@ module.exports.update = async function (
             return resolve(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
+                message: "Something Went Wrong",
               })
             );
           }
@@ -269,7 +270,7 @@ module.exports.update = async function (
             return resolve(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
-                message: trans.lang("message.update_success"),
+                message: "Data Updated Successfully",
                 data:data
               })
             );
@@ -280,7 +281,7 @@ module.exports.update = async function (
   } catch (error) {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -301,7 +302,7 @@ module.exports.updateBonusWallet = async function (req, res, next) {
       resolve(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.wallet.credit"),
+          message: "Wallet Updated Successfully",
         })
       );
     });
@@ -309,7 +310,7 @@ module.exports.updateBonusWallet = async function (req, res, next) {
   catch (error) {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 }

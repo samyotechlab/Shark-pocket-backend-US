@@ -6,8 +6,8 @@ module.exports.store = function (req) {
     user_id: "required",
     transaction_amount: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -18,8 +18,8 @@ module.exports.update = function (req) {
     user_id: "required",
     transaction_amount: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 module.exports.invoice = function (req) {
@@ -28,7 +28,6 @@ module.exports.invoice = function (req) {
     user_id: "required",
     wallet_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeFormatter(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
   return validation;
 };

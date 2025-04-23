@@ -5,14 +5,17 @@ const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const FinalScore = require("./schemas/FinalScore.js");
 const BonuPoints = require("./schemas/BonuPoints.js");
+const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
+  console.log("req.body--->", req.body);
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
   var s_data = {
     status: { $ne: 2 },
+    game_id: mongoose.Types.ObjectId(req.body.game_id),
   };
   if (req.body.type !== undefined) {
     s_data = Object.assign(s_data, {
@@ -106,6 +109,7 @@ module.exports.list = async function (req, res, next) {
         { $project: project },
       ]);
       total = total ? total.length : 0;
+      console.log("data--->",data)
       if (data && data.length > 0) {
         let ranking = 1;
         await data
@@ -126,7 +130,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -135,7 +139,7 @@ module.exports.list = async function (req, res, next) {
         return next({
           status: 0,
           data: [],
-          message: trans.lang("message.data_not_found"),
+          message: "Data Not Found",
         });
       }
     }
@@ -175,7 +179,7 @@ module.exports.getById = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not Found",
           })
         );
       }
@@ -271,7 +275,7 @@ module.exports.getByUserId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not found",
           })
         );
       }
@@ -370,7 +374,7 @@ module.exports.getByGameId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not found",
             total: 0,
           })
         );
@@ -547,7 +551,7 @@ module.exports.getByDate = function (req, res, next) {
           });
         return next({
           status: 1,
-          message: trans.lang("message.loaded_success"),
+          message: "Data Loaded Successfully",
           data: data,
           totalRecords: total,
         });
@@ -555,7 +559,7 @@ module.exports.getByDate = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.gameScore.not_found"),
+            message: "Game Score Not found",
           })
         );
       }

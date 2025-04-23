@@ -25,7 +25,7 @@ const storeNumberSelections = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -35,7 +35,7 @@ const storeNumberSelections = async function (req, res, next) {
   } catch (err) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -59,7 +59,7 @@ const storeNegativePoint = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -69,7 +69,7 @@ const storeNegativePoint = async function (req, res, next) {
   } catch (err) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -88,7 +88,7 @@ const storeSuperNumber = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -98,7 +98,7 @@ const storeSuperNumber = async function (req, res, next) {
   } catch (err) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -133,7 +133,7 @@ const storeBonusPoint = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -143,7 +143,7 @@ const storeBonusPoint = async function (req, res, next) {
   } catch (error) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -164,7 +164,7 @@ const storePlayerRanking = async function (req, res, next) {
   } catch (error) {
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -188,12 +188,12 @@ async function getListResults() {
     ) {
       return {
         status: ConstantJs.failStatus,
-        message: trans.lang("message.data_not_found"),
+        message: "Data Not Found",
       };
     }
     return {
       status: ConstantJs.successStatus,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       numbers: docs,
       oddSelection: selected,
       superNumber: supernumber,
@@ -204,7 +204,7 @@ async function getListResults() {
   } catch (err) {
     return {
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     };
   }
 }

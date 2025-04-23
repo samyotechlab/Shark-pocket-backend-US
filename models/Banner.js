@@ -9,6 +9,7 @@ const userHelper = require("../helpers/UserHelper");
 const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../helpers/S3Bucket.js");
+const moment = require("moment");
 
 const s3 = s3Bucket(); 
 const bucketName = process.env.BUCKET_NAME
@@ -50,14 +51,14 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.banner.success"),
+          message:"Banner Created Successfully",
         })
       );
     }
@@ -93,12 +94,12 @@ module.exports.list = async function (req, res, next) {
         }
         return next({
           status: 1,
-          message: trans.lang("message.loaded_success"),
+          message: "Data Loaded Successfully",
           data: data,
           totalRecords: total,
         });
       } else {
-        return next({ data: [], message: trans.lang("message.no_data") });
+        return next({ data: [], message: "No Data Found" });
       }
     }
   );
