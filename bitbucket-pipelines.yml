@@ -1,35 +1,28 @@
-# This is an example Starter pipeline configuration
-# Use a skeleton to build, test and deploy using manual and parallel steps
-# -----
-# You can specify a custom docker image from Docker Hub as your build environment.
-
-image: atlassian/default-image:3
+image: amazon/aws-cli
 
 pipelines:
   default:
-    - parallel:
-      - step:
-          name: 'Build and Test'
-          script:
-            - echo "Your build and test goes here..."
-      - step:
-          name: 'Lint'
-          script:
-            - echo "Your linting goes here..."
-      - step:
-          name: 'Security scan'
-          script:
-            - echo "Your security scan goes here..."
-
-    # The following deployment steps will be executed for each pipeline run. To configure your steps and conditionally deploy see https://support.atlassian.com/bitbucket-cloud/docs/configure-bitbucket-pipelinesyml/
     - step:
-        name: 'Deployment to Staging'
-        deployment: staging
+        name: Deploy to Elastic Beanstalk
+        caches:
+          - docker
         script:
-          - echo "Your deployment to staging script goes here..."
-    - step:
-        name: 'Deployment to Production'
-        deployment: production
-        trigger: 'manual'
-        script:
-          - echo "Your deployment to production script goes here..."
+          - echo "Zipping project..."
+          - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
+          
+          - echo "Uploading to S3..."
+          - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+          - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+          - aws configure set default.region $AWS_REGION
+          - aws s3 cp app.zip s3://$S3_BUCKET/app-${BITBUCKET_COMMIT}.zip
+          
+          - echo "Creating EB application version..."
+          - aws elasticbeanstalk create-application-version \
+              --application-name $APP_NAME \
+              --version-label $BITBUCKET_COMMIT \
+              --source-bundle S3Bucket=$S3_BUCKET,S3Key=app-${BITBUCKET_COMMIT}.zip
+          
+          - echo "Deploying to Beanstalk..."
+          - aws elasticbeanstalk update-environment \
+              --environment-name $ENV_NAME \
+              --version-label $BITBUCKET_COMMIT
