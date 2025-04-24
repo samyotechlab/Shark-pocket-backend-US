@@ -189,6 +189,7 @@ module.exports.checkPaymentStatus = async function (req, res, next) {
         );
       }
   } catch (error) {
+    console.log("error=====>",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -279,6 +280,7 @@ module.exports.update = async function (
       );
     });
   } catch (error) {
+    console.log("error=====>",error)
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -308,6 +310,7 @@ module.exports.updateBonusWallet = async function (req, res, next) {
     });
   }
   catch (error) {
+    console.log("error=====>",error)
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",

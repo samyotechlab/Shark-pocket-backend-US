@@ -8,7 +8,8 @@ const UtilJs = require("../../helpers/Util.js");
 const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
-  let page =
+   try {
+    let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
   let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
@@ -71,10 +72,21 @@ module.exports.list = async function (req, res, next) {
       }
     }
   );
+   } catch (error) {
+      console.error("Error in listing tickets:", error);
+      return next(
+         UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: "Something Went Wrong",
+         })
+      );
+    
+   }
 };
 
 module.exports.getUserTickets = async function (req, res, next) {
-  let page =
+  try {
+    let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
   let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
@@ -199,4 +211,14 @@ module.exports.getUserTickets = async function (req, res, next) {
       }
     }
   );
+  } catch (error) {
+    console.error("Error in listing tickets:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+    
+  }
 };

@@ -244,6 +244,7 @@ module.exports.list = async function (req, res, next) {
       banners: bannerTotal,
     });
   } catch (err) {
+    console.error("Error in game list:", err);
     return next({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -322,6 +323,7 @@ module.exports.historyListByUserId = async function (req, res, next) {
     try {
       userId = mongoose.Types.ObjectId(req.body.user_id);
     } catch (err) {
+      console.error("Invalid User ID format:", err);
       return next({ data: [], status: ConstantJs.failStatus, message:"Invalid User ID" });
     }
 

@@ -36,6 +36,7 @@ module.exports.store = async function (req, res, next) {
 
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Data Saved Successfully" }));
     } catch (error) {
+        console.error("Error in HelpAndSupport store:", error);
         return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }));
     }
 };

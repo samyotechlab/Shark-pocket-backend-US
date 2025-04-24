@@ -190,7 +190,7 @@ module.exports.generateRazorpayContactId = async function (req, next) {
   } catch (razorpayError) {
     console.error(
       "Razorpay API failed, but continuing:",
-      razorpayError.message
+      razorpayError
     );
     return next(
       UtilJs.generateNormalOutput({

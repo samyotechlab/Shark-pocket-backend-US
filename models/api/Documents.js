@@ -95,6 +95,7 @@ module.exports.store = async function (req, res, next) {
       })
     );
   } catch (error) {
+    console.error("Error:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -364,6 +365,7 @@ module.exports.panCard = async function (req, res, next) {
       );
     }
   } catch (error) {
+    console.error("Error:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
