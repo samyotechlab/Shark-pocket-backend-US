@@ -32,7 +32,7 @@ pipelines:
           - aws s3 ls "s3://${S3_BUCKET}" || (echo "AWS credentials test failed" && exit 1)
           
           - export VERSION_LABEL=$(echo $BITBUCKET_COMMIT | cut -c1-8)
-          - echo "Using version label: $VERSION_LABEL"
+          
           
           - echo "Uploading to S3..."
           - aws s3 cp app.zip "s3://${S3_BUCKET}/app-${VERSION_LABEL}.zip"
