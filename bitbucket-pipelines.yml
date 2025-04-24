@@ -5,6 +5,9 @@ pipelines:
     - step:
         name: Deploy to Elastic Beanstalk
         script:
+          - echo "Installing zip..."
+          - apt-get update && apt-get install -y zip
+
           - echo "Zipping project..."
           - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
           
