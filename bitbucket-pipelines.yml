@@ -1,84 +1,36 @@
-# image: python:3.11
-
-# pipelines:
-#   default:
-#     - step:
-#         name: Deploy to Elastic Beanstalk
-#         script:
-#           - echo "Installing dependencies..."
-#           - apt-get update && apt-get install -y zip unzip curl
-
-#           - echo "Installing AWS CLI..."
-#           - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-#           - unzip awscliv2.zip
-#           - ./aws/install
-
-#           - echo "Zipping project..."
-#           - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
-          
-#           - echo "Configuring AWS CLI..."
-#           # Remove any potential whitespace in credentials
-#           - export AWS_ACCESS_KEY_ID=$(echo "$AWS_ACCESS_KEY_ID" | tr -d '[:space:]')
-#           - export AWS_SECRET_ACCESS_KEY=$(echo "$AWS_SECRET_ACCESS_KEY" | tr -d '[:space:]')
-#           - export AWS_REGION=$(echo "$AWS_REGION" | tr -d '[:space:]')
-#           - export S3_BUCKET=$(echo "$S3_BUCKET" | tr -d '[:space:]')
-          
-#           - aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
-#           - aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
-#           - aws configure set default.region "$AWS_REGION"
-          
-#           # Test AWS credentials with a simple command
-#           - echo "Testing AWS credentials with S3 ls command..."
-#           - aws s3 ls "s3://${S3_BUCKET}" || (echo "AWS credentials test failed" && exit 1)
-          
-#           - export VERSION_LABEL=$(echo $BITBUCKET_COMMIT | cut -c1-8)
-          
-          
-#           - echo "Uploading to S3..."
-#           - aws s3 cp app.zip "s3://${S3_BUCKET}/app-${VERSION_LABEL}.zip"
-          
-#           - echo "Creating EB application version..."
-#           - aws elasticbeanstalk create-application-version \
-#               --application-name "$APP_NAME" \
-#               --version-label "$VERSION_LABEL" \
-#               --source-bundle S3Bucket="$S3_BUCKET",S3Key="app-${VERSION_LABEL}.zip"
-          
-#           - echo "Deploying to Beanstalk..."
-#           - aws elasticbeanstalk update-environment \
-#               --environment-name "$ENV_NAME" \
-#               --version-label "$VERSION_LABEL"
-
 image: python:3.11
 
 pipelines:
-  default:
-    - step:
-        name: Deploy to Elastic Beanstalk
-        script:
-          - echo "Installing dependencies..."
-          - apt-get update && apt-get install -y zip unzip curl
+  branches:
+    master:
+      - step:
+          name: Deploy to Elastic Beanstalk
+          script:
+            - echo "Installing dependencies..."
+            - apt-get update && apt-get install -y zip unzip curl
 
-          - echo "Installing AWS CLI..."
-          - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-          - unzip awscliv2.zip
-          - ./aws/install
+            - echo "Installing AWS CLI..."
+            - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+            - unzip awscliv2.zip
+            - ./aws/install
 
-          - echo "Zipping project..."
-          - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
-          
-          - echo "Configuring AWS CLI..."
-          - aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
-          - aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
-          - aws configure set default.region "$AWS_REGION"
-          
-          - export VERSION_LABEL=$(echo $BITBUCKET_COMMIT | cut -c1-8)
-          
-          
-          - echo "Uploading to S3..."
-          - aws s3 cp app.zip "s3://${S3_BUCKET}/app-${VERSION_LABEL}.zip"
-          
-          - echo "Creating EB application version..."
-          - aws elasticbeanstalk create-application-version --application-name "$APP_NAME" --version-label "$VERSION_LABEL" --source-bundle S3Bucket="$S3_BUCKET",S3Key="app-${VERSION_LABEL}.zip"
-          
-          - echo "Deploying to Beanstalk..."
-          - aws elasticbeanstalk update-environment --environment-name "$ENV_NAME" --version-label "$VERSION_LABEL"
+            - echo "Zipping project..."
+            - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
+            
+            - echo "Configuring AWS CLI..."
+            - aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
+            - aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
+            - aws configure set default.region "$AWS_REGION"
+            
+            - export VERSION_LABEL=$(echo $BITBUCKET_COMMIT | cut -c1-8)
+            
+            - echo "Uploading to S3..."
+            - aws s3 cp app.zip "s3://${S3_BUCKET}/app-${VERSION_LABEL}.zip"
+            
+            - echo "Creating EB application version..."
+            - aws elasticbeanstalk create-application-version --application-name "$APP_NAME" --version-label "$VERSION_LABEL" --source-bundle S3Bucket="$S3_BUCKET",S3Key="app-${VERSION_LABEL}.zip"
+            
+            - echo "Deploying to Beanstalk..."
+            - aws elasticbeanstalk update-environment --environment-name "$ENV_NAME" --version-label "$VERSION_LABEL"
+            
+            - echo "✅ Deployment successful! Environment '$ENV_NAME' is now running version '$VERSION_LABEL'."

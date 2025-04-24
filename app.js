@@ -50,7 +50,7 @@ app.set("view engine", "ejs");
 const PORT = process.env.PORT || 8080;
 
 app.get("/cicd", (req, res) => {
-  res.send("CICD is working fine");
+  res.send("CICD is working fine and the server is up and running.");
 });
 
 app.listen(PORT, "0.0.0.0", function (err) {
