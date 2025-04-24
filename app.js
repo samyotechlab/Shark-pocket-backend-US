@@ -2,8 +2,8 @@ const http = require("http");
 const mongoose = require("mongoose");
 const app = require("./app_express")(mongoose, false);
 const Admin = require("./models/schemas/Admin.js");
-const bcrypt = require("bcrypt")
-const dotenv = require('dotenv')
+const bcrypt = require("bcrypt");
+const dotenv = require("dotenv");
 dotenv.config();
 mongoose.Promise = global.Promise;
 const connectDB = async (DATABASE_URL) => {
@@ -34,7 +34,7 @@ const connectDB = async (DATABASE_URL) => {
     process.exit();
   }
 };
-connectDB(process.env.DATABASE_URL)
+connectDB(process.env.DATABASE_URL);
 mongoose.set("useCreateIndex", true);
 mongoose.set("debug", false);
 mongoose.set("useFindAndModify", false);
@@ -47,8 +47,8 @@ const User = require("./models/schemas/User.js");
 const { updateRanksForAllGames } = require("./models/api/FinalScore.js");
 app.use("/phonePay", phonePay);
 app.set("view engine", "ejs");
-const PORT = process.env.PORT || 8080
-app.listen(PORT,'0.0.0.0', function (err) {
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, "0.0.0.0", function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
 });
@@ -56,3 +56,4 @@ app.listen(PORT,'0.0.0.0', function (err) {
 //   console.log(`Server running at ${process.env.BASE_URL}`);
 //   console.log("listening on *:" + process.env.PORT);
 // });
+console.log("Server running at " + process.env.BASE_URL);
