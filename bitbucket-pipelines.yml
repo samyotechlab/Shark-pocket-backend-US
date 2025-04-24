@@ -17,13 +17,24 @@ pipelines:
           - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
           
           - echo "Configuring AWS CLI..."
+          # Remove any potential whitespace in credentials
+          - export AWS_ACCESS_KEY_ID=$(echo "$AWS_ACCESS_KEY_ID" | tr -d '[:space:]')
+          - export AWS_SECRET_ACCESS_KEY=$(echo "$AWS_SECRET_ACCESS_KEY" | tr -d '[:space:]')
+          - export AWS_REGION=$(echo "$AWS_REGION" | tr -d '[:space:]')
+          - export S3_BUCKET=$(echo "$S3_BUCKET" | tr -d '[:space:]')
+          
           - aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
           - aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
           - aws configure set default.region "$AWS_REGION"
           
-          - echo "Uploading to S3..."
+          # Test AWS credentials with a simple command
+          - echo "Testing AWS credentials with S3 ls command..."
+          - aws s3 ls "s3://${S3_BUCKET}" || (echo "AWS credentials test failed" && exit 1)
+          
           - export VERSION_LABEL=$(echo $BITBUCKET_COMMIT | cut -c1-8)
-        
+          - echo "Using version label: $VERSION_LABEL"
+          
+          - echo "Uploading to S3..."
           - aws s3 cp app.zip "s3://${S3_BUCKET}/app-${VERSION_LABEL}.zip"
           
           - echo "Creating EB application version..."
