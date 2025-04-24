@@ -180,7 +180,7 @@ module.exports.store = async function (req, res, next) {
     //     );
     //   }
   } catch (error) {
-    console.error("Bank verification error:", error.message || error);
+    console.error("Bank verification error:", error || error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.errorStatus,
