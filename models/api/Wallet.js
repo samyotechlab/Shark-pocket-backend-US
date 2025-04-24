@@ -362,6 +362,7 @@ module.exports.checkStatus = async function (req, res, next) {
       );
     }
   } catch (error) {
+    console.error("Error in checkStatus:", error);
     return res.status(500).json(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -415,6 +416,7 @@ module.exports.transactionDetails = async function (_id, next) {
       }
     );
   } catch (error) {
+    console.error("Error in transactionDetails:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -488,6 +490,7 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
       }
     );
   } catch (error) {
+    console.error("Error in transactionDepositeDetails:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

@@ -341,6 +341,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   const hash = req.body.mobilHash;
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp", otp);
     const mobile = String(req.body.phoneNumber);
     const userObjData = new User({
       mobile: mobile,
@@ -381,6 +382,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
   } else {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp", otp);
     await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
 
     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
@@ -487,6 +489,7 @@ module.exports.profileUpdate = async function (req, res, next) {
       data: userUpdateData,
     });
   } catch (error) {
+    console.error("Error in profileUpdate:", error);
     return next({ status: 0, message: error.message });
   }
 };
@@ -675,6 +678,7 @@ module.exports.imageUpdate = async function (req, res, next) {
       },
     });
   } catch (error) {
+    console.error("Error in imageUpdate:", error);  
     return next({ status: 0, message: error.message });
   }
 };

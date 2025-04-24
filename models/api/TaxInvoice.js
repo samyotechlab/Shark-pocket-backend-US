@@ -52,6 +52,7 @@ module.exports.taxInvoice = async function (req, res, next) {
       })
     );
   } catch (err) {
+    console.error("Error in generating invoice:", err);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

@@ -161,6 +161,7 @@ module.exports.store = async function (req, res, next) {
       );
     }
   } catch (razorpayError) {
+    console.error("Error in Razorpay API:", razorpayError);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -419,6 +420,7 @@ module.exports.showTdsCalculation = async function (req, res, next) {
       );
     }
   } catch (error) {
+    console.error("Error in showTdsCalculation:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

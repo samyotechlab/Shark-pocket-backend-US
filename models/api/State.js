@@ -6,6 +6,7 @@ const UtilJs = require('../../helpers/Util.js');
 const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
+  try {
     var s_data = {
         status: { $ne: 0 },
     };
@@ -45,4 +46,14 @@ module.exports.list = async function (req, res, next) {
                 });
         }
     });
+  } catch (error) {
+    console.error("Error in listing states:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+    
+  }
 }

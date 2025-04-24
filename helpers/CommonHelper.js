@@ -166,12 +166,19 @@ module.exports.numberPadding = function (number, targetLength) {
 }
 
 module.exports.generateOTP = async function () {
+   try {
+    console.log("OTP Generation",locals.isLive);
     if (locals.isLive == 1) {
         var dd = Math.floor(1000 + Math.random() * 9000);
         return dd;
     } else {
         return 1234;
     }
+   } catch (error) {
+        console.error("Error in generateOTP:", error);
+        throw new Error("Something went wrong while generating OTP.");
+    
+   }
 }
 
 module.exports.findWithAttr = function (array, attr, value) {
@@ -190,6 +197,7 @@ module.exports.numberWithCommas = function (x) {
 }
 
 module.exports.inArrayCounter = function (array, value) {
+   try {
     return new Promise(async function (resolve, reject) {
         let j = 0;
         for (var i = 0; i < array.length; i += 1) {
@@ -200,13 +208,22 @@ module.exports.inArrayCounter = function (array, value) {
         }
         resolve(j); return;
     });
+   } catch (error) {
+         console.error("Error in inArrayCounter:", error);
+         throw new Error("Something went wrong while counting array elements.");
+   }
 }
 
 module.exports.getFinancialYear = async () => {
-    const currentDate = moment();
-    const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
-    const financialYearEnd = financialYearStart + 1;
-    return `${financialYearStart}-${financialYearEnd}`;
+    try {
+        const currentDate = moment();
+        const financialYearStart = currentDate.month() >= 3 ? currentDate.year() : currentDate.year() - 1;
+        const financialYearEnd = financialYearStart + 1;
+        return `${financialYearStart}-${financialYearEnd}`;
+    } catch (error) {
+        console.error("Error in getFinancialYear:", error);
+        throw new Error("Something went wrong while fetching financial year.");    
+    }
 };
 
 

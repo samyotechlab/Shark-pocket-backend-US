@@ -22,6 +22,7 @@ const decryptMiddleware = async (req, res, next) => {
     req.decryptedData = decryptedData;
     next();
   } catch (error) {
+    console.error("Decryption error:", error);
     res.status(500).send({ error: "Decryption failed." });
   }
 };
@@ -37,6 +38,7 @@ module.exports.staticKeyDecryptionMiddleWare = async (req, res, next) => {
     req.decryptedData = decryptedData;
     next();
   } catch (error) {
+    console.error("Decryption error:", error);
     res.status(500).send({ error: "Decryption failed." });
   }
 }

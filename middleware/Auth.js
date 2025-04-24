@@ -20,6 +20,7 @@ module.exports.adminLogin = function(req, res, next) {
         // check blocked = 0
         next();
     } catch (error) {
+        console.log('error', error);
         return next(response(req, res));
     }
 };
@@ -38,6 +39,7 @@ module.exports.userLogin = function(req, res, next) {
         // check blocked = 0
         next();
     } catch (error) {
+        console.log('error', error);
         return next(response(req, res));
     }
 };

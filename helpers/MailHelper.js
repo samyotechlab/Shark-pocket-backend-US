@@ -20,6 +20,7 @@ module.exports.sendEmail = function (to, subject, html) {
                 resolve(true)
             })
             .catch((error) => {
+                console.error(error)
                 resolve(false)
             })
     });

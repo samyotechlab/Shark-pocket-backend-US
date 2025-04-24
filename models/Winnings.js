@@ -134,6 +134,7 @@ module.exports.addAmount = async function (req, res, next) {
       });
     }
   } catch (err) {
+    console.error("Error updating amount:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",

@@ -75,6 +75,7 @@ module.exports.GetBonusData = async function (req, res, next) {
       }
     );
   } catch (error) {
+    console.error("Error in fetching bonus data:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,

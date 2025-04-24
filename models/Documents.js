@@ -7,12 +7,12 @@ const BankAccount = require('./schemas/BankAccountDocument.js')
 const BankAccount2 = require('./schemas/BankAccount2.js')
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
-const {GetObjectCommand } = require("@aws-sdk/client-s3");
+const { GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../helpers/S3Bucket.js");
 const mongoose = require("mongoose");
 const User = require("./schemas/User.js");
-const s3 = s3Bucket(); 
+const s3 = s3Bucket();
 const moment = require("moment");
 
 const bucketName = process.env.BUCKET_NAME
@@ -54,150 +54,163 @@ module.exports.aadharList = async function (req, res, next) {
       return next({ data: [], message: "No Data Found" });
     }
   } catch (err) {
-    return next({ status: 0, message: "Error fetching data" });
+    console.error("Error fetching data:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "aadhar List not found",
+      })
+    );
   }
 }
-  
-  
-  module.exports.panCardList = async function (req, res, next) {
+
+
+module.exports.panCardList = async function (req, res, next) {
+  try {
     PanCard.aggregate(
-        [{ $sort: { created_at: -1 } }],
-        async function (err, data) {
-          if (err) {
-            return next({ status: 0, message: "Error fetching data" });
-          }
-    
-          if (data && data.length > 0) {
-            for (let row of data) {
-              if (row.pan_card) {
-                const imageName = row.pan_card;
-                const getObjectParams = {
-                  Bucket: bucketName,
-                  Key: `pan_card/${imageName}`,
-                };
-                const command = new GetObjectCommand(getObjectParams);
-                row.pan_card = await getSignedUrl(s3, command, { expiresIn: 3600 });
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-              }
-            }
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-            });
-          } else {
-            return next({ data: [], message: "No Data Found" });
-          }
+      [{ $sort: { created_at: -1 } }],
+      async function (err, data) {
+        if (err) {
+          return next({ status: 0, message: "Error fetching data" });
         }
-      );
-  }
 
-  module.exports.bankAccountList = async function (req, res, next) {
-    try {
-      const data = await BankAccount2.aggregate([
-        { $match: { status: "pending" } },
-        { $sort: { created_at: -1 } }
-      ]);
-      if (data && data.length > 0) {
-        const promises = data.map(async (row) => {
-            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-        });
-  
-        await Promise.all(promises);
-  
-        return next({
-          status: 1,
-          message: "Data Loaded Successfully",
-          data: data,
-        });
-      } else {
-        return next({ data: [], message: "No Data Found" });
-      }
-    } catch (err) {
-      return next({ status: 0, message: "Error fetching data" });
-    }
-  }
-
-  module.exports.bankAccountById = async function (req, res, next) {
-    try {
-      const bankId = mongoose.Types.ObjectId(req.body.bank_id);
-  
-      const data = await BankAccount.aggregate([
-        { $match: { bank_id: bankId } },
-        { $sort: { created_at: -1 } }
-      ]);
-      if (data && data.length > 0) {      
-        const promises = data.map(async (row) => {
-          if (row.bank_image) {
-            const imageName = row.bank_image;
-            const getObjectParams = {
-              Bucket: bucketName,
-              Key: `bank_account/${imageName}`,
-            };
-            const command = new GetObjectCommand(getObjectParams);
-            row.bank_image = await getSignedUrl(s3, command, { expiresIn: 3600 });
-            row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-            row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+        if (data && data.length > 0) {
+          for (let row of data) {
+            if (row.pan_card) {
+              const imageName = row.pan_card;
+              const getObjectParams = {
+                Bucket: bucketName,
+                Key: `pan_card/${imageName}`,
+              };
+              const command = new GetObjectCommand(getObjectParams);
+              row.pan_card = await getSignedUrl(s3, command, { expiresIn: 3600 });
+              row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+              row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+            }
           }
-        });
-  
-        await Promise.all(promises);
-  
-        return next({
-          status: 1,
-          message: "Data Loaded Successfully",
-          data: data,
-        });
-      } else {
-        return next({ data: [], message: "No Data Found" });
+          return next({
+            status: 1,
+            message: "Data Loaded Successfully",
+            data: data,
+          });
+        } else {
+          return next({ data: [], message: "No Data Found" });
+        }
       }
-    } catch (err) {
-      return next({ status: 0, message: "Error fetching data" });
-    }
+    );
+  } catch (error) {
+    console.error("Error in panCardList:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Pan List not found",
+      })
+    );
   }
+}
 
-  module.exports.verifyBankAccount = async function (req, res, next) {
+module.exports.bankAccountList = async function (req, res, next) {
+  try {
+    const data = await BankAccount2.aggregate([
+      { $match: { status: "pending" } },
+      { $sort: { created_at: -1 } }
+    ]);
+    if (data && data.length > 0) {
+      const promises = data.map(async (row) => {
+        row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+        row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+      });
 
-    try {
-      const { user_id, bank_id } = req.body;
-      if (!user_id || !bank_id) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Please Provide Valid Inputs",
-          })
-        );
-      }
-  
-      const bankObjectId = mongoose.Types.ObjectId(bank_id);
-      const userObjectId = mongoose.Types.ObjectId(user_id);
-  
-      const updates = [
-        BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
-        BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
-        User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
-      ];
-  
-      const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
-  
-      if (!bankUpdate || !bank2Update || !userUpdate) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Something Went Wrong",
-          })
-        );
-      }
-  
+      await Promise.all(promises);
+
+      return next({
+        status: 1,
+        message: "Data Loaded Successfully",
+        data: data,
+      });
+    } else {
+      return next({ data: [], message: "No Data Found" });
+    }
+  } catch (err) {
+    console.error("Error fetching data:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Error fetching data", 
+      })
+    );
+  }
+}
+
+module.exports.bankAccountById = async function (req, res, next) {
+  try {
+    const bankId = mongoose.Types.ObjectId(req.body.bank_id);
+
+    const data = await BankAccount.aggregate([
+      { $match: { bank_id: bankId } },
+      { $sort: { created_at: -1 } }
+    ]);
+    if (data && data.length > 0) {
+      const promises = data.map(async (row) => {
+        if (row.bank_image) {
+          const imageName = row.bank_image;
+          const getObjectParams = {
+            Bucket: bucketName,
+            Key: `bank_account/${imageName}`,
+          };
+          const command = new GetObjectCommand(getObjectParams);
+          row.bank_image = await getSignedUrl(s3, command, { expiresIn: 3600 });
+          row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+          row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+        }
+      });
+
+      await Promise.all(promises);
+
+      return next({
+        status: 1,
+        message: "Data Loaded Successfully",
+        data: data,
+      });
+    } else {
+      return next({ data: [], message: "No Data Found" });
+    }
+  } catch (err) {
+    console.error("Error fetching data:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Error fetching data",
+      })
+    );
+  }
+}
+
+module.exports.verifyBankAccount = async function (req, res, next) {
+
+  try {
+    const { user_id, bank_id } = req.body;
+    if (!user_id || !bank_id) {
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Data Updated Successfully",
+          status: ConstantJs.failStatus,
+          message: "Please Provide Valid Inputs",
         })
       );
-    } catch (error) {
+    }
+
+    const bankObjectId = mongoose.Types.ObjectId(bank_id);
+    const userObjectId = mongoose.Types.ObjectId(user_id);
+
+    const updates = [
+      BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
+      BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
+      User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
+    ];
+
+    const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
+
+    if (!bankUpdate || !bank2Update || !userUpdate) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -205,47 +218,48 @@ module.exports.aadharList = async function (req, res, next) {
         })
       );
     }
-  };
 
-  module.exports.verifyPan = async function (req, res, next) {
-    try {
-      const { user_id, bank_id } = req.body;
-      if (!user_id || !bank_id) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Please Provide Valid Inputs",
-          })
-        );
-      }
-  
-      const bankObjectId = mongoose.Types.ObjectId(bank_id);
-      const userObjectId = mongoose.Types.ObjectId(user_id);
-  
-      const updates = [
-        BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
-        BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
-        User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
-      ];
-  
-      const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
-  
-      if (!bankUpdate || !bank2Update || !userUpdate) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Something Went Wrong",
-          })
-        );
-      }
-  
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Data Updated Successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Error in verifyBankAccount:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
+};
+
+module.exports.verifyPan = async function (req, res, next) {
+  try {
+    const { user_id, bank_id } = req.body;
+    if (!user_id || !bank_id) {
       return next(
         UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Data Updated Successfully",
+          status: ConstantJs.failStatus,
+          message: "Please Provide Valid Inputs",
         })
       );
-    } catch (error) {
+    }
+
+    const bankObjectId = mongoose.Types.ObjectId(bank_id);
+    const userObjectId = mongoose.Types.ObjectId(user_id);
+
+    const updates = [
+      BankAccount.findOneAndUpdate({ bank_id: bankObjectId }, { status: 1 }),
+      BankAccount2.findOneAndUpdate({ _id: bankObjectId }, { status: "approved" }),
+      User.findOneAndUpdate({ _id: userObjectId }, { is_account_verified: 1 })
+    ];
+
+    const [bankUpdate, bank2Update, userUpdate] = await Promise.all(updates);
+
+    if (!bankUpdate || !bank2Update || !userUpdate) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -253,6 +267,21 @@ module.exports.aadharList = async function (req, res, next) {
         })
       );
     }
-  };
 
-  
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Data Updated Successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Error in verifyPan:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
+};
+

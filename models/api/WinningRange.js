@@ -48,6 +48,7 @@ module.exports.addWinningRange = async function (data, res) {
       data: existingData
     });
   } catch (error) {
+    console.error("Error in addWinningRange:", error);
     return res.status(500).json({ error: error.message });
   }
 };
@@ -60,6 +61,7 @@ module.exports.getWinningRange = async function (game_id,res) {
         }
         res.json(rangeData);
       } catch (error) {
+        console.error("Error in getWinningRange:", error);
         res.status(500).json({ error: error.message });
       }
     }
@@ -84,6 +86,7 @@ module.exports.updateWinningRange = async function (game_id, data,res) {
     
         res.json({ message: "Ranges updated successfully", data: updatedRange });
       } catch (error) {
+        console.error("Error in updateWinningRange:", error);
         res.status(500).json({ error: error.message });
       }
     }

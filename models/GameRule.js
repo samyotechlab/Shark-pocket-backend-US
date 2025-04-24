@@ -33,6 +33,7 @@ const storeNumberSelections = async function (req, res, next) {
       numberSelection: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating number selections:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -67,6 +68,7 @@ const storeNegativePoint = async function (req, res, next) {
       negativePoint: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating negative points:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -96,6 +98,7 @@ const storeSuperNumber = async function (req, res, next) {
       negativePoint: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating super number:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -141,6 +144,7 @@ const storeBonusPoint = async function (req, res, next) {
       bonusPoint: updatedDoc,
     });
   } catch (error) {
+    console.error("Error updating bonus points:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -162,6 +166,7 @@ const storePlayerRanking = async function (req, res, next) {
       gameRules: gameRules,
     });
   } catch (error) {
+    console.error("Error updating player ranking:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",
@@ -202,6 +207,7 @@ async function getListResults() {
       playerRanking: palyerranking,
     };
   } catch (err) {
+    console.error("Error fetching data:", err);
     return {
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",

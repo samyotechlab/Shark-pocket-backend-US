@@ -65,7 +65,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
-    console.log("Error in send Otp ",error.data.message)
+    console.log("Error in send Otp ",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -318,7 +318,7 @@ module.exports.AadharVerificationConfirmation = async function (
       data: userUpdateResult,
     });
   } catch (error) {
-    console.error("Error in Aadhar Verification:", error.message);
+    console.error("Error in Aadhar Verification:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",
@@ -373,7 +373,7 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
       data: updatedUser,
     });
   } catch (error) {
-    console.error("Error in Aadhar Verification Rejection:", error.message);
+    console.error("Error in Aadhar Verification Rejection:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",
