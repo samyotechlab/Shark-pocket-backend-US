@@ -4,8 +4,6 @@ pipelines:
   default:
     - step:
         name: Deploy to Elastic Beanstalk
-        caches:
-          - docker
         script:
           - echo "Zipping project..."
           - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
