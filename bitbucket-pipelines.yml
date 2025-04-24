@@ -1,20 +1,27 @@
-image: amazon/aws-cli
+image: python:3.11
 
 pipelines:
   default:
     - step:
         name: Deploy to Elastic Beanstalk
         script:
-          - echo "Installing zip..."
-          - apt-get update && apt-get install -y zip
+          - echo "Installing dependencies..."
+          - apt-get update && apt-get install -y zip unzip curl
+
+          - echo "Installing AWS CLI..."
+          - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+          - unzip awscliv2.zip
+          - ./aws/install
 
           - echo "Zipping project..."
           - zip -r app.zip . -x "*.git*" "node_modules/*" "bitbucket-pipelines.yml"
           
-          - echo "Uploading to S3..."
+          - echo "Configuring AWS CLI..."
           - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
           - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
           - aws configure set default.region $AWS_REGION
+          
+          - echo "Uploading to S3..."
           - aws s3 cp app.zip s3://$S3_BUCKET/app-${BITBUCKET_COMMIT}.zip
           
           - echo "Creating EB application version..."
