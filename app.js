@@ -48,6 +48,11 @@ const { updateRanksForAllGames } = require("./models/api/FinalScore.js");
 app.use("/phonePay", phonePay);
 app.set("view engine", "ejs");
 const PORT = process.env.PORT || 8080;
+
+app.get("/cicd", (req, res) => {
+  res.send("CICD is working fine");
+});
+
 app.listen(PORT, "0.0.0.0", function (err) {
   console.log(`Server running at ${process.env.BASE_URL}`);
   console.log("listening on *:" + process.env.PORT);
@@ -56,6 +61,3 @@ app.listen(PORT, "0.0.0.0", function (err) {
 //   console.log(`Server running at ${process.env.BASE_URL}`);
 //   console.log("listening on *:" + process.env.PORT);
 // });
-console.log("Server running at " + process.env.BASE_URL);
-
-
