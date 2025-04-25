@@ -6,6 +6,12 @@ module.exports.store = async function (req, res, next) {
     });
 };
 
+module.exports.approved = async function (req, res, next) {
+    WalletRequest.approved(req, res, function (data) {
+        res.send(data);
+    });
+};
+
 module.exports.list = async function (req, res, next) {
     WalletRequest.list(req,res, function (data) {
         res.send(data);

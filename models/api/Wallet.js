@@ -499,3 +499,21 @@ module.exports.transactionDepositeDetails = async function (req,res, next) {
     );
   }
 };
+
+module.exports.getTotalDepositBalance = async function (userId) {
+  const totalDepositBalance = await Wallet.aggregate([
+    {
+      $match: {
+        user_id: mongoose.Types.ObjectId(userId),
+        type: 1,
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        total: { $sum: "$transaction_amount" },
+      },
+    },
+  ]);
+  return totalDepositBalance.length > 0 ? totalDepositBalance[0].total : 0;
+};
