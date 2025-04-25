@@ -3,8 +3,10 @@ const State = require('../schemas/State.js');
 const CommonHelper = require('../../helpers/CommonHelper.js');
 const ConstantJs = require('../../helpers/Constant.js')
 const UtilJs = require('../../helpers/Util.js');
+const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
+  try {
     var s_data = {
         status: { $ne: 0 },
     };
@@ -40,8 +42,18 @@ module.exports.list = async function (req, res, next) {
                 });
             },
                 Promise.resolve(null)).then(function (arrayOfResults) {
-                    return next({ status: 1, message: trans.lang('message.loaded_success'), data: data, totalRecords: total });
+                    return next({ status: 1, message: "Data Loaded Successfully", data: data, totalRecords: total });
                 });
         }
     });
+  } catch (error) {
+    console.error("Error in listing states:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+    
+  }
 }

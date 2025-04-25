@@ -44,6 +44,7 @@ module.exports.send = function(title, msg, receiver_token,type) {
             admin.messaging().send(message).then(res => {
                 resolve(true);
             }).catch(err => {
+                console.log("Error in sending notification", err);
                 resolve(false);
             })
         }

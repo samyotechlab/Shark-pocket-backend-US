@@ -10,6 +10,7 @@ module.exports.userAvatar = function (avatar) {
 
 
 module.exports.gameImage = function (images) {
+    console.log("gameImage", locals);
     return new Promise(function (resolve, reject) {
         if (images != "") {
             resolve(locals.game_image.path + images);

@@ -46,7 +46,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });

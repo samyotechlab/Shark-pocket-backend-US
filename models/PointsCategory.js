@@ -4,6 +4,7 @@ const PointsCategoryValidator = require('./validators/PointsCategoryValidator.js
 const CommonHelper = require('../helpers/CommonHelper');
 const ConstantJs = require('../helpers/Constant.js')
 const UtilJs = require('../helpers/Util.js');
+const moment = require("moment");
 
 module.exports.store = async function (req, res, next) {
     const isValid = PointsCategoryValidator.store(req.body);
@@ -19,9 +20,9 @@ module.exports.store = async function (req, res, next) {
     });
     pointsCategoryData.save(function (error, data) {
         if (error) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         } else {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.pointsCategory.add_success')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:"Points Category Created Successfully"}))
 
         }
     });
@@ -29,7 +30,7 @@ module.exports.store = async function (req, res, next) {
 
 module.exports.list = async function (req,res, next) {
     let page = (req.body.page !== undefined && req.body.page !== '') ? req.body.page : 1;
-    let perPage = locals.pages;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
     let start = parseInt(page * perPage) - perPage;
     var s_data = {
         status: {$ne:2}
@@ -69,7 +70,7 @@ module.exports.list = async function (req,res, next) {
                 });
             }, 
             Promise.resolve(null)).then(function (arrayOfResults) {
-                return next({ status: 1, message: trans.lang('message.loaded_success'),data:data, totalRecords: total });
+                return next({ status: 1, message: "Data Loaded Successfully",data:data, totalRecords: total });
             });
         }
     });
@@ -120,13 +121,13 @@ module.exports.update = async function (req,res, next) {
     PointsCategory.findOneAndUpdate({_id: mongoose.Types.ObjectId(req.body._id)}, pointsCategoryData,async function (err, data) {
 
         if (err) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         }
         if (!data) {
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:trans.lang('message.something_went_wrong')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.failStatus,message:"Something Went Wrong"}))
         }
         if(data){
-            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:trans.lang('message.update_success')}))
+            return next(UtilJs.generateNormalOutput({status:ConstantJs.successStatus,message:"Points Category Updated Successfully"}))
         }
         // const dd = await Game.findById(req.body._id);
         // return next(UtilJs.generateOutput(dd,err))

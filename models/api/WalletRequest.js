@@ -7,6 +7,10 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const { default: axios } = require("axios");
 const BankAccount2 = require("../schemas/BankAccount2.js");
+const moment = require("moment");
+const { v4: uuidv4 } = require("uuid");
+const WalletModel = require("./Wallet.js");
+const Winnings = require("../schemas/Winnings.js");
 
 module.exports.getById = async function (id) {
   return new Promise(function (resolve, reject) {
@@ -111,7 +115,7 @@ module.exports.store = async function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.failStatus,
-                message: trans.lang("message.something_went_wrong"),
+                message: "Something Went Wrong",
               })
             );
           } else {
@@ -138,7 +142,8 @@ module.exports.store = async function (req, res, next) {
             return next(
               UtilJs.generateNormalOutput({
                 status: ConstantJs.successStatus,
-                message: trans.lang("message.walletRequest.success"),
+                message: "Wallet Request Created Successfully",
+                data: data._id,
               })
             );
           }
@@ -147,7 +152,7 @@ module.exports.store = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.walletRequest.no_amount"),
+            message: "Insufficient Balance",
           })
         );
       }
@@ -155,15 +160,158 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.user.not_found"),
+          message: "User Not Found",
         })
       );
     }
   } catch (razorpayError) {
+    console.error("Error in Razorpay API:", razorpayError);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.walletRequest.reject"),
+        message: "Wallet Request Failed",
+      })
+    );
+  }
+};
+
+module.exports.approved = async function (req, res, next) {
+  const rowData = JSON.parse(req?.decryptedData)
+  console.log("Request Body:", rowData);
+
+  try {
+    const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
+    console.log("idempotencyKey-->", idempotencyKey)
+
+    const payoutPayload = {
+      account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
+      amount: rowData.amount * 100,
+      currency: "INR",
+      mode: "IMPS",
+      purpose: "payout",
+      fund_account: {
+        account_type: "bank_account",
+        bank_account: {
+          name: rowData.name,
+          ifsc: rowData.ifsc,
+          account_number: rowData.account_number
+        },
+        contact: {
+          name: rowData.name,
+          contact: rowData.mobileNumber,
+          type: "customer",
+          reference_id: `Contact ID ${rowData.user_id}`,
+          notes: {
+            notes_key_1: "Gamer ID",
+            notes_key_2: "Gamer contact id creation"
+          }
+        }
+      },
+      queue_if_low_balance: false,
+      reference_id: `Txn_${rowData.user_id}`,
+      narration: "Fund Transfer",
+      notes: {
+        notes_key_1: "Winning Amount",
+        notes_key_2: "Winning Amount Transfer",
+      },
+    }
+
+    console.log("payoutPayload-->", payoutPayload)
+
+
+    const razorpayHeaders = {
+      "Content-Type": "application/json",
+      "X-Payout-Idempotency": idempotencyKey,
+      Authorization: `Basic ${Buffer.from(
+        `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
+      ).toString("base64")}`,
+    };
+
+    const razorpayResponse = await axios.post(
+      ConstantJs.razorpay_create_Payout_url,
+      payoutPayload,
+      { headers: razorpayHeaders }
+    );
+    console.log("Razorpay Payout Response:", razorpayResponse.data);
+
+    const WalletRequestData = {
+      _id: rowData._id,
+      user_id: rowData.user_id,
+      amount: rowData.amount,
+      status: ConstantJs.walletRequestedApprove,
+      updated_at: moment.utc().valueOf(),
+      razorpay_payout_data: razorpayResponse.data,
+    };
+
+    const updatedWalletRequest = await WalletRequest.findOneAndUpdate(
+      { _id: mongoose.Types.ObjectId(rowData._id) },
+      WalletRequestData,
+      { new: true }
+    );
+
+    if (!updatedWalletRequest) {
+      console.error("Error updating wallet request:", updatedWalletRequest);
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Something Went Wrong",
+        })
+      );
+    }
+
+    const depositAmt = await WalletModel.getTotalDepositBalance(
+      WalletRequestData.user_id
+    );
+
+    const tds =
+      (WalletRequestData.amount - depositAmt) * ConstantJs.tdsDeduction;
+    const user_amount = WalletRequestData.amount - tds;
+
+    const winningsData = new Winnings({
+      user_id: WalletRequestData.user_id,
+      winning_amount: WalletRequestData.amount,
+      user_amount: user_amount,
+      transaction_id: CommonHelper.generateCustomId(),
+      transaction_note: ConstantJs.credit_winning_transaction_note,
+      type: ConstantJs.credit,
+      tds: tds,
+      status: ConstantJs.activeStatus,
+      created_at: moment().valueOf(),
+    });
+
+    await winningsData.save(async function (error, data) {
+      if (error) {
+        console.error("Error saving winnings data:", error);
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: "Something Went Wrong",
+          })
+        );
+      }
+      // console.log("Winnings Data Saved:", typeof(Number(WalletRequestData.amount)));
+      // const updatedUser = await User.findOneAndUpdate(
+      //   { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
+      //   { $inc: { total_earning: +Number(WalletRequestData.amount) } },
+      //   { new: true }
+      // );
+      // console.log("Updated User:", updatedUser);
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.successStatus,
+          message: "Wallet Request Approved Successfully",
+        })
+      );
+    });
+  } catch (razorpayError) {
+    console.error(
+      "Razorpay Payout API failed:",
+      razorpayError.response?.data || razorpayError.message
+    );
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Razorpay payout processing failed.",
       })
     );
   }
@@ -172,7 +320,7 @@ module.exports.store = async function (req, res, next) {
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -182,7 +330,7 @@ module.exports.list = async function (req, res, next) {
     _id: "$_id",
     user_id: "$user_id",
     amount: "$amount",
-    paying_amount:"$paying_amount",
+    paying_amount: "$paying_amount",
     status: "$status",
     created_at: "$created_at",
   };
@@ -220,7 +368,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -229,7 +377,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.loaded_success"),
+            message: "Data Loaded Successfully",
             totalRecords: 0,
           })
         );
@@ -347,7 +495,7 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   } else {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.user.not_found"),
+      message: "User Not Found",
     });
   }
 };
@@ -413,15 +561,16 @@ module.exports.showTdsCalculation = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.user.not_found"),
+          message: "User Not Found",
         })
       );
     }
   } catch (error) {
+    console.error("Error in showTdsCalculation:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

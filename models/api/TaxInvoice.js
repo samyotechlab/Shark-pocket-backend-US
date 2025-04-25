@@ -7,6 +7,7 @@ const fs = require("fs");
 const pdf = require("pdf-creator-node");
 const path = require("path");
 const { update } = require("./Transaction.js");
+const moment = require("moment");
 
 module.exports.taxInvoice = async function (req, res, next) {
   const isValid = WalletValidator.invoice(req.body);
@@ -51,10 +52,11 @@ module.exports.taxInvoice = async function (req, res, next) {
       })
     );
   } catch (err) {
+    console.error("Error in generating invoice:", err);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

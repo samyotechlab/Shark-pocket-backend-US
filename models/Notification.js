@@ -4,6 +4,7 @@ const NotificationValidator = require("./validators/NotificationValidator.js");
 const CommonHelper = require("../helpers/CommonHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
+const moment = require("moment");
 
 module.exports.store = async function (notificationReq) {
   const isValid = NotificationValidator.store(notificationReq.body);
@@ -29,14 +30,14 @@ module.exports.store = async function (notificationReq) {
       return (
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return (
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.notification.add_success"),
+          message: "Notification Sent Successfully",
         })
       );
     }
@@ -66,14 +67,14 @@ module.exports.broadcast = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.notification.broadcast_success"),
+          message: "Notification Sent Successfully",
         })
       );
     }
@@ -83,7 +84,7 @@ module.exports.broadcast = async function (req, res, next) {
 module.exports.list = async function (req, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
   var s_data = {};
   var project = {
@@ -136,7 +137,7 @@ module.exports.list = async function (req, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -144,7 +145,7 @@ module.exports.list = async function (req, next) {
       } else {
         return next({
           status: 0,
-          message: trans.lang("message.data_not_found"),
+          message: "Data Not Found",
         });
       }
       // return next(UtilJs.generateOutput(data,err));
@@ -155,7 +156,7 @@ module.exports.list = async function (req, next) {
 module.exports.getNotificationById = function (req, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
   var s_data = {
     $or: [
@@ -204,7 +205,7 @@ module.exports.getNotificationById = function (req, next) {
             // return next(UtilJs.generateOutput(data,err,total));
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -212,7 +213,7 @@ module.exports.getNotificationById = function (req, next) {
       } else {
         return next({
           status: 0,
-          message: trans.lang("message.data_not_found"),
+          message: "Data Not Found",
         });
       }
     }

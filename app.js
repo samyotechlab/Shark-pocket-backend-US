@@ -1,63 +1,78 @@
-const http = require("http");
+const express = require("express");
 const mongoose = require("mongoose");
-const app = require("./app_express")(mongoose, false);
-const Admin = require("./models/schemas/Admin.js");
-const bcrypt = require("bcrypt");
+const bodyParser = require("body-parser");
+const path = require("path");
 const dotenv = require("dotenv");
+const session = require("express-session");
+const cookieParser = require("cookie-parser");
+const MongoStore = require("connect-mongo")(session);
+const cors = require("cors");
+const expressLayouts = require("express-ejs-layouts");
+const bcrypt = require("bcrypt");
+const connectDB = require("./db/db.js");
+const config = require("./config/main.js")
 dotenv.config();
-mongoose.Promise = global.Promise;
-const connectDB = async (DATABASE_URL) => {
-  try {
-    mongoose.set("strictQuery", false);
-    await mongoose.connect(DATABASE_URL, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
-    console.log("Connected to the database");
-    // updateRanksForAllGames()
-    let adminExisting = await Admin.find();
-    if (adminExisting.length <= 0) {
-      const mobile = 9876543210;
-      const password = "admin123";
-      const hashedPassword = await bcrypt.hash(password, 10);
-      const user = new Admin({
-        _id: new mongoose.Types.ObjectId("64d5bd3aca0be228afc9e267"),
-        mobile,
-        password: hashedPassword,
-      });
-      await user.save();
-    } else if (adminExisting[0].deleted === true) {
-      await Admin.findByIdAndUpdate(adminExisting[0]._id, { deleted: false });
-    }
-  } catch (err) {
-    console.log("Could not connect to the database. Exiting now...", err);
-    process.exit();
-  }
-};
-connectDB(process.env.DATABASE_URL);
-mongoose.set("useCreateIndex", true);
-mongoose.set("debug", false);
-mongoose.set("useFindAndModify", false);
-const admin = require("./routes/admin.js");
-app.use("/", admin);
-var api = require("./routes/api.js");
-app.use("/api", api);
-const phonePay = require("./routes/phonePay.js");
-const User = require("./models/schemas/User.js");
-const { updateRanksForAllGames } = require("./models/api/FinalScore.js");
-app.use("/phonePay", phonePay);
+const app = express();
+
+// Static Globals
+global.__basedir = __dirname;
+global.locals = config;
+
+// Middleware
+app.use(cors());
+app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
+app.use(bodyParser.json({ limit: "50mb" }));
+app.use(express.json());
+app.use(cookieParser());
+app.use("/docs", express.static(path.join(__dirname, "docs")));
+app.use("/public", express.static("public"));
+app.use((req, res, next) => {
+  res.locals = global.locals;
+  next();
+});
+// View Engine
+app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "ejs");
+app.use(expressLayouts);
+
+// Session Setup
+const sessionOptions = {
+  secret: "Shark Pocket",
+  resave: false,
+  saveUninitialized: true,
+  store: new MongoStore({ mongooseConnection: mongoose.connection }),
+  cookie: {
+    maxAge: 24 * 60 * 60 * 1000, // 1 day
+  },
+};
+app.use(session(sessionOptions));
+
+// Basic Headers Middleware
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE");
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  if (req.method === "OPTIONS") {
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "X-Requested-With,content-type,Authorization"
+    );
+  }
+  if (req.session?.user?._id) {
+    res.locals.user = req.session.user;
+  }
+  next();
+});
+
+connectDB();
+
+// Routes
+app.use("/", require("./routes/admin.js"));
+app.use("/api", require("./routes/api.js"));
+app.use("/phonePay", require("./routes/phonePay.js"));
+
+// Start Server
 const PORT = process.env.PORT || 8080;
-
-app.get("/cicd", (req, res) => {
-  res.send("CICD is working fine and the server is up and running. anjali is best coder");
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });
-
-app.listen(PORT, "0.0.0.0", function (err) {
-  console.log(`Server running at ${process.env.BASE_URL}`);
-  console.log("listening on *:" + process.env.PORT);
-});
-// app.listen(process.env.PORT,"192.168.29.57", function (err) {
-//   console.log(`Server running at ${process.env.BASE_URL}`);
-//   console.log("listening on *:" + process.env.PORT);
-// });

@@ -1,7 +1,7 @@
 const axios = require('axios');
 
 module.exports.sendSms = async function (mobile_no, otp,hash) {
-
+    
     if (locals.isLive == 1) {
         const url = `https://www.fast2sms.com/dev/bulkV2`;
 

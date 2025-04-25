@@ -11,8 +11,8 @@ module.exports.store = function (req) {
         pair_first_number: 'required',
         pair_second_number: 'required',
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 
@@ -27,7 +27,7 @@ module.exports.update = function (req) {
         pair_first_number: 'required',
         pair_second_number: 'required',
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

@@ -174,6 +174,12 @@ router.post(
   Auth.userLogin,
   WalletRequestController.list
 );
+router.post(
+  "/wallet_request/approved",
+  Auth.userLogin,
+  decryptMiddleware,
+  WalletRequestController.approved
+);
 // router.post(
 //   "/wallet_request/tdsCalculation",
 //   Auth.userLogin,

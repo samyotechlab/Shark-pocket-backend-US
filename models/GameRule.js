@@ -25,7 +25,7 @@ const storeNumberSelections = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -33,9 +33,10 @@ const storeNumberSelections = async function (req, res, next) {
       numberSelection: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating number selections:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -59,7 +60,7 @@ const storeNegativePoint = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -67,9 +68,10 @@ const storeNegativePoint = async function (req, res, next) {
       negativePoint: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating negative points:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -88,7 +90,7 @@ const storeSuperNumber = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -96,9 +98,10 @@ const storeSuperNumber = async function (req, res, next) {
       negativePoint: updatedDoc,
     });
   } catch (err) {
+    console.error("Error updating super number:", err);
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -133,7 +136,7 @@ const storeBonusPoint = async function (req, res, next) {
     if (!updatedDoc) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.doc_not_found"),
+        message: "Document Not Found",
       });
     }
     return res.json({
@@ -141,9 +144,10 @@ const storeBonusPoint = async function (req, res, next) {
       bonusPoint: updatedDoc,
     });
   } catch (error) {
+    console.error("Error updating bonus points:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -162,9 +166,10 @@ const storePlayerRanking = async function (req, res, next) {
       gameRules: gameRules,
     });
   } catch (error) {
+    console.error("Error updating player ranking:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -188,12 +193,12 @@ async function getListResults() {
     ) {
       return {
         status: ConstantJs.failStatus,
-        message: trans.lang("message.data_not_found"),
+        message: "Data Not Found",
       };
     }
     return {
       status: ConstantJs.successStatus,
-      message: trans.lang("message.loaded_success"),
+      message: "Data Loaded Successfully",
       numbers: docs,
       oddSelection: selected,
       superNumber: supernumber,
@@ -202,9 +207,10 @@ async function getListResults() {
       playerRanking: palyerranking,
     };
   } catch (err) {
+    console.error("Error fetching data:", err);
     return {
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     };
   }
 }

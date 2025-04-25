@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const UserWinningExpectation = require("../schemas/UserWinningExpectation.js");
+const moment = require("moment");
 
 module.exports.add = async function (data) {
   try {
@@ -40,6 +41,7 @@ module.exports.edit = async function (user_id, game_id, data) {
   
       return { status: "success", message: "User winning expectation updated successfully", data: updatedExpectation };
     } catch (error) {
+      console.log("error",error.message)
       return { status: "fail", message: "Something went wrong", error: error.message };
     }
   };
@@ -56,6 +58,7 @@ module.exports.edit = async function (user_id, game_id, data) {
       }
       return { status: "success", message: "User winning expectation retrieved successfully", data: expectation,dataShow:true};
     } catch (error) {
+      console.log("error",error.message)
       return { status: "fail", message: "Something went wrong", error: error.message };
     }
   };

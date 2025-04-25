@@ -24,13 +24,13 @@ module.exports.store = async function (req, res, next) {
         };
         GamePoints.findOneAndUpdate({ _id: mongoose.Types.ObjectId(data._id) }, GamePointsData, async function (err, data) {
             if (err) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }))
             }
             if (!data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }))
             }
             if (data) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gamePoints.update_success') }))
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message:"Game Points Updated Successfully" }))
             }
         });
     } else {
@@ -47,9 +47,9 @@ module.exports.store = async function (req, res, next) {
         });
         GamePointsData.save(function (error, data) {
             if (error) {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }))
             } else {
-                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: trans.lang('message.gamePoints.add_success') }))
+                return next(UtilJs.generateNormalOutput({ status: ConstantJs.successStatus, message: "Game Points Created Successfully" }))
             }
         });
 
@@ -88,7 +88,7 @@ module.exports.getDataByGameId = function (req, res, next) {
             });
         }
         else {
-            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: trans.lang('message.something_went_wrong') }))
+            return next(UtilJs.generateNormalOutput({ status: ConstantJs.failStatus, message: "Something Went Wrong" }))
         }
     });
 };

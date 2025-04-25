@@ -5,11 +5,13 @@ const PurchaseTicket = require("../api/PurchaseTicket.js");
 const GameScore = require("../api/GameScore.js");
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
+const moment = require("moment");
 
 module.exports.list = async function (req, res, next) {
-  let page =
+   try {
+    let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -55,7 +57,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -64,18 +66,29 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.ticket.not_found"),
+            message: "Ticket Not Found",
           })
         );
       }
     }
   );
+   } catch (error) {
+      console.error("Error in listing tickets:", error);
+      return next(
+         UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: "Something Went Wrong",
+         })
+      );
+    
+   }
 };
 
 module.exports.getUserTickets = async function (req, res, next) {
-  let page =
+  try {
+    let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
   const userId = mongoose.Types.ObjectId(req.body.user_id);
   var s_data = {
@@ -183,7 +196,7 @@ module.exports.getUserTickets = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -192,10 +205,20 @@ module.exports.getUserTickets = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.ticket.not_found"),
+            message: "Ticket Not Found",
           })
         );
       }
     }
   );
+  } catch (error) {
+    console.error("Error in listing tickets:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+    
+  }
 };

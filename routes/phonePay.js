@@ -281,7 +281,7 @@ router.all("/pay-return-url", async function (req, res) {
 //             return next(
 //               UtilJs.generateNormalOutput({
 //                 status: ConstantJs.failStatus,
-//                 message: trans.lang("message.something_went_wrong"),
+//                 message: "Something Went Wrong",
 //               })
 //             );
 //           });
@@ -289,7 +289,7 @@ router.all("/pay-return-url", async function (req, res) {
 //         return next(
 //           UtilJs.generateNormalOutput({
 //             status: ConstantJs.failStatus,
-//             message: trans.lang("message.something_went_wrong"),
+//             message: "Something Went Wrong",
 //           })
 //         );
 //       }
@@ -297,7 +297,7 @@ router.all("/pay-return-url", async function (req, res) {
 //       return next(
 //         UtilJs.generateNormalOutput({
 //           status: ConstantJs.failStatus,
-//           message: trans.lang("message.something_went_wrong"),
+//           message: "Something Went Wrong",
 //         })
 //       );
 //     }
@@ -305,7 +305,7 @@ router.all("/pay-return-url", async function (req, res) {
 //     return next(
 //       UtilJs.generateNormalOutput({
 //         status: ConstantJs.failStatus,
-//         message: trans.lang("message.something_went_wrong"),
+//         message: "Something Went Wrong",
 //       })
 //     );
 //   }

@@ -3,6 +3,7 @@ const Bonuswallet = require('../schemas/BonusWallet.js')
 const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const { status } = require('../Game.js');
+const moment = require("moment");
 
 module.exports.GetBonusData = async function (req, res, next) {
   const id = req.body.user_id
@@ -61,7 +62,7 @@ module.exports.GetBonusData = async function (req, res, next) {
             });
           },
             Promise.resolve(null)).then(function (arrayOfResults) {
-              return next({ status: 1, message: trans.lang('message.loaded_success'), data: data });
+              return next({ status: 1, message: "Data Loaded Successfully", data: data });
             });
         } else {
           return next(
@@ -74,10 +75,11 @@ module.exports.GetBonusData = async function (req, res, next) {
       }
     );
   } catch (error) {
+    console.error("Error in fetching bonus data:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }

@@ -10,8 +10,8 @@ module.exports.store = function (req) {
         winning_cost: "required|numeric",
         enroll_cost: "required|numeric",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 
@@ -27,7 +27,7 @@ module.exports.update = function (req) {
         enroll_cost: "required|numeric",
 
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

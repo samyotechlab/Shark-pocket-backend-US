@@ -13,6 +13,7 @@ const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
 const { s3Bucket } = require("../../helpers/S3Bucket.js");
 const BankAccountDocument = require("../schemas/BankAccountDocument.js");
+const moment = require("moment");
 
 const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME
@@ -90,14 +91,15 @@ module.exports.store = async function (req, res, next) {
     return res.json(
       UtilJs.generateNormalOutput({
         status: ConstantJs.successStatus,
-        message: trans.lang("message.documents.add_success"),
+        message: "Documents Added Successfully",
       })
     );
   } catch (error) {
+    console.error("Error:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }
@@ -153,7 +155,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -161,7 +163,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -169,7 +171,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.documents.update_success"),
+            message: "Documents Updated Successfully",
           })
         );
       }
@@ -222,7 +224,7 @@ module.exports.getById = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.documents.not_found"),
+            message: "Documents Not Found",
           })
         );
       }
@@ -301,55 +303,7 @@ module.exports.aadhar = async function (req, res, next) {
   }
 };
 
-// module.exports.panCard = async function (req, res, next) {
-//   req.body.file_data = [
-//     {
-//       file_name: "pancard",
-//       file_path: locals.documents_image.base_path,
-//       max_file: 1,
-//     },
-//   ];
-//   const respUpload = await UploadHelper.uploadMultiFile(req, res);
-//   if (respUpload.error != undefined) {
-//     return res.json({ status: 0, message: "Something went wrong" });
-//   }
-//   const { user_id, mobile } = req.body;
-//   const params = {
-//     Bucket: bucketName,
-//     Key: `pan_card/${respUpload.files.pancard[0].originalname}`,
-//     Body: respUpload.files.pancard[0].buffer,
-//     ContentType: respUpload.files.pancard[0].mimetype,
 
-//   }
-//   const command = new PutObjectCommand(params)
-//   await s3.send(command)
-
-//   const panData = new PanCard({
-//     user_id: user_id,
-//     mobile: mobile,
-//     status: 0,
-//     pan_card: respUpload.files.pancard[0].originalname,
-//     created_at: moment().valueOf(),
-//     updated_at: moment().valueOf(),
-//   });
-//   panData.save(function (error, data) {
-//     if (error) {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.failStatus,
-//           message: trans.lang("message.something_went_wrong"),
-//         })
-//       );
-//     } else {
-//       return next(
-//         UtilJs.generateNormalOutput({
-//           status: ConstantJs.successStatus,
-//           message: trans.lang("message.panCard.success"),
-//         })
-//       );
-//     }
-//   });
-// };
 
 module.exports.panCard = async function (req, res, next) {
   try {
@@ -388,7 +342,7 @@ module.exports.panCard = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.panCard.updated"),
+          message: "Pan Card Updated Successfully",
         })
       );
     } else {
@@ -406,15 +360,16 @@ module.exports.panCard = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.panCard.success"),
+          message: "Pan Card Added Successfully",
         })
       );
     }
   } catch (error) {
+    console.error("Error:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
       })
     );
   }
@@ -482,14 +437,14 @@ module.exports.bankAccount = async function (req, res, next) {
 
     return next(UtilJs.generateNormalOutput({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.panCard.success"),
+      message: "Pan Card Added Successfully",
     }));
 
   } catch (error) {
     console.error("Error:", error);
     return next(UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     }));
   }
 };

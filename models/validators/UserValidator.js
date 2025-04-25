@@ -4,8 +4,8 @@ module.exports.adminUpdateProfile = function (data) {
         name: "required",
         email: "required|email",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 
@@ -15,8 +15,8 @@ module.exports.adminResetPassword = function (data) {
         new_password: "required",
         confirm_password: "required|same:new_password"
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 
@@ -28,8 +28,8 @@ module.exports.userManagementStore = function (data) {
         email: "required|email",
         password: "required",
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };
 

@@ -5,8 +5,8 @@ module.exports.store = function (req) {
   let rules = {
     user_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -16,7 +16,7 @@ module.exports.update = function (req) {
     _id: "required",
     user_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };

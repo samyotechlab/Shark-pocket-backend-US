@@ -6,7 +6,7 @@ module.exports.addUserBalance = function (req) {
         user_id: "required",
         transaction_amount: "required"
     };
-    let validation = new Validator(data, rules, trans.validationLang());
-    validation.setAttributeNames(trans.validationFieldLang());
+   let validation = new Validator(data, rules);
+    
     return validation;
 };

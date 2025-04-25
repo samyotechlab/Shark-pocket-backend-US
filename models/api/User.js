@@ -11,6 +11,7 @@ const UtilJs = require("../../helpers/Util");
 const jwt = require("jsonwebtoken");
 const { log } = require("node-env-file");
 const { pipeline } = require("nodemailer/lib/xoauth2");
+const moment = require("moment");
 
 module.exports.isMobileExists = function (mobile, _id = false) {
   return new Promise(function (resolve, reject) {
@@ -53,7 +54,7 @@ module.exports.sendOtp = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.something_went_wrong"),
+              message: "Something Went Wrong",
             })
           );
         }
@@ -61,7 +62,7 @@ module.exports.sendOtp = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.something_went_wrong"),
+              message: "Something Went Wrong",
             })
           );
         }
@@ -73,7 +74,7 @@ module.exports.sendOtp = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.update_success"),
+          message: "Data Updated Successfully",
           data: data.otp,
         })
       );
@@ -82,7 +83,7 @@ module.exports.sendOtp = async function (req, res, next) {
     return next(
       UtilJs.returnJson({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.user.mobile_not_exists"),
+        message: "User Mobile Number Not Found",
         data: [],
       })
     );
@@ -115,7 +116,7 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.something_went_wrong"),
+              message: "Something Went Wrong",
             })
           );
         }
@@ -123,7 +124,7 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
-              message: trans.lang("message.something_went_wrong"),
+              message: "Something Went Wrong",
             })
           );
         }
@@ -131,7 +132,7 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.successStatus,
-              message: trans.lang("message.user.success_change_password"),
+              message: "Data Updated Successfully",
             })
           );
         }
@@ -141,7 +142,7 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
     return next(
       UtilJs.returnJson({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
         data: [],
       })
     );
@@ -214,7 +215,7 @@ module.exports.verifyOtp = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.user.otp_verify_success"),
+            message: "Otp Verified Successfully",
             data: userData,
             token: token,
           })
@@ -225,7 +226,7 @@ module.exports.verifyOtp = async function (req, res, next) {
     return next(
       UtilJs.returnJson({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.something_went_wrong"),
+        message: "Something Went Wrong",
         data: [],
       })
     );
@@ -247,7 +248,7 @@ module.exports.verifyLogin = async function (req, res, next) {
   return next(
     UtilJs.returnJson({
       status: ConstantJs.successStatus,
-      message: trans.lang("message.user.login_verify_success"),
+      message: "User login verify Successfully",
       data: encryptData,
       token: token,
     })
@@ -293,7 +294,7 @@ module.exports.signUp = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
             data: [],
           })
         );
@@ -303,7 +304,7 @@ module.exports.signUp = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.loaded_success"),
+            message: "Data Loaded Successfully",
             data: [
               {
                 user_id: respData._id,
@@ -319,7 +320,7 @@ module.exports.signUp = async function (req, res, next) {
     return next(
       UtilJs.returnJson({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.user.mobile_already_exists"),
+        message: "User Mobile Number Already Exists",
         data: [],
       })
     );
@@ -340,6 +341,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   const hash = req.body.mobilHash;
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp", otp);
     const mobile = String(req.body.phoneNumber);
     const userObjData = new User({
       mobile: mobile,
@@ -359,7 +361,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
             data: [],
           })
         );
@@ -368,7 +370,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.loaded_success"),
+            message: "Data Loaded Successfully",
             data: {
               user_id: respData._id,
               mobile: respData.mobile,
@@ -380,13 +382,14 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     });
   } else {
     var otp = await CommonHelper.generateOTP();
+    console.log("otp", otp);
     await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
 
     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
     return next(
       UtilJs.returnJson({
         status: ConstantJs.successStatus,
-        message: trans.lang("message.loaded_success"),
+        message: "Data Loaded Successfully",
         data: {
           user_id: isExistsUser._id,
           mobile: isExistsUser.mobile,
@@ -432,7 +435,7 @@ module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
             data: [],
           })
         );
@@ -441,7 +444,7 @@ module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
         return next(
           UtilJs.returnJson({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.loaded_success"),
+            message: "Data Loaded Successfully",
             data: {
               user_id: respData._id,
               mobile: respData.mobile,
@@ -456,7 +459,7 @@ module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
     return next(
       UtilJs.returnJson({
         status: ConstantJs.successStatus,
-        message: trans.lang("message.loaded_success"),
+        message: "Data Loaded Successfully",
         data: {
           user_id: isExistsUser._id,
           mobile: isExistsUser.mobile,
@@ -482,10 +485,11 @@ module.exports.profileUpdate = async function (req, res, next) {
     const userUpdateData = await this.getById(userData.user_id);
     return next({
       status: 1,
-      message: trans.lang("message.user.success_update_profile"),
+      message: "Profile Updated Successfully",
       data: userUpdateData,
     });
   } catch (error) {
+    console.error("Error in profileUpdate:", error);
     return next({ status: 0, message: error.message });
   }
 };
@@ -504,7 +508,7 @@ module.exports.changePasswordUpdate = async function (req, res, next) {
   if (!userData) {
     return next({
       status: 0,
-      message: trans.lang("message.user.not_found"),
+      message: "User Not Found",
       user_id,
     });
   }
@@ -522,12 +526,12 @@ module.exports.changePasswordUpdate = async function (req, res, next) {
 
     return next({
       status: 1,
-      message: trans.lang("message.user.success_change_password"),
+      message: "Password Changed Successfully",
     });
   } else {
     return next({
       status: 0,
-      message: trans.lang("message.something_went_wrong"),
+      message: "Something Went Wrong",
     });
   }
 };
@@ -552,7 +556,7 @@ module.exports.generatePin = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -560,7 +564,7 @@ module.exports.generatePin = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -568,7 +572,7 @@ module.exports.generatePin = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.loaded_success"),
+          message: "Data Loaded Successfully",
         })
       );
     }
@@ -627,7 +631,7 @@ module.exports.getDetails = function (req, res, next) {
       } else {
         return next({
           status: 0,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         });
       }
     }
@@ -667,13 +671,14 @@ module.exports.imageUpdate = async function (req, res, next) {
 
     return next({
       status: 1,
-      message: trans.lang("message.user.success_update_profile"),
+      message: "Profile Updated Successfully",
       data: {
         ...userData.toObject(),
         avatar,
       },
     });
   } catch (error) {
+    console.error("Error in imageUpdate:", error);  
     return next({ status: 0, message: error.message });
   }
 };

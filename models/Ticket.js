@@ -7,6 +7,7 @@ const UtilJs = require("../helpers/Util.js");
 const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
 const env = process.env;
+const moment = require("moment");
 
 module.exports.getDataByGameId = (game_id) => {
   return new Promise(function (resolve, reject) {
@@ -51,14 +52,14 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.ticket.add_success"),
+          message: "Ticket Added Successfully",
         })
       );
     }
@@ -68,7 +69,7 @@ module.exports.store = async function (req, res, next) {
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = locals.pages;
+  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -114,7 +115,7 @@ module.exports.list = async function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: 1,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -123,7 +124,7 @@ module.exports.list = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.ticket.not_found"),
+            message: "Ticket Not Found",
           })
         );
       }
@@ -174,7 +175,7 @@ module.exports.getById = function (_id, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -207,7 +208,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -215,7 +216,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -223,7 +224,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.update_success"),
+            message: "Data Updated Successfully",
           })
         );
       }

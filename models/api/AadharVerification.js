@@ -9,6 +9,8 @@ const State = require("../schemas/State.js");
 const AadharDetails = require("../schemas/AadharDetails.js");
 const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
+const moment = require("moment");
+
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
   console.log("aadhaar_number",aadhaar_number)
@@ -63,7 +65,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
-    console.log("Error in send Otp ",error.data.message)
+    console.log("Error in send Otp ",error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -81,7 +83,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: trans.lang("message.invalid_status"),
+        message: "Status is Invalid",
       })
     );
   } 
@@ -175,6 +177,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 };
 
 module.exports.ManualAadharVerification = async function (req, res, next) {
+  console.log("req.body",req.body)
   try {
     const { name, age, state, gender, dob, mobile, aadhaar, user_id } =
       req.body;
@@ -214,6 +217,8 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       updated_at: moment.utc().valueOf(),
     });
 
+    console.log("aadharData",aadharData)
+
     await aadharData.save();
 
     const userUpdateResult = await User.findOneAndUpdate(
@@ -221,6 +226,7 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       updatedUser,
       { new: true }
     );
+    console.log("userUpdateResult",userUpdateResult)
     if (userUpdateResult) {
       await AadhaarDocument.findOneAndUpdate(
         { user_id: mongoose.Types.ObjectId(user_id) },
@@ -245,7 +251,7 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       throw new Error("User update failed");
     }
   } catch (error) {
-    console.error("Error in Aadhar Verification:", error.message);
+    console.error("Error in Aadhar Verification:", error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -312,7 +318,7 @@ module.exports.AadharVerificationConfirmation = async function (
       data: userUpdateResult,
     });
   } catch (error) {
-    console.error("Error in Aadhar Verification:", error.message);
+    console.error("Error in Aadhar Verification:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",
@@ -367,7 +373,7 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
       data: updatedUser,
     });
   } catch (error) {
-    console.error("Error in Aadhar Verification Rejection:", error.message);
+    console.error("Error in Aadhar Verification Rejection:", error);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",

@@ -9,9 +9,9 @@ module.exports.store = function (req) {
     account_no: "required",
     user_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
+ let validation = new Validator(data, rules);
 
-  validation.setAttributeNames(trans.validationFieldLang());
+  
   return validation;
 };
 
@@ -24,7 +24,7 @@ module.exports.update = function (req) {
     account_no: "required",
     user_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };

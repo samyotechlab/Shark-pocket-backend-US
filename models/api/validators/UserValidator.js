@@ -7,8 +7,8 @@ module.exports.signUp = function (data) {
     gender: "required|numeric",
     mobile: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -16,8 +16,8 @@ module.exports.userUpdateProfile = function (data) {
   let rules = {
     user_id: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -26,8 +26,8 @@ module.exports.generatePin = function (data) {
     _id: "required",
     pin: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -37,8 +37,8 @@ module.exports.userResetPin = function (data) {
     new_pin: "required",
     confirm_pin: "required|same:new_pin",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -49,8 +49,8 @@ module.exports.verifyOtp = function (data) {
     otp: "required",
     // is_mobile_verified:"required"
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -59,8 +59,8 @@ module.exports.verifyPasswordOtp = function (data) {
     otp: "required",
     // is_mobile_verified:"required"
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -68,8 +68,8 @@ module.exports.sendOtp = function (data) {
   let rules = {
     mobile: "required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };
 
@@ -78,7 +78,7 @@ module.exports.login = function (data) {
     phoneNumber: "required|numeric|digits:10",
     // mobilHash:"required",
   };
-  let validation = new Validator(data, rules, trans.validationLang());
-  validation.setAttributeNames(trans.validationFieldLang());
+ let validation = new Validator(data, rules);
+  
   return validation;
 };

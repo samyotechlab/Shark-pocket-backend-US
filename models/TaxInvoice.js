@@ -6,6 +6,8 @@ const ConstantJs = require("../helpers/Constant.js");
 const fs = require("fs");
 const pdf = require("pdf-creator-node");
 const path = require("path");
+const moment = require("moment");
+
 module.exports.list = function (req, res, next) {
   var s_data = {};
   var project = {
@@ -60,7 +62,7 @@ module.exports.list = function (req, res, next) {
           .then(function (arrayOfResults) {
             return next({
               status: ConstantJs.successStatus,
-              message: trans.lang("message.loaded_success"),
+              message: "Data Loaded Successfully",
               data: data,
               totalRecords: total,
             });
@@ -100,7 +102,7 @@ module.exports.taxInvoiceById = async (req, res, next) => {
             .then(function (arrayOfResults) {
               return next({
                 status: 1,
-                message: trans.lang("message.loaded_success"),
+                message: "Data Loaded Successfully",
                 data: data[0],
               });
             });

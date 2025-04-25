@@ -7,6 +7,7 @@ const UtilJs = require("../helpers/Util.js");
 const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
 const env = process.env;
+const moment = require("moment");
 
 module.exports.getAllById = async function (user_id) {
   return new Promise(function (resolve, reject) {
@@ -46,14 +47,14 @@ module.exports.store = async function (req, res, next) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: trans.lang("message.something_went_wrong"),
+          message: "Something Went Wrong",
         })
       );
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.successStatus,
-          message: trans.lang("message.bankAccount.add_success"),
+          message: "Bank Account Created Successfully",
         })
       );
     }
@@ -93,7 +94,7 @@ module.exports.getById = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -125,7 +126,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -133,7 +134,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -141,7 +142,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.update_success"),
+            message: "Bank Account Updated Successfully",
           })
         );
       }

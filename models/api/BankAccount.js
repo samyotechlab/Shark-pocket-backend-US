@@ -8,6 +8,7 @@ const User = require("../schemas/User.js");
 const BankAccount2 = require("../schemas/BankAccount2.js");
 const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 const PanDetails = require("../schemas/PanDetails.js");
+const moment = require("moment");
 
 
 const normalizeName = (name) => {
@@ -113,7 +114,7 @@ module.exports.store = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       } else if (bankDataStatus === "provide reason"){
@@ -138,48 +139,8 @@ module.exports.store = async function (req, res, next) {
         );
       }
     });
-     // if (userUpdateResult) {
-    //   try {
-    //     const razorpayHeaders = {
-    //       "Content-Type": "application/json",
-    //       Authorization: `Basic ${Buffer.from(
-    //         `${process.env.RAZORPAY_KEY}:${process.env.RAZORPAY_SECRET_KEY}`
-    //       ).toString("base64")}`,
-    //     };
-
-    //     const razorpayPayload = {
-    //       name,
-    //       // email: `${user_id}@example.com`, // Assuming email is required
-    //       contact: mobileNumber,
-    //       type: "customer",
-    //       reference_id: `User_${user_id}`,
-    //       notes: {
-    //         notes_key_1: "Gamer ID",
-    //         notes_key_2: "Gamer contact id creation ",
-    //       },
-    //     };
-
-    //     const razorpayResponse = await axios.post(
-    //       ConstantJs.razorpay_create_contact_url,
-    //       razorpayPayload,
-    //       { headers: razorpayHeaders }
-    //     );
-
-    //     await User.findOneAndUpdate(
-    //       { _id: mongoose.Types.ObjectId(user_id) },
-    //       {
-    //         razorpay_contact_data: razorpayResponse.data,
-    //         razorpay_contact_id: razorpayResponse.data.id,
-    //       }
-    //     );
-    //   } catch (razorpayError) {
-    //     console.error(
-    //       "Razorpay API failed, but continuing:",
-    //       razorpayError.message
-    //     );
-    //   }
   } catch (error) {
-    console.error("Bank verification error:", error.message || error);
+    console.error("Bank verification error:", error || error);
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.errorStatus,
@@ -224,7 +185,7 @@ module.exports.getById = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -256,7 +217,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -264,7 +225,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.something_went_wrong"),
+            message: "Something Went Wrong",
           })
         );
       }
@@ -272,7 +233,7 @@ module.exports.update = async function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
-            message: trans.lang("message.update_success"),
+            message: "Data Updated Successfully",
           })
         );
       }

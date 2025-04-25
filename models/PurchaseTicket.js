@@ -4,6 +4,7 @@ const CommonHelper = require("../helpers/CommonHelper.js");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const { use } = require("../routes/api");
+const moment = require("moment");
 
 module.exports.getById = function (req, res, next) {
   var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
@@ -73,7 +74,7 @@ module.exports.getById = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.purchaseTicket.not_found"),
+            message: "Purchase Ticket Not Found",
           })
         );
       }
@@ -144,7 +145,7 @@ module.exports.getByUserId = function (req, res, next) {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
-            message: trans.lang("message.purchaseTicket.not_found"),
+            message: "Purchase Ticket Not Found",
             totalRecords: 0,
           })
         );
