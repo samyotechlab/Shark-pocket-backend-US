@@ -181,7 +181,6 @@ module.exports.list = async function (req, res, next) {
       await Promise.all(
         gameData.map(async (row) => {
           if (row.image && row.image.length > 0) {
-            console.log("row.image",row.image)
             const imageName = row.image;
             const getObjectParams = {
               Bucket: bucketName,

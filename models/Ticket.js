@@ -44,7 +44,7 @@ module.exports.store = async function (req, res, next) {
     entries: req.body.entries,
     game_id: req.body.game_id,
     status: ConstantJs.successStatus,
-    minimum_ticket_count:String(req.body.minimum_ticket_count),
+    minimum_ticket_count:Number(req.body.minimum_ticket_count),
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
@@ -199,7 +199,7 @@ module.exports.update = async function (req, res, next) {
     entries: req.body.entries,
     game_id: req.body.game_id,
     status: ConstantJs.successStatus,
-    minimum_ticket_count: String(req.body.minimum_ticket_count),
+    minimum_ticket_count: Number(req.body.minimum_ticket_count),
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   };

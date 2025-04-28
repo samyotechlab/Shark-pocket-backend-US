@@ -6,7 +6,7 @@ const TitleSchema = mongoose.Schema({
     entries: { type: Number, required: false, default: "" },
     game_id: { type: mongoose.Schema.Types.ObjectId, required: false },
     status: { type: Number, required: false },
-    minimum_ticket_count: { type: String, required: false, default: "" },
+    minimum_ticket_count: { type: Number, required: false, default: 0 },
     created_at: { type: Number, required: true, default: 0 },
     updated_at: { type: Number, required: false, default: 0 },
 

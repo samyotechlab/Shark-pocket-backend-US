@@ -33,7 +33,6 @@ module.exports.getSumOfPurchaseTicketEntries = (user_id, ticket_id) => {
       ],
       async function (err, data) {
         if (err) return reject(err);
-        console.log("entries data", data);
         return resolve(data && data.length > 0 ? data[0].entries : 0);
       }
     );
@@ -443,11 +442,10 @@ module.exports.getPurchaseCountByTicketId = async (ticket_id) => {
       {
         $group: {
           _id: null,
-          totalCount: { $sum: "$entries" }, // Sum up the entries for the matched ticket
+          totalCount: { $sum: 1 }, // Count number of documents
         },
       },
     ]);
-
     return result.length > 0 ? result[0].totalCount : 0; // Return the total count or 0 if no matches
   } catch (error) {
     console.error("Error in getPurchaseCountByTicketId:", error);

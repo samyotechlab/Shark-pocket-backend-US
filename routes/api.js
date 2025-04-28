@@ -124,7 +124,7 @@ const TicketController = require("../controllers/api/TicketController.js");
 router.post("/ticket/list", Auth.userLogin, TicketController.list);
 router.post(
   "/ticket/getUserTicket",
-  // Auth.userLogin,
+  Auth.userLogin,
   TicketController.getUserTickets
 );
 
