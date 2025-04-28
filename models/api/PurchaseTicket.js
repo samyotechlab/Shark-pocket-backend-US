@@ -430,3 +430,27 @@ module.exports.store = async function (req, res, next) {
     
   }
 };
+
+
+module.exports.getPurchaseCountByTicketId = async (ticket_id) => {
+  try {
+    const result = await PurchaseTicket.aggregate([
+      {
+        $match: {
+          ticket_id: mongoose.Types.ObjectId(ticket_id), // Match the ticket_id
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalCount: { $sum: "$entries" }, // Sum up the entries for the matched ticket
+        },
+      },
+    ]);
+
+    return result.length > 0 ? result[0].totalCount : 0; // Return the total count or 0 if no matches
+  } catch (error) {
+    console.error("Error in getPurchaseCountByTicketId:", error);
+    throw new Error("Something went wrong while fetching purchase count.");
+  }
+};

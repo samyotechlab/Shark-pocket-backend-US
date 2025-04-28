@@ -10,7 +10,6 @@ const DeletedBankAccount = require("../schemas/DeletedBankAccount.js");
 const PanDetails = require("../schemas/PanDetails.js");
 const moment = require("moment");
 
-
 const normalizeName = (name) => {
   console.log("Raw name:", name);
   return name?.replace(/^(mr|mrs|ms|dr|prof)\.? /i, "")?.trim();
@@ -39,7 +38,9 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    const existingBankAccount = await BankAccount2.findOne({ account_no: bank_account });
+    const existingBankAccount = await BankAccount2.findOne({
+      account_no: bank_account,
+    });
     if (existingBankAccount) {
       return next(
         UtilJs.generateNormalOutput({
@@ -49,7 +50,9 @@ module.exports.store = async function (req, res, next) {
       );
     }
 
-    const panDetails = await PanDetails.findOne({ user_id: mongoose.Types.ObjectId(user_id) });
+    const panDetails = await PanDetails.findOne({
+      user_id: mongoose.Types.ObjectId(user_id),
+    });
     if (!panDetails) {
       return next(
         UtilJs.generateNormalOutput({
@@ -90,7 +93,9 @@ module.exports.store = async function (req, res, next) {
     let bankDataStatus = "approved";
     let isAccountVerified = 1;
 
-    const userBankAccounts = await BankAccount2.find({ user_id: mongoose.Types.ObjectId(user_id) });
+    const userBankAccounts = await BankAccount2.find({
+      user_id: mongoose.Types.ObjectId(user_id),
+    });
     const isFirstBankAccount = userBankAccounts.length === 0;
 
     if (nameAtBank.toLowerCase() !== nameOnPan.toLowerCase()) {
@@ -117,7 +122,7 @@ module.exports.store = async function (req, res, next) {
             message: "Something Went Wrong",
           })
         );
-      } else if (bankDataStatus === "provide reason"){
+      } else if (bankDataStatus === "provide reason") {
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.failStatus,
@@ -125,7 +130,7 @@ module.exports.store = async function (req, res, next) {
             data: bankData,
           })
         );
-      }else {
+      } else {
         await User.findOneAndUpdate(
           { _id: mongoose.Types.ObjectId(user_id) },
           { is_account_verified: isAccountVerified }
