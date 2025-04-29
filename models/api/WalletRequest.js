@@ -176,12 +176,12 @@ module.exports.store = async function (req, res, next) {
 };
 
 module.exports.approved = async function (req, res, next) {
-  const rowData = JSON.parse(req?.decryptedData)
+  const rowData = JSON.parse(req?.decryptedData);
   console.log("Request Body:", rowData);
 
   try {
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
-    console.log("idempotencyKey-->", idempotencyKey)
+    console.log("idempotencyKey-->", idempotencyKey);
 
     const payoutPayload = {
       account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
@@ -194,7 +194,7 @@ module.exports.approved = async function (req, res, next) {
         bank_account: {
           name: rowData.name,
           ifsc: rowData.ifsc,
-          account_number: rowData.account_number
+          account_number: rowData.account_number,
         },
         contact: {
           name: rowData.name,
@@ -203,9 +203,9 @@ module.exports.approved = async function (req, res, next) {
           reference_id: `Contact ID ${rowData.user_id}`,
           notes: {
             notes_key_1: "Gamer ID",
-            notes_key_2: "Gamer contact id creation"
-          }
-        }
+            notes_key_2: "Gamer contact id creation",
+          },
+        },
       },
       queue_if_low_balance: false,
       reference_id: `Txn_${rowData.user_id}`,
@@ -214,10 +214,9 @@ module.exports.approved = async function (req, res, next) {
         notes_key_1: "Winning Amount",
         notes_key_2: "Winning Amount Transfer",
       },
-    }
+    };
 
-    console.log("payoutPayload-->", payoutPayload)
-
+    console.log("payoutPayload-->", payoutPayload);
 
     const razorpayHeaders = {
       "Content-Type": "application/json",
@@ -320,7 +319,10 @@ module.exports.approved = async function (req, res, next) {
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
+  let perPage =
+    req.body.perPage !== undefined && req.body.perPage !== ""
+      ? req.body.perPage
+      : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
@@ -349,17 +351,17 @@ module.exports.list = async function (req, res, next) {
       ]);
       total = total ? total.length : 0;
       if (data && data.length > 0) {
-        console.log("paying", data)
+        console.log("paying", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at)
-                  .tz('Asia/Kolkata')
+                  .tz("Asia/Kolkata")
                   .format("DD-MM-YYYY hh:mm:ss A");
 
                 row.updated_at = moment(row.updated_at)
-                  .tz('Asia/Kolkata')
+                  .tz("Asia/Kolkata")
                   .format("DD-MM-YYYY hh:mm:ss A");
                 resolve(row);
               });
@@ -387,118 +389,203 @@ module.exports.list = async function (req, res, next) {
 };
 module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   const user = await this.getById(user_id);
-  if (user) {
-    const financialYear = await CommonHelper.getFinancialYear();
-
-    await User.updateOne(
-      { _id: user_id },
-      {
-        $setOnInsert: { opening_balance: [] },
-        $set: { updated_at: moment.utc().valueOf() },
-      },
-      {
-        upsert: true,
-        new: true,
-      }
-    );
-
-    const userWithOpeningBalance = await User.findOne(
-      { _id: user_id },
-      "opening_balance"
-    );
-    const openingBalances = userWithOpeningBalance.opening_balance || [];
-
-    const previousFinancialYear = `${parseInt(financialYear.split("-")[0], 10) - 1
-      }-${parseInt(financialYear.split("-")[1], 10) - 1}`;
-    const previousYearEntry = openingBalances.find(
-      (entry) => entry.financialYear === previousFinancialYear
-    );
-    const carryforwardAmount = previousYearEntry ? previousYearEntry.amount : 0;
-    const existingYearEntry = openingBalances.find(
-      (entry) => entry.financialYear === financialYear
-    );
-
-    if (existingYearEntry) {
-      await User.findOneAndUpdate(
-        { _id: user_id, "opening_balance.financialYear": financialYear },
-        {
-          $set: { "opening_balance.$.amount": user.total_balance },
-        }
-      );
-    } else {
-      await User.findOneAndUpdate(
-        { _id: user_id },
-        {
-          $push: {
-            opening_balance: {
-              financialYear,
-              amount: user.total_balance,
-              openingBalance: carryforwardAmount,
-            },
-          },
-        }
-      );
-    }
-    const updateUser = await this.getById(user_id);
-    const total_deposit =
-      updateUser.total_deposits.find(
-        (item) => item.financialYear === financialYear
-      )?.amount || 0;
-    const total_withdraw =
-      updateUser.total_withdraw.find(
-        (item) => item.financialYear === financialYear
-      )?.amount || 0;
-    const opening_balance =
-      updateUser.opening_balance.find(
-        (item) => item.financialYear === financialYear
-      )?.openingBalance || 0;
-
-    const tds_deducted = updateUser.tds_deducted || 0;
-    const taxable_amount =
-      withdraw_request + total_withdraw - total_deposit - opening_balance;
-    let currentWithdraw;
-    if (taxable_amount < 0) {
-      currentWithdraw = withdraw_request;
-      await User.updateOne(
-        { _id: user_id, "total_withdraw.financialYear": financialYear },
-        {
-          $inc: { "total_withdraw.$.amount": +Number(withdraw_request) },
-        }
-      );
-      return UtilJs.generateNormalOutput({
-        status: ConstantJs.successStatus,
-        current_withdraw: currentWithdraw,
-      });
-    } else {
-      const tax = (taxable_amount * 30) / 100;
-
-      const total_tax = tax - tds_deducted;
-
-      await User.updateOne(
-        { _id: user_id },
-        {
-          $set: { tds_deducted: tax },
-        }
-      );
-      currentWithdraw = withdraw_request - total_tax;
-      await User.updateOne(
-        { _id: user_id, "total_withdraw.financialYear": financialYear },
-        {
-          $inc: { "total_withdraw.$.amount": +Number(currentWithdraw) },
-        }
-      );
-      return UtilJs.generateNormalOutput({
-        status: ConstantJs.successStatus,
-        current_withdraw: currentWithdraw,
-      });
-    }
-  } else {
+  if (!user) {
     return UtilJs.generateNormalOutput({
       status: ConstantJs.failStatus,
       message: "User Not Found",
     });
   }
+
+  const financialYear = await CommonHelper.getFinancialYear();
+
+  // Ensure `opening_balance` field exists
+  await User.updateOne(
+    { _id: user_id },
+    {
+      $setOnInsert: { opening_balance: [] },
+      $set: { updated_at: moment.utc().valueOf() },
+    },
+    { upsert: true, new: true }
+  );
+
+  // Get current user's opening balance
+  const userWithOpeningBalance = await User.findOne(
+    { _id: user_id },
+    "opening_balance"
+  );
+  const openingBalances = userWithOpeningBalance.opening_balance || [];
+
+  const [startYear, endYear] = financialYear.split("-");
+  const previousFinancialYear = `${parseInt(startYear, 10) - 1}-${
+    parseInt(endYear, 10) - 1
+  }`;
+  const previousYearEntry = openingBalances.find(
+    (entry) => entry.financialYear === previousFinancialYear
+  );
+  const carryforwardAmount = previousYearEntry ? previousYearEntry.amount : 0;
+
+  const existingYearEntry = openingBalances.find(
+    (entry) => entry.financialYear === financialYear
+  );
+
+  if (existingYearEntry) {
+    await User.findOneAndUpdate(
+      { _id: user_id, "opening_balance.financialYear": financialYear },
+      {
+        $set: { "opening_balance.$.amount": user.total_balance },
+      }
+    );
+  } else {
+    await User.findOneAndUpdate(
+      { _id: user_id },
+      {
+        $push: {
+          opening_balance: {
+            financialYear,
+            amount: user.total_balance,
+            openingBalance: carryforwardAmount,
+          },
+        },
+      }
+    );
+  }
+
+  const updatedUser = await this.getById(user_id);
+
+  const total_deposit =
+    updatedUser.total_deposits.find(
+      (item) => item.financialYear === financialYear
+    )?.amount || 0;
+
+  const total_withdraw =
+    updatedUser.total_withdraw.find(
+      (item) => item.financialYear === financialYear
+    )?.amount || 0;
+
+  const opening_balance =
+    updatedUser.opening_balance.find(
+      (item) => item.financialYear === financialYear
+    )?.openingBalance || 0;
+
+  const tds_deducted = updatedUser.tds_deducted || 0;
+
+  const totalWithdrawTillNow = withdraw_request + total_withdraw;
+  const taxable_amount =
+    totalWithdrawTillNow - (total_deposit + opening_balance);
+
+  let currentWithdraw = withdraw_request;
+  let tdsThisTime = 0;
+
+  if (taxable_amount > 0) {
+    const total_tax = (taxable_amount * 30) / 100;
+    const pending_tax = total_tax - tds_deducted;
+
+    if (pending_tax > 0) {
+      // Cap tax on this request to 30% of current withdraw request
+      tdsThisTime = Math.min((withdraw_request * 30) / 100, pending_tax);
+      currentWithdraw = withdraw_request - tdsThisTime;
+
+      // Update TDS field to include the newly deducted portion
+      await User.updateOne(
+        { _id: user_id },
+        {
+          $inc: { tds_deducted: tdsThisTime },
+        }
+      );
+    }
+  }
+
+  // Update total_withdraw with actual amount received by user
+  await User.updateOne(
+    { _id: user_id, "total_withdraw.financialYear": financialYear },
+    {
+      $inc: { "total_withdraw.$.amount": +Number(currentWithdraw) },
+    },
+    { upsert: true }
+  );
+
+  return UtilJs.generateNormalOutput({
+    status: ConstantJs.successStatus,
+    current_withdraw: currentWithdraw,
+    tds_deducted_now: tdsThisTime,
+    total_tds_deducted: tds_deducted + tdsThisTime,
+  });
 };
+// module.exports.showTdsCalculation = async function (req, res, next) {
+//   try {
+//     const isValid = WalletRequestValidator.wallet(req.body);
+//     if (isValid.fails()) {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: CommonHelper.errorsValidate(isValid.errors.errors),
+//         })
+//       );
+//     }
+//     const user = await this.getById(req.body.user_id);
+//     if (user) {
+//       const withdraw_request = Number(req.body.withdraw_request);
+
+//       const financialYear = await CommonHelper.getFinancialYear();
+//       const totalWithdrawCurrentYear = user.total_withdraw
+//         .filter((entry) => entry.financialYear === financialYear)
+//         .reduce((sum, entry) => sum + entry.amount, 0);
+
+//       const totalDepositeCurrentYear = user.total_deposits
+//         .filter((entry) => entry.financialYear === financialYear)
+//         .reduce((sum, entry) => sum + entry.amount, 0);
+
+//       const totalOpeningBalanceCurrentYear = user.opening_balance
+//         .filter((entry) => entry.financialYear === financialYear)
+//         .reduce((sum, entry) => sum + entry.openingBalance, 0);
+
+//       const taxable_amount =
+//         withdraw_request +
+//         totalWithdrawCurrentYear -
+//         totalDepositeCurrentYear -
+//         totalOpeningBalanceCurrentYear;
+
+//       const tds_tax = (taxable_amount * 30) / 100;
+//       const total_tax = tds_tax - user.tds_deducted;
+//       const currentWithdraw = withdraw_request - total_tax;
+//       data = {
+//         withdraw_request: withdraw_request,
+//         total_withdraw: totalWithdrawCurrentYear,
+//         total_deposite: totalDepositeCurrentYear,
+//         opening_balance: totalOpeningBalanceCurrentYear,
+//         taxable_amount: taxable_amount,
+//         tds_tax: tds_tax,
+//         tds_deducted: user.tds_deducted,
+//         total_tax: total_tax,
+//         current_withdraw: currentWithdraw,
+//         financialYear: financialYear,
+//       };
+
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.successStatus,
+//           message: "Data Show Successfully",
+//           data: data,
+//         })
+//       );
+//     } else {
+//       return next(
+//         UtilJs.generateNormalOutput({
+//           status: ConstantJs.failStatus,
+//           message: "User Not Found",
+//         })
+//       );
+//     }
+//   } catch (error) {
+//     console.error("Error in showTdsCalculation:", error);
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.failStatus,
+//         message: "Something Went Wrong",
+//       })
+//     );
+//   }
+// };
 
 module.exports.showTdsCalculation = async function (req, res, next) {
   try {
@@ -511,53 +598,9 @@ module.exports.showTdsCalculation = async function (req, res, next) {
         })
       );
     }
+
     const user = await this.getById(req.body.user_id);
-    if (user) {
-      const withdraw_request = Number(req.body.withdraw_request);
-
-      const financialYear = await CommonHelper.getFinancialYear();
-      const totalWithdrawCurrentYear = user.total_withdraw
-        .filter((entry) => entry.financialYear === financialYear)
-        .reduce((sum, entry) => sum + entry.amount, 0);
-
-      const totalDepositeCurrentYear = user.total_deposits
-        .filter((entry) => entry.financialYear === financialYear)
-        .reduce((sum, entry) => sum + entry.amount, 0);
-
-      const totalOpeningBalanceCurrentYear = user.opening_balance
-        .filter((entry) => entry.financialYear === financialYear)
-        .reduce((sum, entry) => sum + entry.openingBalance, 0);
-
-      const taxable_amount =
-        withdraw_request +
-        totalWithdrawCurrentYear -
-        totalDepositeCurrentYear -
-        totalOpeningBalanceCurrentYear;
-
-      const tds_tax = (taxable_amount * 30) / 100;
-      const total_tax = tds_tax - user.tds_deducted;
-      const currentWithdraw = withdraw_request - total_tax;
-      data = {
-        withdraw_request: withdraw_request,
-        total_withdraw: totalWithdrawCurrentYear,
-        total_deposite: totalDepositeCurrentYear,
-        opening_balance: totalOpeningBalanceCurrentYear,
-        taxable_amount: taxable_amount,
-        tds_tax: tds_tax,
-        tds_deducted: user.tds_deducted,
-        total_tax: total_tax,
-        current_withdraw: currentWithdraw,
-        financialYear: financialYear,
-      };
-
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Data Show Successfully",
-          data: data,
-        })
-      );
-    } else {
+    if (!user) {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -565,6 +608,65 @@ module.exports.showTdsCalculation = async function (req, res, next) {
         })
       );
     }
+
+    const withdraw_request = Number(req.body.withdraw_request);
+
+    const financialYear = await CommonHelper.getFinancialYear();
+
+    const totalWithdrawCurrentYear = user.total_withdraw
+      .filter((entry) => entry.financialYear === financialYear)
+      .reduce((sum, entry) => sum + entry.amount, 0);
+
+    const totalDepositeCurrentYear = user.total_deposits
+      .filter((entry) => entry.financialYear === financialYear)
+      .reduce((sum, entry) => sum + entry.amount, 0);
+
+    const totalOpeningBalanceCurrentYear = user.opening_balance
+      .filter((entry) => entry.financialYear === financialYear)
+      .reduce((sum, entry) => sum + entry.openingBalance, 0);
+
+    const tdsAlreadyPaid = user.tds_deducted || 0;
+
+    // NEW CALCULATIONS BASED ON EXCEL
+    const taxable_amount =
+      totalWithdrawCurrentYear +
+      withdraw_request -
+      (totalDepositeCurrentYear + totalOpeningBalanceCurrentYear);
+
+    const effectiveTaxableAmount = Math.max(taxable_amount, 0); // only if positive
+
+    const tds_tax_total = (effectiveTaxableAmount * 30) / 100; // 30% TDS
+    const pendingTdsToDeduct = Math.max(tds_tax_total - tdsAlreadyPaid, 0);
+
+    const tdsOnCurrentWithdrawal = Math.min(
+      pendingTdsToDeduct,
+      (withdraw_request * 30) / 100
+    );
+
+    const currentWithdrawAmount = withdraw_request - tdsOnCurrentWithdrawal;
+
+    const data = {
+      withdraw_request: withdraw_request,
+      total_withdraw: totalWithdrawCurrentYear,
+      total_deposite: totalDepositeCurrentYear,
+      opening_balance: totalOpeningBalanceCurrentYear,
+      taxable_amount: taxable_amount,
+      effective_taxable_amount: effectiveTaxableAmount,
+      tds_tax_total: tds_tax_total,
+      tds_deducted: tdsAlreadyPaid,
+      pending_tds_to_deduct: pendingTdsToDeduct,
+      tds_on_current_withdrawal: tdsOnCurrentWithdrawal,
+      current_withdraw: currentWithdrawAmount,
+      financialYear: financialYear,
+    };
+
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "TDS Calculation Successful",
+        data: data,
+      })
+    );
   } catch (error) {
     console.error("Error in showTdsCalculation:", error);
     return next(
