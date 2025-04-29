@@ -17,6 +17,7 @@ const { PutObjectCommand, GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { s3Bucket } = require("../helpers/S3Bucket.js");
 const moment = require("moment");
+const { getPurchaseCountByTicketId } = require("./api/PurchaseTicket.js");
 
 const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME;
@@ -37,7 +38,7 @@ module.exports.getAllById = function (id) {
 
 module.exports.store = async function (req, res, next) {
   const colors = ["yellow", "pink", "green", "blue"];
-   try {
+  try {
     req.body.file_data = [
       {
         file_name: "image",
@@ -45,12 +46,12 @@ module.exports.store = async function (req, res, next) {
         max_file: 1,
       },
     ];
-  
+
     const respUpload = await UploadHelper.uploadMultiFile(req, res);
     if (respUpload.error != undefined) {
       return res.json({ status: 0, message: "Something went wrong" });
     }
-  
+
     const params = {
       Bucket: bucketName,
       Key: `game_image/${respUpload.files.image[0].originalname}`,
@@ -59,7 +60,7 @@ module.exports.store = async function (req, res, next) {
     };
     const command = new PutObjectCommand(params);
     await s3.send(command);
-  
+
     const _body = respUpload.body;
     const isValid = GameValidator.store(_body);
     if (isValid.fails()) {
@@ -94,7 +95,7 @@ module.exports.store = async function (req, res, next) {
       game_info: _body.game_info,
       frequency: _body.frequency,
       questions: _body.questions,
-      minmum_ticket_count:Number(_body.minmum_ticket_count),
+      minmum_ticket_count: Number(_body.minmum_ticket_count),
       created_at: moment().valueOf(),
       updated_at: moment().valueOf(),
       image_name: respUpload.files.image[0].originalname,
@@ -117,19 +118,25 @@ module.exports.store = async function (req, res, next) {
         );
       }
     });
-   } catch (error) {
+  } catch (error) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
         message: "Something Went Wrong",
       })
-    )
-   }
-}
+    );
+  }
+};
 module.exports.list = async function (req, res, next) {
   try {
-    const page = req.body.page !== undefined && req.body.page !== "" ? parseInt(req.body.page) : 1;
-    const perPage = req.body.pageSize !== undefined && req.body.pageSize !== "" ? parseInt(req.body.pageSize) : 10;
+    const page =
+      req.body.page !== undefined && req.body.page !== ""
+        ? parseInt(req.body.page)
+        : 1;
+    const perPage =
+      req.body.pageSize !== undefined && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
     const searchTerm = req.body.search;
     const searchRegex = new RegExp(searchTerm, "i");
 
@@ -139,10 +146,7 @@ module.exports.list = async function (req, res, next) {
     };
 
     if (searchTerm) {
-      s_data.$or = [
-        { title: searchRegex },
-        { description: searchRegex },
-      ];
+      s_data.$or = [{ title: searchRegex }, { description: searchRegex }];
     }
 
     // Define projection
@@ -160,18 +164,28 @@ module.exports.list = async function (req, res, next) {
       created_at: "$created_at",
       updated_at: "$updated_at",
       winning_price: "$winning_price",
-      minmum_ticket_count:"$minmum_ticket_count",
+      minmum_ticket_count: "$minmum_ticket_count",
       game_info: "$game_info",
       frequency: "$frequency",
       questions: "$questions",
+      ticketPurchased:"$ticketPurchased"
     };
 
     // Use the common function for search and pagination
-    const { data, total } = await CommonHelper.searchAndPaginate(Game, s_data, project, page, perPage);
-
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      Game,
+      s_data,
+      project,
+      page,
+      perPage
+    );
     // Process the data to include S3 image URLs and format dates
     for (let i = 0; i < data.length; i++) {
-      if (data[i].image && data[i].image.length > 0 && data[i].image_name != null) {
+      if (
+        data[i].image &&
+        data[i].image.length > 0 &&
+        data[i].image_name != null
+      ) {
         const imageName = data[i].image_name;
         const getObjectParams = {
           Bucket: bucketName,
@@ -180,10 +194,15 @@ module.exports.list = async function (req, res, next) {
         const command = new GetObjectCommand(getObjectParams);
         data[i].imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
       }
+
       data[i].start_date = moment(data[i].start_date).format("DD-MM-YYYY");
       data[i].end_date = moment(data[i].end_date).format("DD-MM-YYYY");
       data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
       data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
+      const purchaseCount = await getPurchaseCountByTicketId(
+        data[i]?._id
+      );
+      data[i].ticketPurchased=purchaseCount
     }
 
     return next({
@@ -223,7 +242,7 @@ module.exports.delete = function (req, res, next) {
 
 module.exports.getById = function (_id, next) {
   var s_data = { _id: mongoose.Types.ObjectId(_id) };
-   try {
+  try {
     var project = {
       _id: "$_id",
       title: "$title",
@@ -242,7 +261,7 @@ module.exports.getById = function (_id, next) {
       created_at: "$created_at",
       updated_at: "$updated_at",
     };
-  
+
     Game.aggregate(
       [{ $match: s_data }, { $project: project }],
       async function (err, data) {
@@ -267,7 +286,7 @@ module.exports.getById = function (_id, next) {
               return row;
             })
           );
-  
+
           return next(UtilJs.generateOutput(data[0], err));
         } else {
           return next(
@@ -279,7 +298,7 @@ module.exports.getById = function (_id, next) {
         }
       }
     );
-   } catch (error) {
+  } catch (error) {
     console.error("Error in getById:", error);
     return next(
       UtilJs.generateNormalOutput({
@@ -287,11 +306,11 @@ module.exports.getById = function (_id, next) {
         message: "No Data Found",
       })
     );
-   }
+  }
 };
 
 module.exports.update = async function (req, res, next) {
-   try {
+  try {
     req.body.file_data = [
       {
         file_name: "image",
@@ -303,9 +322,9 @@ module.exports.update = async function (req, res, next) {
     if (respUpload.error != undefined) {
       return res.json({ status: 0, message: "Something went wrong" });
     }
-  
+
     const _body = respUpload.body;
-     console.log("_body--->",_body)
+    console.log("_body--->", _body);
     const params = {
       Bucket: bucketName,
       Key: `game_image/${respUpload?.files?.image[0]?.originalname}`,
@@ -314,7 +333,7 @@ module.exports.update = async function (req, res, next) {
     };
     const command = new PutObjectCommand(params);
     await s3.send(command);
-  
+
     const isValid = GameValidator.update(_body);
     if (isValid.fails()) {
       return next({
@@ -323,7 +342,7 @@ module.exports.update = async function (req, res, next) {
       });
     }
 
-    console.log("_body.minmum_ticket_count-->",_body.minmum_ticket_count)
+    console.log("_body.minmum_ticket_count-->", _body.minmum_ticket_count);
     const gameData = {
       title: _body.title,
       description: _body.description,
@@ -336,7 +355,7 @@ module.exports.update = async function (req, res, next) {
       game_info: _body.game_info,
       frequency: _body.frequency,
       questions: _body.questions,
-      minmum_ticket_count:Number(_body.minmum_ticket_count),
+      minmum_ticket_count: Number(_body.minmum_ticket_count),
       image_name: respUpload?.files?.image[0]?.originalname,
     };
     Game.findOneAndUpdate(
@@ -369,7 +388,7 @@ module.exports.update = async function (req, res, next) {
         }
       }
     );
-   } catch (error) {
+  } catch (error) {
     console.error("Error in update:", error);
     return next(
       UtilJs.generateNormalOutput({
@@ -377,38 +396,37 @@ module.exports.update = async function (req, res, next) {
         message: "Something Went Wrong",
       })
     );
-   }
+  }
 };
 
 module.exports.status = async function (req, next) {
   const ticket = await Ticket.getDataByGameId(req.body._id);
-    try {
-      if (ticket) {
-        Game.updateOne(
-          { _id: req.body._id },
-          { status: req.body.status },
-          function (err) {
-            return next(UtilJs.changeStatus(err));
-          }
-        );
-      } else {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Game Cannot be Deactivated, Ticket is Not Available",
-          })
-        );
-      }
-    } catch (error) {
-      console.error("Error in status:", error);
+  try {
+    if (ticket) {
+      Game.updateOne(
+        { _id: req.body._id },
+        { status: req.body.status },
+        function (err) {
+          return next(UtilJs.changeStatus(err));
+        }
+      );
+    } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message: "Something Went Wrong",
+          message: "Game Cannot be Deactivated, Ticket is Not Available",
         })
       );
-      
     }
+  } catch (error) {
+    console.error("Error in status:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
 };
 
 module.exports.endGame = async function (req, next) {
