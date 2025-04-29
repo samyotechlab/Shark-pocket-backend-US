@@ -83,7 +83,6 @@ module.exports.list = async function (req, res, next) {
     price: "$price",
     entries: "$entries",
     game_id: "$game_id",
-    minimum_ticket_count: "$minimum_ticket_count",
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",

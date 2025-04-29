@@ -9,6 +9,7 @@ const GameSchema = mongoose.Schema({
     image_name: { type: String, required: false, default: "" },
     winning_cost: { type: Number, required: false, default: "" },
     enroll_cost: { type: Number, required: false, default: "" },
+    minmum_ticket_count:{type:Number,required:false,default:0},
     gameColor:{ type: String, required: false, default: "" },
     status: { type: Number, required: false },
     winning_price: { type: String, required: false, default: "" },

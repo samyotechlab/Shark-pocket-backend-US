@@ -431,12 +431,12 @@ module.exports.store = async function (req, res, next) {
 };
 
 
-module.exports.getPurchaseCountByTicketId = async (ticket_id) => {
+module.exports.getPurchaseCountByTicketId = async (game_id) => {
   try {
     const result = await PurchaseTicket.aggregate([
       {
         $match: {
-          ticket_id: mongoose.Types.ObjectId(ticket_id), // Match the ticket_id
+          game_id: mongoose.Types.ObjectId(game_id), // Match the game_id
         },
       },
       {
