@@ -317,26 +317,113 @@ module.exports.approved = async function (req, res, next) {
   }
 };
 
+// module.exports.list = async function (req, res, next) {
+
+//   let page =
+//     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
+//   let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
+//   let start = parseInt(page * perPage) - perPage;
+
+//   var s_data = {
+//     user_id: mongoose.Types.ObjectId(req.body.user_id),
+//   };
+//   var project = {
+//     _id: "$_id",
+//     user_id: "$user_id",
+//     amount: "$amount",
+//     paying_amount: "$paying_amount",
+//     status: "$status",
+//     bank_name: "$_bank.bank_name",
+//     account_number: "$_bank.account_no",
+//     razorpay_payout_data: "$razorpay_payout_data",
+//     created_at: "$created_at",
+//   };
+//   WalletRequest.aggregate(
+//     [
+//       { $match: s_data },
+//       { $sort: { created_at: -1 } },
+//       { $skip: Number(start) },
+//       { $limit: Number(perPage) },
+//       { $project: project },
+//     ],
+//     async function (err, data) {
+//       let total = await WalletRequest.aggregate([
+//         { $match: s_data },
+//         { $project: project },
+//       ]);
+//       total = total ? total.length : 0;
+//       if (data && data.length > 0) {
+//         console.log("paying", data)
+//         await data
+//           .reduce(function (promiesRes, row, index) {
+//             return promiesRes.then(function (data_d) {
+//               return new Promise(async function (resolve, reject) {
+//                 row.created_at = moment(row.created_at)
+//                   .tz('Asia/Kolkata')
+//                   .format("DD-MM-YYYY hh:mm:ss A");
+
+//                 row.updated_at = moment(row.updated_at)
+//                   .tz('Asia/Kolkata')
+//                   .format("DD-MM-YYYY hh:mm:ss A");
+//                 resolve(row);
+//               });
+//             });
+//           }, Promise.resolve(null))
+//           .then(function (arrayOfResults) {
+//             return next({
+//               status: 1,
+//               message: "Data Loaded Successfully",
+//               data: data,
+//               totalRecords: total,
+//             });
+//           });
+//       } else {
+//         return next(
+//           UtilJs.generateNormalOutput({
+//             status: ConstantJs.failStatus,
+//             message: "Data Loaded Successfully",
+//             totalRecords: 0,
+//           })
+//         );
+//       }
+//     }
+//   );
+// };
 module.exports.list = async function (req, res, next) {
   let page =
     req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
+  let perPage =
+    req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
   let start = parseInt(page * perPage) - perPage;
 
   var s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
+
   var project = {
     _id: "$_id",
     user_id: "$user_id",
     amount: "$amount",
     paying_amount: "$paying_amount",
     status: "$status",
+    bank_name: "$_bank.bank_name", 
+    account_number: "$_bank.account_no", 
+    reference_id: "$razorpay_payout_data.reference_id",
     created_at: "$created_at",
   };
+
   WalletRequest.aggregate(
     [
       { $match: s_data },
+      {
+        $lookup: {
+          from: "bankaccount2", 
+          localField: "bank_id", 
+          foreignField: "_id", 
+          as: "_bank",
+        },
+      },
+      { $unwind: { path: "$_bank", preserveNullAndEmptyArrays: true } }, // Unwind the bank details
       { $sort: { created_at: -1 } },
       { $skip: Number(start) },
       { $limit: Number(perPage) },
@@ -345,21 +432,31 @@ module.exports.list = async function (req, res, next) {
     async function (err, data) {
       let total = await WalletRequest.aggregate([
         { $match: s_data },
+        {
+          $lookup: {
+            from: "banks", // Same lookup for total count
+            localField: "bank_id",
+            foreignField: "_id",
+            as: "_bank",
+          },
+        },
+        { $unwind: { path: "$_bank", preserveNullAndEmptyArrays: true } },
         { $project: project },
       ]);
       total = total ? total.length : 0;
+
       if (data && data.length > 0) {
-        console.log("paying", data)
+        console.log("paying", data);
         await data
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
                 row.created_at = moment(row.created_at)
-                  .tz('Asia/Kolkata')
+                  .tz("Asia/Kolkata")
                   .format("DD-MM-YYYY hh:mm:ss A");
 
                 row.updated_at = moment(row.updated_at)
-                  .tz('Asia/Kolkata')
+                  .tz("Asia/Kolkata")
                   .format("DD-MM-YYYY hh:mm:ss A");
                 resolve(row);
               });
