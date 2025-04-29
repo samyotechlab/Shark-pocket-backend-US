@@ -27,6 +27,7 @@ module.exports.getById = async function (id) {
 };
 
 module.exports.store = async function (req, res, next) {
+  console.log("Request Body:", req.body);
   const data = JSON.parse(req?.decryptedData);
   const isValid = WalletRequestValidator.store(data);
 
@@ -97,6 +98,7 @@ module.exports.store = async function (req, res, next) {
     //     },
     //   }
     // );
+    console.log("data.pay_amount-->", data.pay_amount);
 
     const WalletRequestData = new WalletRequest({
       user_id: data.user_id,
@@ -106,11 +108,14 @@ module.exports.store = async function (req, res, next) {
       bank_id: bankDetails?._id,
       created_at: moment.utc().valueOf(),
     });
+    console.log("WalletRequestData-->", WalletRequestData);
     const user = await this.getById(data.user_id);
 
     if (user) {
       if (user.total_earning >= WalletRequestData.amount) {
+        console.log("user.total_earning-->", WalletRequestData);
         WalletRequestData.save(async function (error, data) {
+          console.log("WalletRequestData======>-->", data);
           if (error) {
             return next(
               UtilJs.generateNormalOutput({
@@ -179,13 +184,16 @@ module.exports.approved = async function (req, res, next) {
   const rowData = JSON.parse(req?.decryptedData);
   console.log("Request Body:", rowData);
 
+  const paying_amount = Math.ceil(rowData.pay_amount)
+  console.log("paying_amount-->", paying_amount);
+
   try {
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
     console.log("idempotencyKey-->", idempotencyKey);
 
     const payoutPayload = {
       account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
-      amount: rowData.amount * 100,
+      amount: paying_amount * 100,
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
@@ -317,64 +325,49 @@ module.exports.approved = async function (req, res, next) {
 };
 
 module.exports.list = async function (req, res, next) {
-  let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage =
-    req.body.perPage !== undefined && req.body.perPage !== ""
-      ? req.body.perPage
-      : 10;
-  let start = parseInt(page * perPage) - perPage;
-
-  var s_data = {
+  const s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
-  var project = {
-    _id: "$_id",
-    user_id: "$user_id",
-    amount: "$amount",
-    paying_amount: "$paying_amount",
-    status: "$status",
-    created_at: "$created_at",
+
+  const project = {
+    _id: 1,
+    user_id: 1,
+    amount: 1,
+    paying_amount: 1,
+    status: 1,
+    created_at: 1,
+    updated_at: 1,
   };
+
   WalletRequest.aggregate(
     [
       { $match: s_data },
       { $sort: { created_at: -1 } },
-      { $skip: Number(start) },
-      { $limit: Number(perPage) },
       { $project: project },
     ],
     async function (err, data) {
-      let total = await WalletRequest.aggregate([
-        { $match: s_data },
-        { $project: project },
-      ]);
-      total = total ? total.length : 0;
-      if (data && data.length > 0) {
-        console.log("paying", data);
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                row.created_at = moment(row.created_at)
-                  .tz("Asia/Kolkata")
-                  .format("DD-MM-YYYY hh:mm:ss A");
+      let total = data ? data.length : 0;
 
-                row.updated_at = moment(row.updated_at)
-                  .tz("Asia/Kolkata")
-                  .format("DD-MM-YYYY hh:mm:ss A");
-                resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-              totalRecords: total,
-            });
-          });
+      if (data && data.length > 0) {
+        console.log("data-->", data);
+        await Promise.all(
+          data.map(async (row) => {
+            row.created_at = moment(row.created_at)
+              .tz("Asia/Kolkata")
+              .format("DD-MM-YYYY hh:mm:ss A");
+
+            row.updated_at = moment(row.updated_at)
+              .tz("Asia/Kolkata")
+              .format("DD-MM-YYYY hh:mm:ss A");
+          })
+        );
+
+        return next({
+          status: 1,
+          message: "Data Loaded Successfully",
+          data: data,
+          totalRecords: total,
+        });
       } else {
         return next(
           UtilJs.generateNormalOutput({
@@ -387,7 +380,10 @@ module.exports.list = async function (req, res, next) {
     }
   );
 };
+
 module.exports.tdsCalculation = async function (user_id, withdraw_request) {
+  console.log("user_id-->", user_id);
+  console.log("withdraw_request-->", withdraw_request);
   const user = await this.getById(user_id);
   if (!user) {
     return UtilJs.generateNormalOutput({
@@ -400,7 +396,7 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
 
   // Ensure `opening_balance` field exists
   await User.updateOne(
-    { _id: user_id },
+    { _id: mongoose.Types.ObjectId(user_id) },
     {
       $setOnInsert: { opening_balance: [] },
       $set: { updated_at: moment.utc().valueOf() },
@@ -410,15 +406,15 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
 
   // Get current user's opening balance
   const userWithOpeningBalance = await User.findOne(
-    { _id: user_id },
+    { _id: mongoose.Types.ObjectId(user_id) },
     "opening_balance"
   );
+  console.log("userWithOpeningBalance-->", userWithOpeningBalance);
   const openingBalances = userWithOpeningBalance.opening_balance || [];
 
   const [startYear, endYear] = financialYear.split("-");
-  const previousFinancialYear = `${parseInt(startYear, 10) - 1}-${
-    parseInt(endYear, 10) - 1
-  }`;
+  const previousFinancialYear = `${parseInt(startYear, 10) - 1}-${parseInt(endYear, 10) - 1
+    }`;
   const previousYearEntry = openingBalances.find(
     (entry) => entry.financialYear === previousFinancialYear
   );
@@ -427,17 +423,19 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   const existingYearEntry = openingBalances.find(
     (entry) => entry.financialYear === financialYear
   );
+  console.log("existingYearEntry-->", existingYearEntry);
 
   if (existingYearEntry) {
-    await User.findOneAndUpdate(
-      { _id: user_id, "opening_balance.financialYear": financialYear },
+    console.log("existingYearEntry-->", existingYearEntry);
+    await User.updateOne(
+      { _id: mongoose.Types.ObjectId(user_id), "opening_balance.financialYear": financialYear },
       {
         $set: { "opening_balance.$.amount": user.total_balance },
       }
     );
   } else {
-    await User.findOneAndUpdate(
-      { _id: user_id },
+    await User.updateOne(
+      { _id: mongoose.Types.ObjectId(user_id) },
       {
         $push: {
           opening_balance: {
@@ -451,6 +449,8 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   }
 
   const updatedUser = await this.getById(user_id);
+
+  console.log("updatedUser-->", updatedUser);
 
   const total_deposit =
     updatedUser.total_deposits.find(
@@ -494,15 +494,38 @@ module.exports.tdsCalculation = async function (user_id, withdraw_request) {
       );
     }
   }
+  console.log("currentWithdraw-->", currentWithdraw);
 
-  // Update total_withdraw with actual amount received by user
-  await User.updateOne(
-    { _id: user_id, "total_withdraw.financialYear": financialYear },
-    {
-      $inc: { "total_withdraw.$.amount": +Number(currentWithdraw) },
-    },
-    { upsert: true }
+
+  const userDoc = await User.findOne({ _id: user_id });
+
+  const hasWithdrawEntry = userDoc.total_withdraw?.some(
+    (item) => item.financialYear === financialYear
   );
+  
+  if (hasWithdrawEntry) {
+    // Update existing financialYear entry
+    await User.updateOne(
+      { _id: user_id, "total_withdraw.financialYear": financialYear },
+      {
+        $inc: { "total_withdraw.$.amount": +Number(currentWithdraw) },
+      }
+    );
+  } else {
+    // Add new financialYear entry
+    await User.updateOne(
+      { _id: user_id },
+      {
+        $push: {
+          total_withdraw: {
+            financialYear: financialYear,
+            amount: +Number(currentWithdraw),
+          },
+        },
+      }
+    );
+  }
+  
 
   return UtilJs.generateNormalOutput({
     status: ConstantJs.successStatus,

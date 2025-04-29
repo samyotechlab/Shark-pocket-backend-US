@@ -116,7 +116,7 @@ module.exports.getUserTickets = async function (req, res, next) {
       updated_at: "$updated_at",
       remaining_entries: "",
       is_bought: "",
-      minimum_ticket_count: "$_game.minimum_ticket_count", // <-- assuming you have this field in games
+      minimum_ticket_count: "$_game.minmum_ticket_count", // <-- assuming you have this field in games
     };
 
     Ticket.aggregate(
@@ -146,6 +146,7 @@ module.exports.getUserTickets = async function (req, res, next) {
         if (data && data.length > 0) {
           await data
             .reduce(function (promiesRes, row, index) {
+              console.log("row", row);
               return promiesRes.then(function (data_d) {
                 return new Promise(async function (resolve, reject) {
                   const ticketId = row._id;
