@@ -400,15 +400,17 @@ module.exports.list = async function (req, res, next) {
   const s_data = {
     user_id: mongoose.Types.ObjectId(req.body.user_id),
   };
-
   const project = {
-    _id: 1,
-    user_id: 1,
-    amount: 1,
-    paying_amount: 1,
-    status: 1,
-    created_at: 1,
-    updated_at: 1,
+    _id: "$_id",
+    user_id: "$user_id",
+    amount: "$amount",
+    bank_name: "$_bank.bank_name",
+    account_number: "$_bank.account_no",
+    reference_id: "$razorpay_payout_data.reference_id",
+    paying_amount: "$paying_amount",
+    status: "$status",
+    created_at: "$created_at",
+    updated_at:   "$updated_at",
   };
 
   WalletRequest.aggregate(
