@@ -25,7 +25,7 @@ module.exports.update = function (req) {
         end_date: "required",
         winning_cost: "required|numeric",
         enroll_cost: "required|numeric",
-
+        minmum_ticket_count:"required"
     };
    let validation = new Validator(data, rules);
     

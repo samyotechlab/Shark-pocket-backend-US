@@ -94,6 +94,7 @@ module.exports.store = async function (req, res, next) {
       game_info: _body.game_info,
       frequency: _body.frequency,
       questions: _body.questions,
+      minmum_ticket_count:Number(_body.minmum_ticket_count),
       created_at: moment().valueOf(),
       updated_at: moment().valueOf(),
       image_name: respUpload.files.image[0].originalname,
@@ -159,6 +160,7 @@ module.exports.list = async function (req, res, next) {
       created_at: "$created_at",
       updated_at: "$updated_at",
       winning_price: "$winning_price",
+      minmum_ticket_count:"$minmum_ticket_count",
       game_info: "$game_info",
       frequency: "$frequency",
       questions: "$questions",
@@ -303,12 +305,12 @@ module.exports.update = async function (req, res, next) {
     }
   
     const _body = respUpload.body;
-  
+     console.log("_body--->",_body)
     const params = {
       Bucket: bucketName,
-      Key: `game_image/${respUpload.files.image[0].originalname}`,
-      Body: respUpload.files.image[0].buffer,
-      ContentType: respUpload.files.image[0].mimetype,
+      Key: `game_image/${respUpload?.files?.image[0]?.originalname}`,
+      Body: respUpload?.files?.image[0]?.buffer,
+      ContentType: respUpload?.files?.image[0]?.mimetype,
     };
     const command = new PutObjectCommand(params);
     await s3.send(command);
@@ -320,6 +322,8 @@ module.exports.update = async function (req, res, next) {
         message: CommonHelper.errorsValidate(isValid.errors.errors),
       });
     }
+
+    console.log("_body.minmum_ticket_count-->",_body.minmum_ticket_count)
     const gameData = {
       title: _body.title,
       description: _body.description,
@@ -332,7 +336,8 @@ module.exports.update = async function (req, res, next) {
       game_info: _body.game_info,
       frequency: _body.frequency,
       questions: _body.questions,
-      image_name: respUpload.files.image[0].originalname,
+      minmum_ticket_count:Number(_body.minmum_ticket_count),
+      image_name: respUpload?.files?.image[0]?.originalname,
     };
     Game.findOneAndUpdate(
       { _id: mongoose.Types.ObjectId(_body._id) },
