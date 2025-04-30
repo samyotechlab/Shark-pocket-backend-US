@@ -1,0 +1,50 @@
+const LanguageSchema = require("../schemas/LanguageSchema");
+const mongoose = require("mongoose");
+module.exports.AddLanguage = async function (req, res) {
+  const { language } = req.body;
+  try {
+    const Updatedlanguage = new LanguageSchema({ language: language });
+    await Updatedlanguage.save();
+    res.status(201).json({Updatedlanguage,messages:"Language added successfully"});
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports.GetLanguage = async function (req, res) {
+  try {
+    const languages = await LanguageSchema.find();
+    res.status(200).json(languages);
+  } catch (error) {
+    console.error("Error fetching languages:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports.UpdateLanguage = async function (req, res) {
+  const { id } = req.params;
+  try {
+    const language = await LanguageSchema.findByIdAndUpdate(
+      mongoose.Types.ObjectId(id),
+      { language: req.body.language },
+      { new: true }
+    );
+    if (!language) return res.status(404).json({ message: "Language not found" });
+    res.status(200).json({language:language, message: "Language updated successfully" });
+  } catch (error) {
+    console.error("Error updating language:", error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+module.exports.DeleteLanguage = async function (req, res) {
+  const { id } = req.params;
+  try {
+    const language = await LanguageSchema.findByIdAndDelete(mongoose.Types.ObjectId(id));
+    if (!language) return res.status(404).json({ message: "Language not found" });
+    res.status(200).json({ message: "Language deleted successfully" });
+  } catch (error) {
+    console.error("Error deleting language:", error);
+    res.status(500).json({ message: error.message });
+  }
+};

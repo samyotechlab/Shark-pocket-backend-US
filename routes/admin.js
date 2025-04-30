@@ -277,4 +277,10 @@ router.post('/supportTitle/store', SupportTitleController.store);
 router.get('/supportTitle/list',SupportTitleController.list); 
 router.put('/supportTitle/update/:id',SupportTitleController.update);
 router.delete('/supportTitle/delete/:id',SupportTitleController.delete);
+
+const LanguageController = require('../controllers/admin/LanguageController.js');
+router.post('/language/store', LanguageController.store);
+router.get('/language/list',LanguageController.list); 
+router.put('/language/update/:id',LanguageController.update);
+router.delete('/language/delete/:id',LanguageController.delete);
 module.exports = router;
