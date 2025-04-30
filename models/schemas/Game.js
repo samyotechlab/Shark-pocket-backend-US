@@ -13,7 +13,12 @@ const GameSchema = mongoose.Schema({
     gameColor:{ type: String, required: false, default: "" },
     status: { type: Number, required: false },
     winning_price: { type: String, required: false, default: "" },
-    game_info: { type: String, required: false, default: "" },
+    game_info: [
+        {
+          language: { type: String, required: false ,default: ""},
+          description: { type: String, required: false, default: "" },
+        },
+      ],
     frequency: { type: String, required: false, default: "" },
     questions: { type: String, required: false, default: "" },
 });
