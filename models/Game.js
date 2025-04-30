@@ -141,10 +141,20 @@ module.exports.list = async function (req, res, next) {
     const searchRegex = new RegExp(searchTerm, "i");
 
     // Define match conditions
-    const s_data = {
-      status: { $ne: 2 },
-    };
+    const s_data = {};
 
+    // Apply default status filter (exclude deleted or inactive)
+    if (
+      req.body.status !== undefined &&
+      req.body.status !== "" &&
+      req.body.status !== null
+    ) {
+      s_data.status = parseInt(req.body.status); // Specific status filter
+    } else {
+      s_data.status = { $ne: 2 }; // Default: exclude deleted
+    }
+
+    // Apply search filter if provided
     if (searchTerm) {
       s_data.$or = [{ title: searchRegex }, { description: searchRegex }];
     }
@@ -168,7 +178,7 @@ module.exports.list = async function (req, res, next) {
       game_info: "$game_info",
       frequency: "$frequency",
       questions: "$questions",
-      ticketPurchased:"$ticketPurchased"
+      ticketPurchased: "$ticketPurchased",
     };
 
     // Use the common function for search and pagination
@@ -179,6 +189,7 @@ module.exports.list = async function (req, res, next) {
       page,
       perPage
     );
+
     // Process the data to include S3 image URLs and format dates
     for (let i = 0; i < data.length; i++) {
       if (
@@ -192,17 +203,18 @@ module.exports.list = async function (req, res, next) {
           Key: `game_image/${imageName}`,
         };
         const command = new GetObjectCommand(getObjectParams);
-        data[i].imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+        data[i].imageUrl = await getSignedUrl(s3, command, {
+          expiresIn: 3600,
+        });
       }
 
       data[i].start_date = moment(data[i].start_date).format("DD-MM-YYYY");
       data[i].end_date = moment(data[i].end_date).format("DD-MM-YYYY");
       data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
       data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
-      const purchaseCount = await getPurchaseCountByTicketId(
-        data[i]?._id
-      );
-      data[i].ticketPurchased=purchaseCount
+
+      const purchaseCount = await getPurchaseCountByTicketId(data[i]?._id);
+      data[i].ticketPurchased = purchaseCount;
     }
 
     return next({
@@ -319,21 +331,15 @@ module.exports.update = async function (req, res, next) {
       },
     ];
     const respUpload = await UploadHelper.uploadMultiFile(req, res);
-    if (respUpload.error != undefined) {
+
+    if (respUpload.error !== undefined) {
       return res.json({ status: 0, message: "Something went wrong" });
     }
 
     const _body = respUpload.body;
     console.log("_body--->", _body);
-    const params = {
-      Bucket: bucketName,
-      Key: `game_image/${respUpload?.files?.image[0]?.originalname}`,
-      Body: respUpload?.files?.image[0]?.buffer,
-      ContentType: respUpload?.files?.image[0]?.mimetype,
-    };
-    const command = new PutObjectCommand(params);
-    await s3.send(command);
 
+    // Validate input
     const isValid = GameValidator.update(_body);
     if (isValid.fails()) {
       return next({
@@ -342,11 +348,9 @@ module.exports.update = async function (req, res, next) {
       });
     }
 
-    console.log("_body.minmum_ticket_count-->", _body.minmum_ticket_count);
     const gameData = {
       title: _body.title,
       description: _body.description,
-      image_name: _body.image_name,
       start_date: moment(_body.start_date).valueOf(),
       end_date: moment(_body.end_date).valueOf(),
       winning_cost: _body.winning_cost,
@@ -356,13 +360,30 @@ module.exports.update = async function (req, res, next) {
       frequency: _body.frequency,
       questions: _body.questions,
       minmum_ticket_count: Number(_body.minmum_ticket_count),
-      image_name: respUpload?.files?.image[0]?.originalname,
     };
+
+    // Check if image exists in the upload
+    if (respUpload?.files?.image?.length > 0) {
+      const imageFile = respUpload.files.image[0];
+
+      const params = {
+        Bucket: bucketName,
+        Key: `game_image/${imageFile.originalname}`,
+        Body: imageFile.buffer,
+        ContentType: imageFile.mimetype,
+      };
+
+      const command = new PutObjectCommand(params);
+      await s3.send(command);
+
+      gameData.image_name = imageFile.originalname;
+    }
+
     Game.findOneAndUpdate(
       { _id: mongoose.Types.ObjectId(_body._id) },
       gameData,
       async function (err, data) {
-        if (err) {
+        if (err || !data) {
           return next(
             UtilJs.generateNormalOutput({
               status: ConstantJs.failStatus,
@@ -370,22 +391,13 @@ module.exports.update = async function (req, res, next) {
             })
           );
         }
-        if (!data) {
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.failStatus,
-              message: "Something Went Wrong",
-            })
-          );
-        }
-        if (data) {
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.successStatus,
-              message: "Data Updated Successfully",
-            })
-          );
-        }
+
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: "Data Updated Successfully",
+          })
+        );
       }
     );
   } catch (error) {

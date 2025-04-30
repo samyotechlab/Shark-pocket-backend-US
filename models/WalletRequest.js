@@ -9,33 +9,41 @@ const UploadHelper = require("../helpers/UploadHelper");
 const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const { default: axios } = require("axios");
-const { v4: uuidv4 } = require("uuid"); 
+const { v4: uuidv4 } = require("uuid");
 const moment = require("moment");
 
-
 module.exports.list = async function (req, res, next) {
-  let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
-  let start = parseInt(page * perPage) - perPage;
+  try {
+    const page =
+      req.body.page && req.body.page !== "" ? parseInt(req.body.page) : 1;
+    const perPage =
+      req.body.pageSize && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
 
-  const s_data = req.body.status ? { status: Number(req.body.status) } : {};
-
-  const project = {
-    _id: "$_id",
-    user_id: "$user_id",
-    user_name: "$_user.name",
-    user_mobile: "$_user.mobile",
-    amount: "$amount",
-    paying_amount:"$paying_amount",
-    status: "$status",
-    created_at: "$created_at",
-    account_number: "$_bankAccount.account_no", 
-    ifsc:"$_bankAccount.ifsc_code"
+    const s_data =
+      req.body.status !== undefined && req.body.status == 0
+        ? { status: Number(req.body.status) }
+        : {};
+    const searchTerm = req.body.search;
+    if (searchTerm!=="") {
+      s_data.search = { name: { $regex: searchQuery, $options: "i" } };
+    }
+    const project = {
+      _id: "$_id",
+      user_id: "$user_id",
+      user_name: "$_user.name",
+      user_mobile: "$_user.mobile",
+      amount: "$amount",
+      paying_amount: "$paying_amount",
+      status: "$status",
+      created_at: "$created_at",
+      account_number: "$_bankAccount.account_no",
+      ifsc: "$_bankAccount.ifsc_code",
     };
+    console.log("s_data-->", s_data);
 
-  WalletRequest.aggregate(
-    [
+    const lookupStages = [
       {
         $lookup: {
           from: "users",
@@ -54,55 +62,55 @@ module.exports.list = async function (req, res, next) {
         },
       },
       { $unwind: { path: "$_bankAccount", preserveNullAndEmptyArrays: true } },
-      { $match: s_data },
-      { $sort: { created_at: -1 } },
-      { $skip: Number(start) },
-      { $limit: Number(perPage) },
-      { $project: project },
-    ],
-    async function (err, data) {
-      if (err) {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Something Went Wrong",
-          })
-        );
-      }
+    ];
 
-      const total = await WalletRequest.countDocuments(s_data);
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      WalletRequest,
+      s_data,
+      project,
+      page,
+      perPage,
+      lookupStages
+    );
 
-      if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row) {
-            return promiesRes.then(function () {
-              return new Promise(async function (resolve) {
+    if (data && data.length > 0) {
+      await data
+        .reduce((prom, row) => {
+          return prom.then(
+            () =>
+              new Promise((resolve) => {
                 row.created_at = moment(row.created_at).format(
                   "DD-MM-YYYY hh:mm:ss"
                 );
                 resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function () {
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-              totalRecords: total,
-            });
+              })
+          );
+        }, Promise.resolve(null))
+        .then(() => {
+          return next({
+            status: 1,
+            message: "Data Loaded Successfully",
+            data: data,
+            totalRecords: total,
           });
-      } else {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Wallet Request Not Found",
-            totalRecords: 0,
-          })
-        );
-      }
+        });
+    } else {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Wallet Request Not Found",
+          totalRecords: 0,
+        })
+      );
     }
-  );
+  } catch (err) {
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
 };
 
 module.exports.getById = function (_id, next) {
@@ -113,7 +121,7 @@ module.exports.getById = function (_id, next) {
     user_name: "$_user.name",
     user_total_balance: "$_user.total_balance",
     amount: "$amount",
-    paying_amount:"$paying_amount",
+    paying_amount: "$paying_amount",
     created_at: "$created_at",
   };
   WalletRequest.aggregate(
@@ -200,37 +208,36 @@ module.exports.reject = async function (req, res, next) {
 };
 
 module.exports.approve = async function (req, res, next) {
-
-  const {rowData} = JSON.parse(req?.decryptedData)
+  const { rowData } = JSON.parse(req?.decryptedData);
   console.log("Request Body:", rowData);
 
   try {
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
-    console.log("idempotencyKey-->",idempotencyKey)
+    console.log("idempotencyKey-->", idempotencyKey);
 
     const payoutPayload = {
-      account_number : process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
-       amount: parseInt(rowData.paying_amount) * 100,
+      account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
+      amount: parseInt(rowData.paying_amount) * 100,
       currency: "INR",
       mode: "IMPS",
       purpose: "payout",
       fund_account: {
-          account_type: "bank_account",
-          bank_account: {
-              name: rowData.user_name,
-              ifsc: rowData.ifsc ,
-              account_number: rowData.account_number 
+        account_type: "bank_account",
+        bank_account: {
+          name: rowData.user_name,
+          ifsc: rowData.ifsc,
+          account_number: rowData.account_number,
+        },
+        contact: {
+          name: rowData.user_name,
+          contact: rowData.user_mobile,
+          type: "customer",
+          reference_id: `Contact ID ${rowData.user_id}`,
+          notes: {
+            notes_key_1: "Gamer ID",
+            notes_key_2: "Gamer contact id creation",
           },
-          contact: {
-              name: rowData.user_name,
-              contact: rowData.user_mobile,
-              type: "customer",
-              reference_id: `Contact ID ${rowData.user_id}`,
-              notes: {
-                  notes_key_1: "Gamer ID",
-                  notes_key_2: "Gamer contact id creation"
-              }
-          }
+        },
       },
       queue_if_low_balance: false,
       reference_id: `Txn_${rowData.user_id}`,
@@ -239,8 +246,7 @@ module.exports.approve = async function (req, res, next) {
         notes_key_1: "Winning Amount",
         notes_key_2: "Winning Amount Transfer",
       },
-  }
-  
+    };
 
     const razorpayHeaders = {
       "Content-Type": "application/json",
