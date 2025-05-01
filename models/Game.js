@@ -509,3 +509,229 @@ module.exports.endGame = async function (req, next) {
     console.error("Error in endGame:", error);
   }
 };
+
+module.exports.addGameInfo = async function (req, next) {
+  try {
+    const { language, description, game_id } = req.body;
+
+    if (!game_id) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Please provide game id",
+        })
+      );
+    }
+
+    const game = await Game.findById({ _id: mongoose.Types.ObjectId(game_id) });
+    console.log("game-->",game)
+    if (!game) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Game not found",
+        })
+      );
+    }
+
+    const existing = game.game_info.find((info) => info.language === language);
+    if (existing) {
+      existing.description = description;
+    } else {
+      game.game_info.push({ language, description });
+    }
+
+    game.save(function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message:error,
+          })
+        );
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: "Game Info Added Successfully",
+            data: data,
+          })
+        );
+      }
+    });
+  } catch (err) {
+    console.error("Error in addGameInfo:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Internal Server Error",
+      })
+    );
+  }
+};
+
+
+
+module.exports.updateGameInfo = async function (req, next) {
+  try {
+    const { language, description, game_id } = req.body;
+    const { info_id } = req.params;
+
+    if (!game_id) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Please provide game id",
+        })
+      );
+    }
+
+    const game = await Game.findById({ _id: mongoose.Types.ObjectId(game_id) });
+    if (!game) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Game not found",
+        })
+      );
+    }
+
+    const info = game.game_info.find(info => info._id?.toString() === info_id?.toString());
+    if (!info) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Info not found",
+        })
+      );
+    }
+
+    info.description = description;
+    info.language = language;
+
+    game.save(function (error, data) {
+      if (error) {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.failStatus,
+            message: error,
+          })
+        );
+      } else {
+        return next(
+          UtilJs.generateNormalOutput({
+            status: ConstantJs.successStatus,
+            message: "Game Info Updated Successfully",
+            data: data,
+          })
+        );
+      }
+    });
+  } catch (err) {
+    console.error("Error in updateGameInfo:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Internal Server Error",
+      })
+    );
+  }
+};
+
+
+module.exports.getGameInfo = async function (req, next) {
+  try {
+    const { game_id } = req.params;
+
+    if (!game_id) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Please provide game id",
+        })
+      );
+    }
+
+    const game = await Game.findById({ _id: mongoose.Types.ObjectId(game_id) });
+
+    if (!game) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Game not found",
+        })
+      );
+    }
+
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Game Info fetched successfully",
+        data: game.game_info,
+      })
+    );
+  } catch (err) {
+    console.error("Error in getGameInfo:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: err.message,
+      })
+    );
+  }
+};
+
+
+module.exports.deleteGameInfo = async function (req, next) {
+  try {
+    const { game_id, info_id } = req.params;
+
+    if (!game_id || !info_id) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Game ID and Info ID are required",
+        })
+      );
+    }
+
+    const game = await Game.findById({ _id: mongoose.Types.ObjectId(game_id) });
+
+    if (!game) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Game not found",
+        })
+      );
+    }
+
+    const initialLength = game.game_info.length;
+    game.game_info = game.game_info.filter(info => info._id?.toString() !== info_id?.toString());
+
+    if (game.game_info.length === initialLength) {
+      return next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Info not found or already deleted",
+        })
+      );
+    }
+
+    await game.save();
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Game Info deleted successfully",
+      })
+    );
+  } catch (err) {
+    console.error("Error in deleteGameInfo:", err);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Internal Server Error",
+      })
+    );
+  }
+};

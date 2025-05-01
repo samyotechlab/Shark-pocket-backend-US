@@ -37,3 +37,31 @@ module.exports.endGame = function (req, res) {
         res.send(data);
     });
 };
+
+
+module.exports.addGameInfo=function(req, res,next){
+    Game.addGameInfo(req, function (data) {
+        res.send(data);
+    });
+}
+
+
+module.exports.updateGameInfo=function(req, res,next){
+    Game.updateGameInfo(req, function (data) {
+        res.send(data);
+    });
+}
+
+
+module.exports.getGameInfo=function(req, res,next){
+    Game.getGameInfo(req, function (data) {
+        res.send(data);
+    });
+}
+module.exports.deleteGameInfo=function(req, res,next){
+    Game.deleteGameInfo(req, function (data) {
+        res.send(data);
+    });
+}
+
+

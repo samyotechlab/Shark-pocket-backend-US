@@ -23,6 +23,10 @@ router.post(
   staticKeyDecryptionMiddleWare,
   GamesController.endGame
 );
+router.post("/addGameInfo",GamesController.addGameInfo)
+router.put("/updateGameInfo/:info_id",GamesController.updateGameInfo)
+router.get("/getGameInfo/:game_id",GamesController.getGameInfo)
+router.delete('/deleteGameInfo/:game_id/:info_id',GamesController.deleteGameInfo)
 
 /* User */
 const UserController = require("../controllers/admin/UserController.js");
