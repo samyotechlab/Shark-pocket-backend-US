@@ -23,6 +23,13 @@ router.post(
   staticKeyDecryptionMiddleWare,
   GamesController.endGame
 );
+
+router.post(
+  "/game/abandonGame",
+  // Auth.adminLogin,
+  // staticKeyDecryptionMiddleWare,
+  abandonGame
+);
 router.post("/addGameInfo",GamesController.addGameInfo)
 router.put("/updateGameInfo/:info_id",GamesController.updateGameInfo)
 router.get("/getGameInfo/:game_id",GamesController.getGameInfo)
@@ -283,6 +290,7 @@ router.put('/supportTitle/update/:id',SupportTitleController.update);
 router.delete('/supportTitle/delete/:id',SupportTitleController.delete);
 
 const LanguageController = require('../controllers/admin/LanguageController.js');
+const { abandonGame } = require("../models/Game.js");
 router.post('/language/store', LanguageController.store);
 router.get('/language/list',LanguageController.list); 
 router.put('/language/update/:id',LanguageController.update);
