@@ -703,7 +703,7 @@ module.exports.deleteGameInfo = async function (req, next) {
 
 module.exports.abandonGame = async (req, res) => {
   const { game_id } = req.body;
-
+  console.log("game_id", game_id);
   if (!game_id) return res.status(400).json({ message: "Missing game_id" });
 
   try {
@@ -713,6 +713,7 @@ module.exports.abandonGame = async (req, res) => {
     }).lean(); // lean = faster, plain JS objects
 
     if (!tickets.length) {
+      console.log("No tickets found");
       return res.status(404).json({ message: "No tickets found" });
     }
 
