@@ -18,6 +18,8 @@ const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { s3Bucket } = require("../helpers/S3Bucket.js");
 const moment = require("moment");
 const { getPurchaseCountByTicketId } = require("./api/PurchaseTicket.js");
+const PurchaseTicket = require("./schemas/PurchaseTicket.js");
+const redis = require("../helpers/redisClient.js");
 
 const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME;
@@ -454,47 +456,7 @@ module.exports.endGame = async function (req, next) {
               message: "Game Ended Succesfully",
             })
           );
-          //    const winningsData = new Winnings({
-          //     user_id: topUserGameScore.user_id,
-          //     game_id: topUserGameScore.game_id,
-          //     winning_amount: gameData.winning_cost,
-          //     transaction_id: CommonHelper.generateCustomId(),
-          //     transaction_note: ConstantJs.credit_winning_transaction_note,
-          //     type: 1,
-          //     status: ConstantJs.activeStatus,
-          //     created_at: moment().valueOf(),
-          //   });
-          //   winningsData.save(async function (error, data) {
-          //     if (error) {
-          //       console.error("Error saving winnings data:", error);
-          //       return next(
-          //         UtilJs.generateNormalOutput({
-          //           status: ConstantJs.failStatus,
-          //           message: "Something Went Wrong",
-          //         })
-          //       );
-          //     }
-          //     await User.updateOne(
-          //       { _id: mongoose.Types.ObjectId(topUserGameScore.user_id) },
-          //       {
-          //         $inc: { total_earning: +Number(gameData.winning_cost) },
-          //       }
-          //     );
-          //     next(
-          //       UtilJs.generateNormalOutput({
-          //         status: ConstantJs.successStatus,
-          //         message: "",
-          //       })
-          //     );
-          //   });
-          //   const notificationReq = {
-          //     body: {
-          //       user_id: topUserGameScore.user_id,
-          //       title: "Congratulations!",
-          //       description: `You have won ${gameData.winning_cost} in the game.`,
-          //     },
-          //   };
-          //   await NotificationModel.store(notificationReq);
+         
         }
       );
     } else {
@@ -733,5 +695,57 @@ module.exports.deleteGameInfo = async function (req, next) {
         message: "Internal Server Error",
       })
     );
+  }
+};
+
+
+
+
+module.exports.abandonGame = async (req, res) => {
+  const { game_id } = req.body;
+
+  if (!game_id) return res.status(400).json({ message: "Missing game_id" });
+
+  try {
+    // Get all matching tickets
+    const tickets = await PurchaseTicket.find({
+      game_id:mongoose.Types.ObjectId(game_id),
+    }).lean(); // lean = faster, plain JS objects
+
+    if (!tickets.length) {
+      return res.status(404).json({ message: "No tickets found" });
+    }
+
+    // Prepare Mongo bulk ops
+    const mongoOps = [];
+    const redisPipeline = redis.pipeline();
+
+    for (const ticket of tickets) {
+      const { user_id, ticket_price = 0 } = ticket;
+
+      mongoOps.push({
+        updateOne: {
+          filter: { _id: user_id },
+          update: { $inc: { wallet: ticket_price } },
+        },
+      });
+
+      // Redis pipeline (atomic batch updates)
+      redisPipeline.incrbyfloat(`wallet:${user_id}`, ticket_price);
+    }
+
+    // Execute in parallel
+    await Promise.all([
+      User.bulkWrite(mongoOps),
+      redisPipeline.exec(),
+    ]);
+
+    return res.status(200).json({
+      message: `Refunded ${tickets.length} users successfully`,
+    });
+
+  } catch (error) {
+    console.error("Error in abandonGame:", error);
+    return res.status(500).json({ message: "Server error" });
   }
 };

@@ -30,6 +30,7 @@
     "firebase-admin": "^9.4.2",
     "formidable": "^1.2.2",
     "geo-distance": "^0.2.0",
+    "ioredis": "^5.6.1",
     "jsonwebtoken": "^8.5.1",
     "mailgun-js": "^0.22.0",
     "moment": "^2.29.4",

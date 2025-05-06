@@ -36,7 +36,7 @@ router.post(
   //  Auth.adminLogin,
   GameController.gameList
 );
-router.post('/gameHistory/byUserId',GameController.historyListByUserId)
+router.post("/gameHistory/byUserId", GameController.historyListByUserId);
 router.get(
   "/availableGame/list/:user_id",
   //  Auth.adminLogin,
@@ -53,16 +53,21 @@ router.post("/documents/update", Auth.userLogin, DocumentsController.update);
 router.post("/documents/byId", Auth.userLogin, DocumentsController.getById);
 router.post("/documents/aadhar", Auth.userLogin, DocumentsController.aadhar);
 router.post("/documents/pan", Auth.userLogin, DocumentsController.pan_card);
-router.post("/documents/bank_account", Auth.userLogin, DocumentsController.bank_account);
-
+router.post(
+  "/documents/bank_account",
+  Auth.userLogin,
+  DocumentsController.bank_account
+);
 
 /*Wallet*/
 const WalletController = require("../controllers/api/WalletController.js");
 // router.post('/wallet/credit', Auth.userLogin, WalletController.credit);
 router.post("/wallet/debit", Auth.userLogin, WalletController.debit);
-router.post("/wallet/transactionList",
+router.post(
+  "/wallet/transactionList",
   //  Auth.userLogin,
-    WalletController.list);
+  WalletController.list
+);
 router.post(
   "/wallet/checkStatus",
   Auth.userLogin,
@@ -93,7 +98,11 @@ router.post(
   Auth.userLogin,
   BankAccountController.update
 );
-router.post('/bank_account/delete', Auth.userLogin,BankAccountController.delete);
+router.post(
+  "/bank_account/delete",
+  Auth.userLogin,
+  BankAccountController.delete
+);
 
 /* Purchase Ticket */
 const PurchaseController = require("../controllers/api/PurchaseController.js");
@@ -258,10 +267,15 @@ router.post(
   // Auth.userLogin,
   AadharVerificationController.ManualAadharVerification
 );
-router.post("/aadharVerificationConfirmation", AadharVerificationController.AadharVerifcationConfirmation)
-router.post("/aadharVerificationRejection", AadharVerificationController.AadharVerificationRejection)
+router.post(
+  "/aadharVerificationConfirmation",
+  AadharVerificationController.AadharVerifcationConfirmation
+);
+router.post(
+  "/aadharVerificationRejection",
+  AadharVerificationController.AadharVerificationRejection
+);
 // Pan Verification
-
 
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");
 router.post(
@@ -276,7 +290,10 @@ router.post(
   PanVerificationController.ManualPanVerification
 );
 
-router.get("/getPandetailsByUserId/:user_id", PanVerificationController.getPandetailsByUserId)
+router.get(
+  "/getPandetailsByUserId/:user_id",
+  PanVerificationController.getPandetailsByUserId
+);
 
 const bonusWalletController = require("../controllers/api/BonusController.js");
 router.post(
@@ -308,8 +325,8 @@ router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
 router.get("/userWinningRange/:game_id", UserWinningRangeController.get);
 
 // check versioning '
-const Version = require('../controllers/api/VersionController.js')
-router.post('/postVersion',Version.postVersion)
-router.get('/getVersion',Version.getVersion)
+const Version = require("../controllers/api/VersionController.js");
+router.post("/postVersion", Version.postVersion);
+router.get("/getVersion", Version.getVersion);
 
 module.exports = router;

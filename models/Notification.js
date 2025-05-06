@@ -6,7 +6,7 @@ const ConstantJs = require("../helpers/Constant.js");
 const UtilJs = require("../helpers/Util.js");
 const moment = require("moment");
 
-module.exports.store = async function (notificationReq) {
+module.exports.store = async function (notificationReq, res, next) {
   const isValid = NotificationValidator.store(notificationReq.body);
   if (isValid.fails()) {
     return next(
@@ -17,7 +17,7 @@ module.exports.store = async function (notificationReq) {
     );
   }
   const notificationData = new Notification({
-    user_id: notificationReq.body.user_id,
+    user_id: notificationReq?.body?.user_id,
     title: notificationReq.body.title,
     description: notificationReq.body.description,
     type: ConstantJs.oneToOne,
@@ -25,27 +25,29 @@ module.exports.store = async function (notificationReq) {
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
-  notificationData.save(function (error, data) {
-    if (error) {
-      return (
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Something Went Wrong",
-        })
-      );
-    } else {
-      return (
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Notification Sent Successfully",
-        })
-      );
-    }
-  });
+
+  try {
+    await notificationData.save();
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Notification Sent Successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Error saving notification:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
 };
 
 module.exports.broadcast = async function (req, res, next) {
   const isValid = NotificationValidator.broadcast(req.body);
+
   if (isValid.fails()) {
     return next(
       UtilJs.generateNormalOutput({
@@ -54,6 +56,7 @@ module.exports.broadcast = async function (req, res, next) {
       })
     );
   }
+
   const notificationData = new Notification({
     title: req.body.title,
     description: req.body.description,
@@ -62,23 +65,25 @@ module.exports.broadcast = async function (req, res, next) {
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
   });
-  notificationData.save(function (error, data) {
-    if (error) {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Something Went Wrong",
-        })
-      );
-    } else {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.successStatus,
-          message: "Notification Sent Successfully",
-        })
-      );
-    }
-  });
+
+  try {
+    await notificationData.save();
+
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.successStatus,
+        message: "Notification Sent Successfully",
+      })
+    );
+  } catch (error) {
+    console.error("Error saving broadcast notification:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+  }
 };
 
 module.exports.list = async function (req, next) {
