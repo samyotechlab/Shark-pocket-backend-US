@@ -1,7 +1,7 @@
 const Redis = require("ioredis");
 
 const redis = new Redis({
-  host: "YOUR_REDIS_HOST",
+  host: "master.shark-pocket-redis.s3c03t.aps1.cache.amazonaws.com",
   port: 6379,
   connectTimeout: 10000,
 });
