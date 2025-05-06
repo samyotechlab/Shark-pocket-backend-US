@@ -286,12 +286,14 @@ router.delete('/supportTitle/delete/:id',SupportTitleController.delete);
 
 const LanguageController = require('../controllers/admin/LanguageController.js');
 const { abandonGame } = require("../models/Game.js");
+const { testRedisConnection } = require("../models/redisController.js");
 router.post(
   "/game/abandonGame",
   // Auth.adminLogin,
   // staticKeyDecryptionMiddleWare,
   abandonGame
 );
+router.get("/testRedis",testRedisConnection)
 router.post('/language/store', LanguageController.store);
 router.get('/language/list',LanguageController.list); 
 router.put('/language/update/:id',LanguageController.update);
