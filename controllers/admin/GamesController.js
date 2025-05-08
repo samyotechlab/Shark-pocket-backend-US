@@ -38,6 +38,11 @@ module.exports.endGame = function (req, res) {
     });
 };
 
+module.exports.abandonedGame = function (req, res) {
+    Game.abandonedGame(req, function (data) {
+        res.send(data);
+    });
+};
 
 module.exports.addGameInfo=function(req, res,next){
     Game.addGameInfo(req, function (data) {

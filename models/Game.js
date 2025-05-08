@@ -19,7 +19,6 @@ const { s3Bucket } = require("../helpers/S3Bucket.js");
 const moment = require("moment");
 const { getPurchaseCountByTicketId } = require("./api/PurchaseTicket.js");
 const PurchaseTicket = require("./schemas/PurchaseTicket.js");
-const redis = require("../helpers/redisClient.js");
 
 const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME;
@@ -472,6 +471,39 @@ module.exports.endGame = async function (req, next) {
   }
 };
 
+
+
+module.exports.abandonedGame = async function (req, next) {
+  const id = JSON.parse(req.decryptedData);
+  try {
+    // const topUserGameScore = await GameScore.getTopScoreUser(id);
+    // const gameData = await this.getAllById(id);
+    if (id) {
+      Game.updateOne(
+        { _id: id },
+        { status: ConstantJs.abandonedGame },
+        async function (err, data) {
+          next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.successStatus,
+              message: "Game Abandoned Succesfully",
+            })
+          );
+         
+        }
+      );
+    } else {
+      next(
+        UtilJs.generateNormalOutput({
+          status: ConstantJs.failStatus,
+          message: "Something Went Wrong",
+        })
+      );
+    }
+  } catch (error) {
+    console.error("Error in endGame:", error);
+  }
+};
 module.exports.addGameInfo = async function (req, next) {
   try {
     const { language, description, game_id } = req.body;
@@ -700,53 +732,3 @@ module.exports.deleteGameInfo = async function (req, next) {
 
 
 
-
-module.exports.abandonGame = async (req, res) => {
-  const { game_id } = req.body;
-  console.log("game_id", game_id);
-  if (!game_id) return res.status(400).json({ message: "Missing game_id" });
-
-  try {
-    // Get all matching tickets
-    const tickets = await PurchaseTicket.find({
-      game_id:mongoose.Types.ObjectId(game_id),
-    }).lean(); // lean = faster, plain JS objects
-
-    if (!tickets.length) {
-      console.log("No tickets found");
-      return res.status(404).json({ message: "No tickets found" });
-    }
-
-    // Prepare Mongo bulk ops
-    const mongoOps = [];
-    const redisPipeline = redis.pipeline();
-
-    for (const ticket of tickets) {
-      const { user_id, ticket_price = 0 } = ticket;
-
-      mongoOps.push({
-        updateOne: {
-          filter: { _id: user_id },
-          update: { $inc: { wallet: ticket_price } },
-        },
-      });
-
-      // Redis pipeline (atomic batch updates)
-      redisPipeline.incrbyfloat(`wallet:${user_id}`, ticket_price);
-    }
-
-    // Execute in parallel
-    await Promise.all([
-      User.bulkWrite(mongoOps),
-      redisPipeline.exec(),
-    ]);
-
-    return res.status(200).json({
-      message: `Refunded ${tickets.length} users successfully`,
-    });
-
-  } catch (error) {
-    console.error("Error in abandonGame:", error);
-    return res.status(500).json({ message: "Server error" });
-  }
-};

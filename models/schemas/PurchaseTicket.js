@@ -8,6 +8,7 @@ const PurchaseTicketsSchema = mongoose.Schema({
     entries: { type: Number, required: false },
     transaction_id: { type: String, required: false },
     status: { type: Number, required: false },
+    isRefunded:{type:Number,required:false,default:0},
     created_at: { type: Number, required: false },
     updated_at: { type: Number, required: false },
 

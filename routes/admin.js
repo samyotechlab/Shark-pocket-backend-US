@@ -24,11 +24,20 @@ router.post(
   GamesController.endGame
 );
 
+router.post(
+  "/game/abandonedGame",
+  Auth.adminLogin,
+  staticKeyDecryptionMiddleWare,
+  GamesController.abandonedGame
+);
 
-router.post("/addGameInfo",GamesController.addGameInfo)
-router.put("/updateGameInfo/:info_id",GamesController.updateGameInfo)
-router.get("/getGameInfo/:game_id",GamesController.getGameInfo)
-router.delete('/deleteGameInfo/:game_id/:info_id',GamesController.deleteGameInfo)
+router.post("/addGameInfo", GamesController.addGameInfo);
+router.put("/updateGameInfo/:info_id", GamesController.updateGameInfo);
+router.get("/getGameInfo/:game_id", GamesController.getGameInfo);
+router.delete(
+  "/deleteGameInfo/:game_id/:info_id",
+  GamesController.deleteGameInfo
+);
 
 /* User */
 const UserController = require("../controllers/admin/UserController.js");
@@ -36,7 +45,11 @@ router.post("/userList", Auth.adminLogin, UserController.list);
 router.post("/userDelete", Auth.adminLogin, UserController.delete);
 router.get("/userById/:_id", Auth.adminLogin, UserController.getById);
 router.post("/user/isVerified", Auth.adminLogin, UserController.isVerified);
-router.post("/user/generateRazorPayContactId", Auth.adminLogin, UserController.generateRazorPayContactId)
+router.post(
+  "/user/generateRazorPayContactId",
+  Auth.adminLogin,
+  UserController.generateRazorPayContactId
+);
 /* Notification */
 const NotificationController = require("../controllers/admin/NotificationController.js");
 router.post(
@@ -202,7 +215,11 @@ router.get(
   WithdrawRequestController.getById
 );
 router.post("/withdraw_request/reject", WithdrawRequestController.reject);
-router.post("/withdraw_request/approve",staticKeyDecryptionMiddleWare, WithdrawRequestController.approve);
+router.post(
+  "/withdraw_request/approve",
+  staticKeyDecryptionMiddleWare,
+  WithdrawRequestController.approve
+);
 
 /*HelpAndSupport Request */
 const HelpAndSupportRequestController = require("../controllers/admin/HelpAndSupportRequestController.js");
@@ -227,9 +244,8 @@ router.post(
 );
 router.post("/gamePoints/update", Auth.adminLogin, GamePointsController.update);
 
-
 /*show Documnet */
-const DocumentsController = require('../controllers/admin/DocumentController.js')
+const DocumentsController = require("../controllers/admin/DocumentController.js");
 router.get("/documents/aadharList", DocumentsController.aadharList);
 router.get("/documents/panList", DocumentsController.panCardList);
 router.get("/documents/bankList", DocumentsController.bankList);
@@ -237,7 +253,6 @@ router.post("/documents/bankById", DocumentsController.bankById);
 router.get("/documents/bankById", DocumentsController.bankById);
 router.post("/verify/bankAccount", DocumentsController.verifyBank);
 router.post("/verify/pan", DocumentsController.verifyPan);
-
 
 /*Banner */
 const BannerController = require("../controllers/admin/BannerController.js");
@@ -272,30 +287,22 @@ router.get(
   TaxInvoiceController.taxInvoiceById
 );
 
-const ReasonController = require('../controllers/admin/ReasonController.js')
-router.post('/reason/store', ReasonController.store);
-router.get('/reason/list',ReasonController.list); 
-router.put('/reason/update/:id',ReasonController.update);
-router.delete('/reason/delete/:id',ReasonController.delete);
+const ReasonController = require("../controllers/admin/ReasonController.js");
+router.post("/reason/store", ReasonController.store);
+router.get("/reason/list", ReasonController.list);
+router.put("/reason/update/:id", ReasonController.update);
+router.delete("/reason/delete/:id", ReasonController.delete);
 
-const SupportTitleController = require('../controllers/admin/SupportTitleController.js');
-router.post('/supportTitle/store', SupportTitleController.store);
-router.get('/supportTitle/list',SupportTitleController.list); 
-router.put('/supportTitle/update/:id',SupportTitleController.update);
-router.delete('/supportTitle/delete/:id',SupportTitleController.delete);
+const SupportTitleController = require("../controllers/admin/SupportTitleController.js");
+router.post("/supportTitle/store", SupportTitleController.store);
+router.get("/supportTitle/list", SupportTitleController.list);
+router.put("/supportTitle/update/:id", SupportTitleController.update);
+router.delete("/supportTitle/delete/:id", SupportTitleController.delete);
 
-const LanguageController = require('../controllers/admin/LanguageController.js');
-const { abandonGame } = require("../models/Game.js");
-const { testRedisConnection } = require("../models/redisController.js");
-router.post(
-  "/game/abandonGame",
-  // Auth.adminLogin,
-  // staticKeyDecryptionMiddleWare,
-  abandonGame
-);
-router.get("/testRedis",testRedisConnection)
-router.post('/language/store', LanguageController.store);
-router.get('/language/list',LanguageController.list); 
-router.put('/language/update/:id',LanguageController.update);
-router.delete('/language/delete/:id',LanguageController.delete);
+const LanguageController = require("../controllers/admin/LanguageController.js");
+
+router.post("/language/store", LanguageController.store);
+router.get("/language/list", LanguageController.list);
+router.put("/language/update/:id", LanguageController.update);
+router.delete("/language/delete/:id", LanguageController.delete);
 module.exports = router;

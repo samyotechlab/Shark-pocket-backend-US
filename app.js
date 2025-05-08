@@ -10,7 +10,8 @@ const cors = require("cors");
 const expressLayouts = require("express-ejs-layouts");
 const bcrypt = require("bcrypt");
 const connectDB = require("./db/db.js");
-const config = require("./config/main.js")
+const config = require("./config/main.js");
+
 dotenv.config();
 const app = express();
 
@@ -64,7 +65,9 @@ app.use((req, res, next) => {
   next();
 });
 
+
 connectDB();
+
 
 // Routes
 app.use("/", require("./routes/admin.js"));
@@ -76,3 +79,4 @@ const PORT = process.env.PORT || 8080;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
+
