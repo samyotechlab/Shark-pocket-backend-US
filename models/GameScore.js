@@ -6,72 +6,79 @@ const UtilJs = require("../helpers/Util.js");
 const FinalScore = require("./schemas/FinalScore.js");
 const BonuPoints = require("./schemas/BonuPoints.js");
 const moment = require("moment");
-
 module.exports.list = async function (req, res, next) {
-  console.log("req.body--->", req.body);
-   try {
-    let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
-  let start = parseInt(page * perPage) - perPage;
-  var s_data = {
-    status: { $ne: 2 },
-    game_id: mongoose.Types.ObjectId(req.body.game_id),
-  };
-  if (req.body.type !== undefined) {
-    s_data = Object.assign(s_data, {
-      game_id: mongoose.Types.ObjectId(req.body.game_id),
-    });
-  }
-  var project = {
-    _id: "$_id",
-    ticket_id: "$ticket_id",
-    ticketTitle: "$_ticket.title",
-    ticketPrice: "$_ticket.price",
-    ticketPurchase: "$_ticket.created_at",
-    gameTitle: "$_game.title",
-    gameDate: "$_game.created_at",
-    game_id: "$game_id",
-    userName: "$_user.name",
-    score: "$score",
-    time_lapse: "$time_lapse",
-    status: "$status",
-    wrong_selection_score: "$wrong_selection_score",
-    bonus_point_score: {
-      bonusPoints: "$bonus_point_score.bonusPoints",
-      superPoints: "$bonus_point_score.superPoints",
-    },
-    prime_number: {
-      selected: "$prime_number.selected",
-      assignedScore: "$prime_number.assignedScore",
-      score: "$prime_number.score",
-    },
-    super_number: {
-      selected: "$super_number.selected",
-      assignedScore: "$super_number.assignedScore",
-      score: "$super_number.score",
-    },
-    double_digit: {
-      selected: "$double_digit.selected",
-      assignedScore: "$double_digit.assignedScore",
-      score: "$double_digit.score",
-    },
-    triple_digit: {
-      selected: "$triple_digit.selected",
-      assignedScore: "$triple_digit.assignedScore",
-      score: "$triple_digit.score",
-    },
-    quadruple_digit: {
-      selected: "$quadruple_digit.selected",
-      assignedScore: "$quadruple_digit.assignedScore",
-      score: "$quadruple_digit.score",
-    },
-    created_at: "$created_at",
-    updated_at: "$updated_at",
-  };
-  FinalScore.aggregate(
-    [
-      { $match: s_data },
+  try {
+    const page =
+      req.body.page !== undefined && req.body.page !== ""
+        ? parseInt(req.body.page)
+        : 1;
+    const perPage =
+      req.body.pageSize !== undefined && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
+
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, "i");
+    const gameId = req.body.game_id;
+
+    let match = {
+      status: { $ne: 2 },
+    };
+    if (gameId) {
+      match.game_id = mongoose.Types.ObjectId(gameId);
+    }
+    if (searchTerm) {
+      match.$or = [{ "_user.name": nameSearchRegex }];
+    }
+
+    const project = {
+      _id: "$_id",
+      ticket_id: "$ticket_id",
+      ticketTitle: "$_ticket.title",
+      ticketPrice: "$_ticket.price",
+      ticketPurchase: "$_ticket.created_at",
+      gameTitle: "$_game.title",
+      gameDate: "$_game.created_at",
+      game_id: "$game_id",
+      userName: "$_user.name",
+      score: "$score",
+      time_lapse: "$time_lapse",
+      status: "$status",
+      wrong_selection_score: "$wrong_selection_score",
+      bonus_point_score: {
+        bonusPoints: "$bonus_point_score.bonusPoints",
+        superPoints: "$bonus_point_score.superPoints",
+      },
+      prime_number: {
+        selected: "$prime_number.selected",
+        assignedScore: "$prime_number.assignedScore",
+        score: "$prime_number.score",
+      },
+      super_number: {
+        selected: "$super_number.selected",
+        assignedScore: "$super_number.assignedScore",
+        score: "$super_number.score",
+      },
+      double_digit: {
+        selected: "$double_digit.selected",
+        assignedScore: "$double_digit.assignedScore",
+        score: "$double_digit.score",
+      },
+      triple_digit: {
+        selected: "$triple_digit.selected",
+        assignedScore: "$triple_digit.assignedScore",
+        score: "$triple_digit.score",
+      },
+      quadruple_digit: {
+        selected: "$quadruple_digit.selected",
+        assignedScore: "$quadruple_digit.assignedScore",
+        score: "$quadruple_digit.score",
+      },
+      created_at: "$created_at",
+      updated_at: "$updated_at",
+    };
+
+    const lookups = [
       {
         $lookup: {
           from: "tickets",
@@ -99,61 +106,43 @@ module.exports.list = async function (req, res, next) {
         },
       },
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
-      { $sort: { score: -1 } },
-      { $skip: Number(start) },
-      // { $limit: Number(perPage) },
-      { $project: project },
-    ],
-    async function (err, data) {
-      let total = await FinalScore.aggregate([
-        { $match: s_data },
-        { $project: project },
-      ]);
-      total = total ? total.length : 0;
-      console.log("data--->",data)
-      if (data && data.length > 0) {
-        let ranking = 1;
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.images && row.images.length > 0) {
-                  row.images = await userHelper.gameImage(row.images[0]);
-                }
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                row.gameDate = moment(row.gameDate).format("DD-MM-YYYY");
-                row.ranking = ranking++;
-                resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-              totalRecords: total,
-            });
-          });
-      } else {
-        return next({
-          status: 0,
-          data: [],
-          message: "Data Not Found",
-        });
-      }
-    }
-  );
-   } catch (error) {
-    console.error("Error in list:", error);
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: "Game Score List not found",
-      })
+    ];
+
+  const { data, total } = await CommonHelper.searchAndPaginate(
+      FinalScore,
+      match,
+      project,
+      page,
+      perPage,
+      lookups,
+      { score: -1 } // Sort by score descending
     );
-   }
+
+    let ranking = (page - 1) * perPage + 1;
+    for (let i = 0; i < data?.length; i++) {
+      if (data[i]?.images && data[i]?.images?.length > 0) {
+        data[i].images = await userHelper.gameImage(data[i].images[0]);
+      }
+      data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
+      data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
+      data[i].gameDate = moment(data[i].gameDate).format("DD-MM-YYYY");
+      data[i].ranking = ranking++;
+    }
+
+    return next({
+      status: 1,
+      message: "Data Loaded Successfully",
+      data: data,
+      totalRecords: total,
+    });
+  } catch (error) {
+    console.error("Error in list:", error);
+    return next({
+      status: 0,
+      message: "Game Score List not found",
+      error: error.message,
+    });
+  }
 };
 
 module.exports.getById = function (req, res, next) {
@@ -303,10 +292,24 @@ module.exports.getByUserId = function (req, res, next) {
   }
 };
 
-module.exports.getByGameId = function (req, res, next) {
-   try {
-    var s_data = { game_id: mongoose.Types.ObjectId(req.body.game_id) };
-    var project = {
+module.exports.getByGameId = async function (req, res, next) {
+  try {
+    const page = req.body.page !== undefined && req.body.page !== "" ? parseInt(req.body.page) : 1;
+    const perPage = req.body.pageSize !== undefined && req.body.pageSize !== "" ? parseInt(req.body.pageSize) : 10;
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, "i");
+    const gameId = req.body.game_id;
+
+    let match = {
+      game_id: mongoose.Types.ObjectId(gameId),
+      rank: { $gt: 0 }
+    };
+    
+    if (searchTerm) {
+      match.$or = [{ "_user.name": nameSearchRegex }];
+    }
+
+    const project = {
       _id: "$_id",
       user_id: "$user_id",
       userName: "$_user.name",
@@ -351,66 +354,76 @@ module.exports.getByGameId = function (req, res, next) {
       created_at: "$created_at",
       updated_at: "$updated_at",
     };
-  
-    FinalScore.aggregate(
-      [
-        {
-          $lookup: {
-            from: "tickets",
-            localField: "ticket_id",
-            foreignField: "_id",
-            as: "_ticket",
-          },
+
+    const lookups = [
+      {
+        $lookup: {
+          from: "tickets",
+          localField: "ticket_id",
+          foreignField: "_id",
+          as: "_ticket",
         },
-        { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: false } },
-        {
-          $lookup: {
-            from: "users",
-            localField: "user_id",
-            foreignField: "_id",
-            as: "_user",
-          },
+      },
+      { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: false } },
+      {
+        $lookup: {
+          from: "games",
+          localField: "game_id",
+          foreignField: "_id",
+          as: "_game",
         },
-        { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
-        { $match: { ...s_data, rank: { $gt: 0 } } },
-        { $project: project },
-        { $sort: { rank: 1 } },
-      ],
-      async function (err, data) {
-        if (data && data.length > 0) {
-          await data
-            .reduce(function (promiesRes, row, index) {
-              return promiesRes.then(function (data_d) {
-                return new Promise(async function (resolve, reject) {
-                  row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                  row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                  resolve(row);
-                });
-              });
-            }, Promise.resolve(null))
-            .then(function (arrayOfResults) {
-              return next(UtilJs.generateOutput(data, err, data.length));
-            });
-        } else {
-          return next(
-            UtilJs.generateNormalOutput({
-              status: ConstantJs.failStatus,
-              message: "Game Score Not found",
-              total: 0,
-            })
-          );
-        }
+      },
+      { $unwind: { path: "$_game", preserveNullAndEmptyArrays: false } },
+      {
+        $lookup: {
+          from: "users",
+          localField: "user_id",
+          foreignField: "_id",
+          as: "_user",
+        },
+      },
+      { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
+    ];
+
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      FinalScore,
+      match,
+      project,
+      page,
+      perPage,
+      lookups,
+      { rank: 1 } 
+    );
+
+    if (data && data.length > 0) {
+      let ranking = (page - 1) * perPage + 1;
+      for (let i = 0; i < data.length; i++) {
+        data[i].created_at = moment(data[i].created_at).format("DD-MM-YYYY");
+        data[i].updated_at = moment(data[i].updated_at).format("DD-MM-YYYY");
+        data[i].ranking = ranking++;
       }
-    );
-   } catch (error) {
-    console.error("Error in getByGameId:", error);
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
+
+      return next({
+        status: 1,
+        message: "Data Loaded Successfully",
+        data: data,
+        totalRecords: total,
+      });
+    } else {
+      return next({
+        status: 0,
         message: "Game Score Not found",
-      })
-    );
-   }
+        totalRecords: 0,
+      });
+    }
+  } catch (error) {
+    console.error("Error in getByGameId:", error);
+    return next({
+      status: 0,
+      message: "Game Score Not found",
+      error: error.message,
+    });
+  }
 };
 
 module.exports.getTopUser = function (game_id, next) {

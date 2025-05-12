@@ -101,9 +101,6 @@ module.exports.getUserTickets = async function (req, res, next) {
       status: { $ne: 2 },
       game_id: mongoose.Types.ObjectId(req.body.game_id),
     };
-
-    console.log("payload", req.body);
-
     var project = {
       _id: "$_id",
       title: "$title",

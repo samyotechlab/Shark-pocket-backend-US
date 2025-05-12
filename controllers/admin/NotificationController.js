@@ -22,3 +22,9 @@ module.exports.getNotificationById = function (req, res, next) {
         res.send(data);
     });
 };
+
+module.exports.markNotificationAsRead = function (req, res, next) {
+    Notification.markNotificationAsRead(req, function (data) {
+        res.send(data);
+    });
+};
