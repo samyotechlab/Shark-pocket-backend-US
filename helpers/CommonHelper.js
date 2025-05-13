@@ -168,7 +168,6 @@ module.exports.numberPadding = function (number, targetLength) {
 
 module.exports.generateOTP = async function () {
   try {
-    console.log("OTP Generation", locals.isLive);
     if (locals.isLive == 1) {
       var dd = Math.floor(1000 + Math.random() * 9000);
       return dd;
@@ -239,7 +238,7 @@ module.exports.searchAndPaginate = async function (
   project,
   page,
   perPage,
-  lookups = [], // Optional array of lookup/unwind/etc. stages
+  lookups = [],
   sort = { _id: -1 }
 ) {
   try {

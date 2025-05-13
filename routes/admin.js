@@ -70,6 +70,10 @@ router.post(
   NotificationController.getNotificationById
 );
 
+router.post('/notification/updateUnReadmsg',Auth.adminLogin,
+  NotificationController.markNotificationAsRead
+)
+
 /*Points Category*/
 const PointsCategoryController = require("../controllers/admin/PointsCategoryController.js");
 router.post(

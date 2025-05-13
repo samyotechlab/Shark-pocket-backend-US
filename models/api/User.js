@@ -341,7 +341,6 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   const hash = req.body.mobilHash;
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP();
-    console.log("otp", otp);
     const mobile = String(req.body.phoneNumber);
     const userObjData = new User({
       mobile: mobile,
