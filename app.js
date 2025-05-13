@@ -74,6 +74,12 @@ app.use("/", require("./routes/admin.js"));
 app.use("/api", require("./routes/api.js"));
 app.use("/phonePay", require("./routes/phonePay.js"));
 
+app.get("/test", (req, res) => {
+  res.json({ message: "Server is working" });
+});
+
+
+
 // Start Server
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, "0.0.0.0", () => {
