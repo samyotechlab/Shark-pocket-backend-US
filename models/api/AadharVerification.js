@@ -10,6 +10,11 @@ const AadharDetails = require("../schemas/AadharDetails.js");
 const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
 const moment = require("moment");
+const { GetObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+const { s3Bucket } = require("../../helpers/S3Bucket.js");
+const s3 = s3Bucket(); 
+const bucketName = process.env.BUCKET_NAME
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
@@ -374,6 +379,51 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
     });
   } catch (error) {
     console.error("Error in Aadhar Verification Rejection:", error);
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: "Something went wrong",
+    });
+  }
+};
+
+module.exports.getAadharDetailsByUserId = async function (req, res, next) {
+  try {
+    const { user_id } = req.params;
+
+    const aadharDocument = await AadhaarDocument.findOne({
+      user_id: mongoose.Types.ObjectId(user_id),
+      status:0
+    });
+
+    if (!aadharDocument) {
+      return res.status(200).json({
+        status: ConstantJs.failStatus,
+        message: "Aadhar Document not found",
+      });
+    }
+
+    let imageUrl = null;
+
+    if (aadharDocument.aadhar_front) {
+      const imageName = aadharDocument.aadhar_front;
+      const getObjectParams = {
+        Bucket: bucketName,
+        Key: `aadhar_card/${imageName}`,
+      };
+      const command = new GetObjectCommand(getObjectParams);
+      imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+    }
+
+    return res.status(200).json({
+      status: ConstantJs.successStatus,
+      message: "Aadhar document fetched successfully",
+      data: {
+        ...aadharDocument.toObject(),
+        imageUrl,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching Aadhar Document:", error.message);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",

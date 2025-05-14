@@ -15,7 +15,7 @@ const { GetObjectCommand } = require("@aws-sdk/client-s3");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const { s3Bucket } = require("../../helpers/S3Bucket.js");
 const moment = require("moment");
-const s3 = s3Bucket(); 
+const s3 = s3Bucket();
 const bucketName = process.env.BUCKET_NAME
 
 module.exports.PanVerifications = async function (req, res, next) {
@@ -98,6 +98,8 @@ module.exports.ManualPanVerifications = async function (req, res, next) {
   try {
     const { name, pan, user_id } = req.body;
 
+    console.log("pan", pan)
+
     const userData = {
       pan: pan,
       name_provided: name,
@@ -116,7 +118,11 @@ module.exports.ManualPanVerifications = async function (req, res, next) {
 
     const panData = new PanDetails({
       user_id,
-      row_data: userData,
+      row_data:
+      {
+        pan: pan,
+        name_provided: name,
+      },
       created_at: moment.utc().valueOf(),
       updated_at: moment.utc().valueOf(),
     });
@@ -161,6 +167,7 @@ module.exports.GetPanDocumentByUserId = async function (req, res, next) {
 
     const panDocument = await PanDocument.findOne({
       user_id: mongoose.Types.ObjectId(user_id),
+      status: 0
     });
 
     if (!panDocument) {
