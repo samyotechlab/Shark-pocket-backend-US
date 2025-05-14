@@ -128,115 +128,115 @@ module.exports.getById = function (req, res, next) {
         message: "Something Went Wrong",
       })
     );
-    
+
   }
 };
 
 module.exports.getUserActiveTickets = async function (req, res, next) {
-   try {
+  try {
     let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
-  let start = parseInt(page * perPage) - perPage;
+      req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
+    let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
+    let start = parseInt(page * perPage) - perPage;
 
-  var s_data = {
-    status: { $ne: 2 },
-    user_id: mongoose.Types.ObjectId(req.body.user_id),
-  };
+    var s_data = {
+      status: { $ne: 2 },
+      user_id: mongoose.Types.ObjectId(req.body.user_id),
+    };
 
-  var project = {
-    _id: "$_id",
-    game_id: "$game_id",
-    game_title: "$game.title",
-    game_image: "$game.image",
-    game_winning_cost: "$game.winning_cost",
-    game_description: "$game.description",
-    game_start_date: "$game.start_date",
-    game_end_date: "$game.end_date",
-  };
-  PurchaseTicket.aggregate(
-    [
-      {
-        $lookup: {
-          from: "tickets",
-          localField: "ticket_id",
-          foreignField: "_id",
-          as: "_ticket",
+    var project = {
+      _id: "$_id",
+      game_id: "$game_id",
+      game_title: "$game.title",
+      game_image: "$game.image",
+      game_winning_cost: "$game.winning_cost",
+      game_description: "$game.description",
+      game_start_date: "$game.start_date",
+      game_end_date: "$game.end_date",
+    };
+    PurchaseTicket.aggregate(
+      [
+        {
+          $lookup: {
+            from: "tickets",
+            localField: "ticket_id",
+            foreignField: "_id",
+            as: "_ticket",
+          },
         },
-      },
-      { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: false } },
-      {
-        $lookup: {
-          from: "games",
-          localField: "game_id",
-          foreignField: "_id",
-          as: "game",
+        { $unwind: { path: "$_ticket", preserveNullAndEmptyArrays: false } },
+        {
+          $lookup: {
+            from: "games",
+            localField: "game_id",
+            foreignField: "_id",
+            as: "game",
+          },
         },
-      },
-      { $unwind: { path: "$game", preserveNullAndEmptyArrays: true } },
-      { $match: s_data },
-      { $sort: { _id: -1 } },
-      {
-        $group: {
-          _id: "$game_id",
-          game: { $first: "$game" },
-        },
-      },
-      { $skip: Number(start) },
-      { $limit: Number(perPage) },
-      { $project: project },
-    ],
-    async function (err, data) {
-      let total = await PurchaseTicket.aggregate([
+        { $unwind: { path: "$game", preserveNullAndEmptyArrays: true } },
         { $match: s_data },
+        { $sort: { _id: -1 } },
+        {
+          $group: {
+            _id: "$game_id",
+            game: { $first: "$game" },
+          },
+        },
+        { $skip: Number(start) },
+        { $limit: Number(perPage) },
         { $project: project },
-      ]);
-      total = total ? total.length : 0;
-      if (data && data.length > 0) {
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                if (row.game_image && row.game_image.length > 0) {
-                  row.game_image = await UserHelper.gameImage(row.game_image); // Assuming you pass the correct argument to game_image function
-                }
-                row.start_date = moment(row.start_date).format("DD-MM-YYYY");
-                row.end_date = moment(row.end_date).format("DD-MM-YYYY");
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+      ],
+      async function (err, data) {
+        let total = await PurchaseTicket.aggregate([
+          { $match: s_data },
+          { $project: project },
+        ]);
+        total = total ? total.length : 0;
+        if (data && data.length > 0) {
+          await data
+            .reduce(function (promiesRes, row, index) {
+              return promiesRes.then(function (data_d) {
+                return new Promise(async function (resolve, reject) {
+                  if (row.game_image && row.game_image.length > 0) {
+                    row.game_image = await UserHelper.gameImage(row.game_image); // Assuming you pass the correct argument to game_image function
+                  }
+                  row.start_date = moment(row.start_date).format("DD-MM-YYYY");
+                  row.end_date = moment(row.end_date).format("DD-MM-YYYY");
+                  row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+                  row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
 
-                resolve(row);
+                  resolve(row);
+                });
+              });
+            }, Promise.resolve(null))
+            .then(function (arrayOfResults) {
+              return next({
+                status: 1,
+                message: "Data Loaded Successfully",
+                data: data,
+                totalRecords: total,
               });
             });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-              totalRecords: total,
-            });
-          });
-      } else {
-        return next(
-          UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Ticket Not Found",
-          })
-        );
+        } else {
+          return next(
+            UtilJs.generateNormalOutput({
+              status: ConstantJs.failStatus,
+              message: "Ticket Not Found",
+            })
+          );
+        }
       }
-    }
-  );
-   } catch (error) {
-      console.error("Error in getting active tickets:", error);
-      return next(
-         UtilJs.generateNormalOutput({
-            status: ConstantJs.failStatus,
-            message: "Something Went Wrong",
-         })
-      );
-    
-   }
+    );
+  } catch (error) {
+    console.error("Error in getting active tickets:", error);
+    return next(
+      UtilJs.generateNormalOutput({
+        status: ConstantJs.failStatus,
+        message: "Something Went Wrong",
+      })
+    );
+
+  }
 };
 
 module.exports.store = async function (req, res, next) {
@@ -259,25 +259,27 @@ module.exports.store = async function (req, res, next) {
       updated_at: moment.utc().valueOf(),
       status: ConstantJs?.activeStatus,
     });
-  
+
     const ticketData = await Ticket?.getDataById(PurchaseTicketData.ticket_id);
     PurchaseTicketData.ticket_price = ticketData?.price;
     PurchaseTicketData.entries = ticketData?.entries;
-  
-  
+
+
     const userData = await UserModel.getById(PurchaseTicketData?.user_id);
+    console.log("userData", userData)
     const totalBalance = userData?.total_balance || 0;
     const totalEarning = userData?.total_earning || 0;
     const bonusWallet = userData?.bonus_wallet || 0;
-  
+    const wallet = userData?.wallet
+
     if (
-      totalBalance + totalEarning + bonusWallet >=
+      totalBalance + totalEarning + bonusWallet + wallet >=
       PurchaseTicketData?.ticket_price
     ) {
       let remainingAmount = PurchaseTicketData?.ticket_price;
       const balanceUpdates = {};
       const updatedBalance = {};
-  
+
       if (totalBalance >= remainingAmount) {
         balanceUpdates.total_balance = -remainingAmount;
         updatedBalance.total_balance = remainingAmount;
@@ -287,7 +289,7 @@ module.exports.store = async function (req, res, next) {
         updatedBalance.total_balance = totalBalance;
         remainingAmount -= totalBalance;
       }
-  
+
       if (remainingAmount > 0 && bonusWallet > 0) {
         if (bonusWallet >= remainingAmount) {
           balanceUpdates.bonus_wallet = -remainingAmount;
@@ -299,7 +301,19 @@ module.exports.store = async function (req, res, next) {
           remainingAmount -= bonusWallet;
         }
       }
-  
+
+      if (remainingAmount > 0 && wallet > 0) {
+        if (wallet >= remainingAmount) {
+          balanceUpdates.wallet = -remainingAmount;
+          updatedBalance.wallet = remainingAmount;
+          remainingAmount = 0;
+        } else {
+          balanceUpdates.wallet = -wallet;
+          updatedBalance.wallet = wallet;
+          remainingAmount -= wallet;
+        }
+      }
+
       if (remainingAmount > 0 && totalEarning > 0) {
         if (totalEarning >= remainingAmount) {
           balanceUpdates.total_earning = -remainingAmount;
@@ -310,7 +324,7 @@ module.exports.store = async function (req, res, next) {
           remainingAmount -= totalEarning;
         }
       }
-      console.log("balanceUpdates", updatedBalance.bonus_wallet)
+      console.log("balanceUpdates", updatedBalance.wallet)
       if (updatedBalance.total_balance > 0) {
         const walletData = new WalletSchema({
           user_id: PurchaseTicketData?.user_id,
@@ -334,7 +348,7 @@ module.exports.store = async function (req, res, next) {
           }
         });
       }
-  
+
       if (updatedBalance.bonus_wallet > 0) {
         const bonus_wallet = new BonusWallet({
           user_id: req?.body?.user_id,
@@ -345,7 +359,7 @@ module.exports.store = async function (req, res, next) {
           created_at: moment.utc().valueOf(),
           updated_at: moment.utc().valueOf(),
         });
-  
+
         bonus_wallet.save(async (error, data) => {
           if (error) {
             return next(
@@ -357,7 +371,7 @@ module.exports.store = async function (req, res, next) {
           }
         });
       }
-  
+
       if (updatedBalance.total_earning > 0) {
         const winning_wallet = new Winnings({
           user_id: req?.body?.user_id,
@@ -368,7 +382,7 @@ module.exports.store = async function (req, res, next) {
           created_at: moment.utc().valueOf(),
           updated_at: moment.utc().valueOf(),
         });
-  
+
         winning_wallet.save(async (error, data) => {
           if (error) {
             return next(
@@ -380,10 +394,10 @@ module.exports.store = async function (req, res, next) {
           }
         });
       }
-  
-  
-  
-  
+
+
+
+
       PurchaseTicketData.save(async (error, data) => {
         if (error) {
           return next(
@@ -393,25 +407,25 @@ module.exports.store = async function (req, res, next) {
             })
           );
         }
-  
+
         await User.updateOne(
           { _id: mongoose.Types.ObjectId(PurchaseTicketData?.user_id) },
           { $inc: balanceUpdates }
         );
-  
+
         return next(
           UtilJs.generateNormalOutput({
             status: ConstantJs.successStatus,
             message: "Ticket Purchased Successfully",
           })
         );
-  
+
       });
     } else {
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
-          message:"Insufficient Balance",
+          message: "Insufficient Balance",
           total_balance: totalBalance,
           total_earning: totalEarning,
           bonus_wallet: bonusWallet
@@ -426,7 +440,7 @@ module.exports.store = async function (req, res, next) {
         message: "Something Went Wrong",
       })
     );
-    
+
   }
 };
 
