@@ -91,12 +91,12 @@ module.exports.list = async function (req, next) {
   try {
     const {
       page = 1,
-      perPage = 10,
+      limit = 10,
       search = "", // optional search keyword
     } = req.body;
 
     const pageNum = parseInt(page);
-    const perPageNum = parseInt(perPage);
+    const perPageNum = parseInt(limit);
     const skip = (pageNum - 1) * perPageNum;
 
     const searchFilter = search
