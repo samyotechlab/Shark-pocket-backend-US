@@ -19,7 +19,45 @@ const bucketName = process.env.BUCKET_NAME
 
 module.exports.aadharList = async function (req, res, next) {
   try {
-    const data = await Aadhar.aggregate([{ $sort: { created_at: -1 } }]);
+    const page =
+      req.body.page !== undefined && req.body.page !== ""
+        ? parseInt(req.body.page)
+        : 1;
+    const perPage =
+      req.body.pageSize !== undefined && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
+
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, "i");
+
+
+    let match = {};
+    if (searchTerm) {
+      match.$or = [
+        { mobile: nameSearchRegex },
+      ];
+    }
+
+    const project = {
+      _id: "$_id",
+      aadhar_number: "$aadhar_number",
+      aadhar_front: "$aadhar_front",
+      aadhar_back: "$aadhar_back",
+      mobile: "$mobile",
+      created_at: "$created_at",
+      updated_at: "$updated_at",
+    };
+
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      Aadhar,
+      match,
+      project,
+      page,
+      perPage,
+      [], // No lookups needed for this case
+      { created_at: -1 } // Sort by created_at descending
+    );
 
     if (data && data.length > 0) {
       const promises = data.map(async (row) => {
@@ -36,11 +74,15 @@ module.exports.aadharList = async function (req, res, next) {
           };
           const aadhaar_front = new GetObjectCommand(getObjectFront);
           const aadhar_back = new GetObjectCommand(getObjectBack);
-          row.aadhar_front_url = await getSignedUrl(s3, aadhaar_front, { expiresIn: 3600 });
-          row.aadhar_back_url = await getSignedUrl(s3, aadhar_back, { expiresIn: 3600 });
-          row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-          row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+          row.aadhar_front_url = await getSignedUrl(s3, aadhaar_front, {
+            expiresIn: 3600,
+          });
+          row.aadhar_back_url = await getSignedUrl(s3, aadhar_back, {
+            expiresIn: 3600,
+          });
         }
+        row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+        row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
       });
 
       await Promise.all(promises);
@@ -49,55 +91,97 @@ module.exports.aadharList = async function (req, res, next) {
         status: 1,
         message: "Data Loaded Successfully",
         data: data,
+        totalRecords: total,
       });
     } else {
-      return next({ data: [], message: "No Data Found" });
+      return next({
+        status: 1,
+        message: "No Data Found",
+        data: [],
+        totalRecords: 0,
+      });
     }
   } catch (err) {
     console.error("Error fetching data:", err);
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: "aadhar List not found",
-      })
-    );
+    return next({
+      status: ConstantJs.failStatus,
+      message: "Aadhar List not found",
+      error: err.message,
+    });
   }
-}
+};
 
 
 module.exports.panCardList = async function (req, res, next) {
-  try {
-    PanCard.aggregate(
-      [{ $sort: { created_at: -1 } }],
-      async function (err, data) {
-        if (err) {
-          return next({ status: 0, message: "Error fetching data" });
-        }
 
-        if (data && data.length > 0) {
-          for (let row of data) {
-            if (row.pan_card) {
-              const imageName = row.pan_card;
-              const getObjectParams = {
-                Bucket: bucketName,
-                Key: `pan_card/${imageName}`,
-              };
-              const command = new GetObjectCommand(getObjectParams);
-              row.pan_card = await getSignedUrl(s3, command, { expiresIn: 3600 });
-              row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-              row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-            }
-          }
-          return next({
-            status: 1,
-            message: "Data Loaded Successfully",
-            data: data,
-          });
-        } else {
-          return next({ data: [], message: "No Data Found" });
-        }
-      }
+  try {
+    const page =
+      req.body.page !== undefined && req.body.page !== ""
+        ? parseInt(req.body.page)
+        : 1;
+    const perPage =
+      req.body.pageSize !== undefined && req.body.pageSize !== ""
+        ? parseInt(req.body.pageSize)
+        : 10;
+    const searchTerm = req.body.search;
+    const nameSearchRegex = new RegExp(searchTerm, "i");
+    let match = {};
+    if (searchTerm) {
+      match.$or = [
+        { mobile: nameSearchRegex },
+      ];
+    }
+
+    const project = {
+      _id: "$_id",
+      user_id: "$user_id",
+      status: "$status",
+      mobile: "$mobile",
+      pan_card: "$pan_card",
+      created_at: '$created_at',
+      updated_at: "$updated_at"
+    }
+
+    const { data, total } = await CommonHelper.searchAndPaginate(
+      PanCard,
+      match,
+      project,
+      page,
+      perPage,
+      [],
+      { created_at: -1 }
     );
+
+
+    if (data && data.length > 0) {
+      const promises = data.map(async (row) => {
+        if (row.pan_card) {
+          const imageName = row.pan_card;
+          const getObjectParams = {
+            Bucket: bucketName,
+            Key: `pan_card/${imageName}`,
+          };
+          const command = new GetObjectCommand(getObjectParams);
+          row.pan_card = await getSignedUrl(s3, command, { expiresIn: 3600 });
+          row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+          row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+        }
+      });
+      await Promise.all(promises);
+      return next({
+        status: 1,
+        message: "Data Loaded Successfully",
+        data: data,
+        totalRecords: total,
+      });
+    } else {
+      return next({
+        status: 1,
+        message: "No Data Found",
+        data: [],
+        totalRecords: 0,
+      });
+    }
   } catch (error) {
     console.error("Error in panCardList:", error);
     return next(
@@ -136,7 +220,7 @@ module.exports.bankAccountList = async function (req, res, next) {
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
-        message: "Error fetching data", 
+        message: "Error fetching data",
       })
     );
   }
