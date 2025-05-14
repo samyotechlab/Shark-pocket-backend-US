@@ -7,7 +7,7 @@ const moment = require("moment");
 module.exports.list = async function (req, res, next) {
   // Extract pagination parameters
   let page = parseInt(req.body.page) || 1;
-  let perPage = parseInt(req.body.perPage) || 10;
+  let perPage = parseInt(req.body.limit) || 10;
   let start = (page - 1) * perPage;
 
   // Extract search query
@@ -29,6 +29,7 @@ module.exports.list = async function (req, res, next) {
     ticket: "$ticket_id",
     status: "$status",
     created_at: "$created_at",
+    updated_at: "$updated_at",
   };
 
   try {
