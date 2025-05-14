@@ -7,7 +7,6 @@ module.exports.store = function (req) {
     price: "required",
     entries: "required",
     game_id: "required",
-    minimum_ticket_count: "required",
   };
   let validation = new Validator(data, rules);
 
@@ -22,7 +21,6 @@ module.exports.update = function (req) {
     price: "required",
     entries: "required",
     game_id: "required",
-    minimum_ticket_count: "required",
   };
   let validation = new Validator(data, rules);
 

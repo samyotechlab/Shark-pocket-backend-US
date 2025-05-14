@@ -21,7 +21,7 @@ module.exports.store = async function (notificationReq, res, next) {
     title: notificationReq.body.title,
     description: notificationReq.body.description,
     type: ConstantJs.oneToOne,
-    read : false,
+    read: false,
     status: ConstantJs.activeStatus,
     created_at: moment.utc().valueOf(),
     updated_at: moment.utc().valueOf(),
@@ -87,27 +87,40 @@ module.exports.broadcast = async function (req, res, next) {
     );
   }
 };
-
 module.exports.list = async function (req, next) {
-  console.log("req======>", req.body)
-  let page =
-    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
-  let start = parseInt(page * perPage) - perPage;
-  var s_data = {};
-  var project = {
-    _id: "$_id",
-    title: "$title",
-    description: "$description",
-    user_id: "$user_id",
-    user_name: "$_user.name",
-    type: "$type",
-    status: "$status",
-    created_at: "$created_at",
-    updated_at: "$updated_at",
-  };
-  Notification.aggregate(
-    [
+  try {
+    const {
+      page = 1,
+      perPage = 10,
+      search = "", // optional search keyword
+    } = req.body;
+
+    const pageNum = parseInt(page);
+    const perPageNum = parseInt(perPage);
+    const skip = (pageNum - 1) * perPageNum;
+
+    const searchFilter = search
+      ? {
+          $or: [
+            { title: { $regex: search, $options: "i" } },
+            { description: { $regex: search, $options: "i" } },
+          ],
+        }
+      : {};
+
+    const projectStage = {
+      _id: 1,
+      title: 1,
+      description: 1,
+      user_id: 1,
+      user_name: "$_user.name",
+      type: 1,
+      status: 1,
+      created_at: 1,
+      updated_at: 1,
+    };
+
+    const aggregationPipeline = [
       {
         $lookup: {
           from: "users",
@@ -116,55 +129,66 @@ module.exports.list = async function (req, next) {
           as: "_user",
         },
       },
-      { $unwind: { path: "$_user", preserveNullAndEmptyArrays: true } },
-      { $match: s_data },
-      { $sort: { _id: -1 } },
-      { $skip: Number(start) },
-      //   { $limit: Number(perPage) },
-      { $project: project },
-    ],
-    async function (err, data) {
-      if (data.length > 0) {
-        let total = await Notification.aggregate([
-          { $match: s_data },
-          { $sort: { _id: -1 } },
-          { $project: project },
-        ]);
-        total = total.length ? total.length : 0;
-        await data
-          .reduce(function (promiesRes, row, index) {
-            return promiesRes.then(function (data_d) {
-              return new Promise(async function (resolve, reject) {
-                // row.created_at = row.created_at ? moment(row.created_at).format('DD MMM YYYY') : '';
-                row.created_at = moment(row.created_at).format("DD-MM-YYYY");
-                row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                resolve(row);
-              });
-            });
-          }, Promise.resolve(null))
-          .then(function (arrayOfResults) {
-            return next({
-              status: 1,
-              message: "Data Loaded Successfully",
-              data: data,
-              totalRecords: total,
-            });
-          });
-      } else {
-        return next({
-          status: 0,
-          message: "Data Not Found",
-        });
-      }
-      // return next(UtilJs.generateOutput(data,err));
-    }
-  );
+      {
+        $unwind: {
+          path: "$_user",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $match: searchFilter,
+      },
+      {
+        $sort: { _id: -1 },
+      },
+      {
+        $facet: {
+          data: [
+            { $skip: skip },
+            { $limit: perPageNum },
+            { $project: projectStage },
+          ],
+          totalCount: [{ $count: "count" }],
+        },
+      },
+    ];
+
+    const [result] = await mongoose.model('Notification').aggregate(aggregationPipeline).allowDiskUse(true);
+
+    const data = result?.data || [];
+    const totalRecords = result?.totalCount?.[0]?.count || 0;
+
+    // Format dates
+    data.forEach((row) => {
+      row.created_at = moment(row.created_at).format("DD-MM-YYYY");
+      row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
+    });
+
+    return next({
+      status: 1,
+      message: "Data Loaded Successfully",
+      data,
+      totalRecords,
+    });
+  } catch (err) {
+    console.error("Error fetching notifications:", err);
+    return next({
+      status: 0,
+      message: "Failed to load data",
+      data: [],
+      error: err.message,
+    });
+  }
 };
 
 module.exports.getNotificationById = function (req, next) {
   console.log("req.body", req.body);
-  let page = req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
-  let perPage = req.body.perPage !== undefined && req.body.perPage !== "" ? req.body.perPage : 10;
+  let page =
+    req.body.page !== undefined && req.body.page !== "" ? req.body.page : 1;
+  let perPage =
+    req.body.perPage !== undefined && req.body.perPage !== ""
+      ? req.body.perPage
+      : 10;
   let start = parseInt(page * perPage) - perPage;
   var s_data = { user_id: mongoose.Types.ObjectId(req.body.user_id) };
   var project = {
@@ -237,13 +261,13 @@ module.exports.getNotificationById = function (req, next) {
 module.exports.markNotificationAsRead = async function (req, next) {
   try {
     const userId = req.body.user_id;
-    console.log("user_id",req.body.user_id)
+    console.log("user_id", req.body.user_id);
     const result = await Notification.updateMany(
       { user_id: mongoose.Types.ObjectId(userId), read: false },
       { $set: { read: true } }
     );
 
-    console.log(result)
+    console.log(result);
     if (result.nModified > 0) {
       return next({
         status: 1,

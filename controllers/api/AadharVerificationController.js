@@ -29,3 +29,8 @@ exports.AadharVerificationRejection = function (req, res, next) {
     res.send(data);
   });
 }
+exports.getAadharDetailsByUserId = function (req, res, next) {
+  AadharVerification.getAadharDetailsByUserId(req, res, function (data) {
+    res.send(data);
+  });
+}

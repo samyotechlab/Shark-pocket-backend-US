@@ -262,8 +262,8 @@ router.post("/gamePoints/update", Auth.adminLogin, GamePointsController.update);
 
 /*show Documnet */
 const DocumentsController = require("../controllers/admin/DocumentController.js");
-router.get("/documents/aadharList", DocumentsController.aadharList);
-router.get("/documents/panList", DocumentsController.panCardList);
+router.post("/documents/aadharList", DocumentsController.aadharList);
+router.post("/documents/panList", DocumentsController.panCardList);
 router.get("/documents/bankList", DocumentsController.bankList);
 router.post("/documents/bankById", DocumentsController.bankById);
 router.get("/documents/bankById", DocumentsController.bankById);

@@ -277,6 +277,11 @@ router.post(
   "/aadharVerificationRejection",
   AadharVerificationController.AadharVerificationRejection
 );
+
+router.get(
+  "/getAadharDetailsByUserId/:user_id",
+  AadharVerificationController.getAadharDetailsByUserId
+);
 // Pan Verification
 
 const PanVerificationController = require("../controllers/api/PanVerificationController.js");
