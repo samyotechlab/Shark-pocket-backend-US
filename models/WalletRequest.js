@@ -20,6 +20,7 @@ module.exports.list = async function (req, res, next) {
       req.body.pageSize && req.body.pageSize !== ""
         ? parseInt(req.body.pageSize)
         : 10;
+    const skip = (page - 1) * perPage;
 
     const s_data =
       req.body.status !== undefined && req.body.status == 0
@@ -28,7 +29,20 @@ module.exports.list = async function (req, res, next) {
     const searchTerm = req.body.search;
     if (searchTerm !== "") {
       s_data.search = { name: { $regex: searchQuery, $options: "i" } };
+    // Extract search and status parameters
+    const searchTerm = req.body.search || "";
+    const statusFilter =
+      req.body.status !== undefined && req.body.status !== ""
+        ? parseInt(req.body.status)
+        : null;
+
+    // Build base match conditions
+    let matchConditions = {};
+    if (statusFilter !== null) {
+      matchConditions.status = statusFilter;
     }
+
+    // Define projection
     const project = {
       _id: "$_id",
       user_id: "$user_id",
@@ -41,8 +55,8 @@ module.exports.list = async function (req, res, next) {
       account_number: "$_bankAccount.account_no",
       ifsc: "$_bankAccount.ifsc_code",
     };
-    console.log("s_data-->", s_data);
 
+    // Define lookup stages
     const lookupStages = [
       {
         $lookup: {
@@ -64,52 +78,79 @@ module.exports.list = async function (req, res, next) {
       { $unwind: { path: "$_bankAccount", preserveNullAndEmptyArrays: true } },
     ];
 
-    const { data, total } = await CommonHelper.searchAndPaginate(
-      WalletRequest,
-      s_data,
-      project,
-      page,
-      perPage,
-      lookupStages
-    );
+    // Build search conditions (applied after lookups)
+    const searchMatch =
+      searchTerm.trim() !== ""
+        ? {
+            $or: [
+              { "_user.name": { $regex: searchTerm, $options: "i" } },
+              { "_user.mobile": { $regex: searchTerm, $options: "i" } },
+              {
+                "_bankAccount.account_no": {
+                  $regex: searchTerm,
+                  $options: "i",
+                },
+              },
+              {
+                "_bankAccount.ifsc_code": { $regex: searchTerm, $options: "i" },
+              },
+            ],
+          }
+        : {};
 
-    if (data && data.length > 0) {
-      await data
-        .reduce((prom, row) => {
-          return prom.then(
-            () =>
-              new Promise((resolve) => {
-                row.created_at = moment(row.created_at).format(
-                  "DD-MM-YYYY hh:mm:ss"
-                );
-                resolve(row);
-              })
-          );
-        }, Promise.resolve(null))
-        .then(() => {
-          return next({
-            status: 1,
-            message: "Data Loaded Successfully",
-            data: data,
-            totalRecords: total,
-          });
-        });
-    } else {
-      return next(
-        UtilJs.generateNormalOutput({
-          status: ConstantJs.failStatus,
-          message: "Wallet Request Not Found",
-          totalRecords: 0,
+    // Main data aggregation
+    const data = await WalletRequest.aggregate([
+      { $match: matchConditions },
+      ...lookupStages,
+      { $match: searchMatch },
+      { $sort: { _id: -1 } },
+      { $skip: skip },
+      { $limit: perPage },
+      { $project: project },
+    ]);
+
+    // Count total records
+    const totalResult = await WalletRequest.aggregate([
+      { $match: matchConditions },
+      ...lookupStages,
+      { $match: searchMatch },
+      { $count: "total" },
+    ]);
+
+    const total = totalResult.length > 0 ? totalResult[0].total : 0;
+
+    if (data && data?.length > 0) {
+      // Format created_at dates
+      const formattedData = await Promise.all(
+        data.map(async (row) => {
+          row.created_at = moment(row.created_at).format("DD-MM-YYYY hh:mm:ss");
+          return row;
         })
       );
-    }
-  } catch (err) {
-    return next(
-      UtilJs.generateNormalOutput({
+
+      return next({
+        status: 1,
+        message: "Data Loaded Successfully",
+        data: formattedData,
+        totalRecords: total,
+      });
+    } else {
+      return next({
         status: ConstantJs.failStatus,
-        message: "Something Went Wrong",
-      })
-    );
+        message: "Wallet Request Not Found",
+        data: [],
+        totalRecords: 0,
+      });
+    }
+  }
+ } catch (err) {
+    console.error("Error in list:", err);
+    return next({
+      status: ConstantJs.failStatus,
+      message: "Something Went Wrong",
+      error: err.message,
+      data: [],
+    });
   }
 };
 
