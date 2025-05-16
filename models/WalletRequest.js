@@ -26,7 +26,7 @@ module.exports.list = async function (req, res, next) {
         ? { status: Number(req.body.status) }
         : {};
     const searchTerm = req.body.search;
-    if (searchTerm!=="") {
+    if (searchTerm !== "") {
       s_data.search = { name: { $regex: searchQuery, $options: "i" } };
     }
     const project = {
@@ -209,11 +209,8 @@ module.exports.reject = async function (req, res, next) {
 
 module.exports.approve = async function (req, res, next) {
   const { rowData } = JSON.parse(req?.decryptedData);
-  console.log("Request Body:", rowData);
-
   try {
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
-    console.log("idempotencyKey-->", idempotencyKey);
 
     const payoutPayload = {
       account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
@@ -261,7 +258,6 @@ module.exports.approve = async function (req, res, next) {
       payoutPayload,
       { headers: razorpayHeaders }
     );
-    console.log("Razorpay Payout Response:", razorpayResponse.data);
 
     const WalletRequestData = {
       _id: rowData._id,
@@ -319,7 +315,7 @@ module.exports.approve = async function (req, res, next) {
 
       await User.updateOne(
         { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-        { $inc: { total_earning: +Number(WalletRequestData.amount) } }
+        { $inc: { total_earning: -Number(WalletRequestData.amount) } }
       );
 
       return next(

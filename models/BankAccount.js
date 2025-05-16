@@ -8,6 +8,7 @@ const ConstantJs = require("../helpers/Constant.js");
 const userHelper = require("../helpers/UserHelper");
 const env = process.env;
 const moment = require("moment");
+const BankAccount2 = require("./schemas/BankAccount2.js");
 
 module.exports.getAllById = async function (user_id) {
   return new Promise(function (resolve, reject) {
@@ -73,7 +74,7 @@ module.exports.getById = function (req, res, next) {
     created_at: "$created_at",
     updated_at: "$updated_at",
   };
-  BankAccount.aggregate(
+  BankAccount2.aggregate(
     [{ $match: s_data }, { $project: project }],
     async function (err, data) {
       if (data && data.length > 0) {
