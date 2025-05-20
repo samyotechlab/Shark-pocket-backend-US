@@ -10,15 +10,10 @@ const AadharDetails = require("../schemas/AadharDetails.js");
 const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
 const moment = require("moment");
-const { GetObjectCommand } = require("@aws-sdk/client-s3");
-const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
-const { s3Bucket } = require("../../helpers/S3Bucket.js");
-const s3 = s3Bucket(); 
-const bucketName = process.env.BUCKET_NAME
 
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
-  console.log("aadhaar_number",aadhaar_number)
+  console.log("aadhaar_number", aadhaar_number)
   try {
     const existingUser = await User.findOne({ aadhaar: aadhaar_number });
     if (existingUser) {
@@ -29,7 +24,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
         })
       );
     }
-    console.log("existingUser",existingUser)
+    console.log("existingUser", existingUser)
     const options = {
       method: "POST",
       url: ConstantJs.send_otp_url,
@@ -41,8 +36,8 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       data: { aadhaar_number },
     };
     const response = await axios(options);
-    console.log("response",response)
-    console.log("response.data",response.data)
+    console.log("response", response)
+    console.log("response.data", response.data)
     if (response) {
       if (response.data.status === "INVALID") {
         return next(
@@ -61,7 +56,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
         })
       );
     } else {
-      console.log("Error in send Otp ",error)
+      console.log("Error in send Otp ", error)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -70,7 +65,7 @@ module.exports.AadharVerificationSendOtp = async function (req, res, next) {
       );
     }
   } catch (error) {
-    console.log("Error in send Otp ",error)
+    console.log("Error in send Otp ", error)
     return next(
       UtilJs.generateNormalOutput({
         status: ConstantJs.failStatus,
@@ -91,7 +86,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         message: "Status is Invalid",
       })
     );
-  } 
+  }
   try {
     const options = {
       method: "POST",
@@ -104,10 +99,20 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
       data: { otp, ref_id },
     };
     const response = await axios(options);
-    console.log("response",response)
-    console.log("response.data",response.data)
     const userData = response.data;
     if (userData?.status === "VALID") {
+      let imageUrl = null;
+      if (userData.row_data.photoLink) {
+        // Case 1: If photoLink is a base64 string
+        if (userData.photoLink.startsWith("data:image")) {
+          imageUrl = userData.photoLink; // Already a data URL
+          console.log("imageUrl", imageUrl)
+        } else if (/^[A-Za-z0-9+/=]+$/.test(userData.photoLink)) {
+          // Assume it's a raw base64 string, convert to data URL
+          imageUrl = `data:image/jpeg;base64,${userData.photoLink}`;
+          console.log("imageUrl", imageUrl)
+        }
+      }
       const aadharData = new AadharDetails({
         user_id,
         row_data: userData,
@@ -162,7 +167,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
         throw new Error("User update failed");
       }
     } else {
-      console.log("userData",error)
+      console.log("userData", error)
       return next(
         UtilJs.generateNormalOutput({
           status: ConstantJs.failStatus,
@@ -182,7 +187,7 @@ module.exports.AadharVerificationVerifyOtp = async function (req, res, next) {
 };
 
 module.exports.ManualAadharVerification = async function (req, res, next) {
-  console.log("req.body",req.body)
+  console.log("req.body", req.body)
   try {
     const { name, age, state, gender, dob, mobile, aadhaar, user_id } =
       req.body;
@@ -222,7 +227,7 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       updated_at: moment.utc().valueOf(),
     });
 
-    console.log("aadharData",aadharData)
+    console.log("aadharData", aadharData)
 
     await aadharData.save();
 
@@ -231,7 +236,7 @@ module.exports.ManualAadharVerification = async function (req, res, next) {
       updatedUser,
       { new: true }
     );
-    console.log("userUpdateResult",userUpdateResult)
+    console.log("userUpdateResult", userUpdateResult)
     if (userUpdateResult) {
       await AadhaarDocument.findOneAndUpdate(
         { user_id: mongoose.Types.ObjectId(user_id) },
@@ -274,7 +279,7 @@ module.exports.AadharVerificationConfirmation = async function (
   try {
     const { user_id } = req.body;
 
-    const user = await User.findById({_id: mongoose.Types.ObjectId(user_id) });
+    const user = await User.findById({ _id: mongoose.Types.ObjectId(user_id) });
     if (!user) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -303,12 +308,12 @@ module.exports.AadharVerificationConfirmation = async function (
     };
 
     const userUpdateResult = await User.findByIdAndUpdate(
-      {_id: mongoose.Types.ObjectId(user_id)},
+      { _id: mongoose.Types.ObjectId(user_id) },
       updatedUser,
       { new: true }
     );
 
-    ("userUpdateResult",userUpdateResult)
+    ("userUpdateResult", userUpdateResult)
 
     if (!userUpdateResult) {
       return res.status(500).json({
@@ -334,9 +339,9 @@ module.exports.AadharVerificationConfirmation = async function (
 module.exports.AadharVerificationRejection = async function (req, res, next) {
   try {
     const { user_id } = req.body;
-    console.log("user_id",user_id)
+    console.log("user_id", user_id)
 
-    const user = await User.findById({_id:mongoose.Types.ObjectId(user_id)});
+    const user = await User.findById({ _id: mongoose.Types.ObjectId(user_id) });
     if (!user) {
       return res.status(404).json({
         status: ConstantJs.failStatus,
@@ -345,16 +350,16 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
     }
 
     const updatedUser = await User.findByIdAndUpdate(
-     {_id:mongoose.Types.ObjectId(user_id)},
+      { _id: mongoose.Types.ObjectId(user_id) },
       {
         $unset: {
-          name:"",
-          age:0,
-          gender:"",
-          dob:"",
-          yob:0,
+          name: "",
+          age: 0,
+          gender: "",
+          dob: "",
+          yob: 0,
           aadhaar: 0,
-          is_aadhar_verified:0,
+          is_aadhar_verified: 0,
           is_valid_state: 0,
           state: "",
           userName: "",
@@ -364,7 +369,7 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
       { new: true }
     );
 
-    console.log("updatedUser",updatedUser)
+    console.log("updatedUser", updatedUser)
 
     if (!updatedUser) {
       return res.status(500).json({
@@ -379,51 +384,6 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
     });
   } catch (error) {
     console.error("Error in Aadhar Verification Rejection:", error);
-    return res.status(500).json({
-      status: ConstantJs.failStatus,
-      message: "Something went wrong",
-    });
-  }
-};
-
-module.exports.getAadharDetailsByUserId = async function (req, res, next) {
-  try {
-    const { user_id } = req.params;
-
-    const aadharDocument = await AadhaarDocument.findOne({
-      user_id: mongoose.Types.ObjectId(user_id),
-      status:0
-    });
-
-    if (!aadharDocument) {
-      return res.status(200).json({
-        status: ConstantJs.failStatus,
-        message: "Aadhar Document not found",
-      });
-    }
-
-    let imageUrl = null;
-
-    if (aadharDocument.aadhar_front) {
-      const imageName = aadharDocument.aadhar_front;
-      const getObjectParams = {
-        Bucket: bucketName,
-        Key: `aadhar_card/${imageName}`,
-      };
-      const command = new GetObjectCommand(getObjectParams);
-      imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
-    }
-
-    return res.status(200).json({
-      status: ConstantJs.successStatus,
-      message: "Aadhar document fetched successfully",
-      data: {
-        ...aadharDocument.toObject(),
-        imageUrl,
-      },
-    });
-  } catch (error) {
-    console.error("Error fetching Aadhar Document:", error.message);
     return res.status(500).json({
       status: ConstantJs.failStatus,
       message: "Something went wrong",
