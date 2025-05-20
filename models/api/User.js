@@ -12,6 +12,11 @@ const jwt = require("jsonwebtoken");
 const { log } = require("node-env-file");
 const { pipeline } = require("nodemailer/lib/xoauth2");
 const moment = require("moment");
+const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
+const { s3Bucket } = require("../../helpers/S3Bucket.js");
+const { GetObjectCommand, PutObjectCommand } = require("@aws-sdk/client-s3");
+const s3 = s3Bucket();
+const bucketName = process.env.BUCKET_NAME
 
 module.exports.isMobileExists = function (mobile, _id = false) {
   return new Promise(function (resolve, reject) {
@@ -149,18 +154,61 @@ module.exports.verifyPasswordOtp = async function (req, res, next) {
   }
 };
 
-module.exports.getById = function (id) {
-  return new Promise(function (resolve, reject) {
-    User.findOne()
-      .where({ _id: mongoose.Types.ObjectId(id) })
-      .then(async function (data, err) {
-        if (!data) {
-          resolve(data);
-          return;
-        }
-        resolve(data);
-      });
-  });
+// module.exports.getById = function (id) {
+//   return new Promise(function (resolve, reject) {
+//     User.findOne()
+//       .where({ _id: mongoose.Types.ObjectId(id) })
+//       .then(async function (data, err) {
+//         console.log("data", data);
+//         if (data?.user_image) {
+//           const imageName = data?.user_image;
+//           const getObjectParams = {
+//             Bucket: bucketName,
+//             Key: `aadhar_card/${imageName}`,
+//           };
+//           const command = new GetObjectCommand(getObjectParams);
+//           row.userImage = await getSignedUrl(s3, command, { expiresIn: 3600 });
+//           resolve(row);
+//         }
+//         resolve(data);
+//         return;
+//       });
+//   });
+// };
+
+module.exports.getById = async function (id) {
+  try {
+    // Validate ObjectId
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      throw new Error('Invalid user ID');
+    }
+
+    // Find user by ID
+    const user = await User.findOne({ _id: new mongoose.Types.ObjectId(id) });
+    
+    // Handle case where user is not found
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Initialize user data to return
+    const userData = user.toObject();
+
+    // If user has an image, generate a signed URL
+    if (userData.user_image) {
+      const getObjectParams = {
+        Bucket: bucketName, // Ensure bucketName is defined
+        Key: `aadhar_card/${userData.user_image}`,
+      };
+      const command = new GetObjectCommand(getObjectParams);
+      userData.userImage = await getSignedUrl(s3, command, { expiresIn: 3600 });
+    }
+
+    return userData;
+  } catch (error) {
+    console.error('Error in getById:', error);
+    throw error
+  }
 };
 
 module.exports.getByMobile = function (mobile_number) {
@@ -401,7 +449,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
 
 module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
   const isValid = UserValidator.login(req.body);
-  console.log("isValid",isValid.fails())
+  console.log("isValid", isValid.fails())
   if (isValid.fails()) {
     return next({
       status: ConstantJs.errorStatus,
@@ -410,7 +458,7 @@ module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
     });
   }
   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
-  console.log("isExistsUser",isExistsUser)
+  console.log("isExistsUser", isExistsUser)
   // const hash = req.body.mobilHash;
   if (!isExistsUser) {
     var otp = await CommonHelper.generateOTP();
@@ -429,7 +477,7 @@ module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
       wallet: ConstantJs.failStatus,
     });
     await userObjData.save(async function (error, respData) {
-      console.log("respData",respData)
+      console.log("respData", respData)
       if (error) {
         return next(
           UtilJs.returnJson({
@@ -601,6 +649,7 @@ module.exports.getDetails = function (req, res, next) {
     status: "$status",
     avatar: "$avatar",
     aadhaar: "$aadhaar",
+    user_image: "$user_image",
     razorpay_contact_id: "$razorpay_contact_id",
     created_at: "$created_at",
     created_by: "$created_by",
@@ -614,12 +663,19 @@ module.exports.getDetails = function (req, res, next) {
           .reduce(function (promiesRes, row, index) {
             return promiesRes.then(function (data_d) {
               return new Promise(async function (resolve, reject) {
-                if (row.avatar && row.avatar.length > 0) {
-                  row.avatar = await UserHelper.userAvatar(row.avatar[0]);
+                if (row.user_image) {
+                  const imageName = row.user_image;
+                  const getObjectParams = {
+                    Bucket: bucketName,
+                    Key: `aadhar_card/${imageName}`,
+                  };
+                  const command = new GetObjectCommand(getObjectParams);
+                  row.userImage = await getSignedUrl(s3, command, { expiresIn: 3600 });
+                } else {
+                  row.userImage = "";
                 }
                 row.created_at = moment(row.created_at).format("DD-MM-YYYY");
                 row.updated_at = moment(row.updated_at).format("DD-MM-YYYY");
-                row.score = 3980;
                 resolve(row);
               });
             });
@@ -652,32 +708,36 @@ module.exports.imageUpdate = async function (req, res, next) {
     }
 
     const _body = respUpload.body;
-    const user_data = {
-      user_id: _body.user_id,
-      updated_at: moment.utc().valueOf(),
-    };
-    if (
-      respUpload.files &&
-      respUpload.files.avatar &&
-      respUpload.files.avatar[0]?.filename
-    ) {
-      user_data.avatar = respUpload.files.avatar[0].filename;
+
+    console.log("respUpload", respUpload.files);
+
+    const params = {
+      Bucket: bucketName,
+      Key: `aadhar_card/${respUpload.files.avatar[0].originalname}`,
+      Body: respUpload.files.avatar[0].buffer,
+      ContentType: respUpload.files.avatar[0].mimetype,
+
     }
-    await User.updateOne({ _id: _body.user_id }, user_data);
+    const command = new PutObjectCommand(params)
+    await s3.send(command)
+
+
+      const userUpdateData =  await User.updateOne(
+         { _id: mongoose.Types.ObjectId(_body.user_id) },
+         { $set: { user_image: respUpload.files.avatar[0].originalname } },
+         { upsert: true },
+       );
 
     const userData = await this.getById(_body.user_id);
-    const avatar = await UserHelper.userAvatar(userData.avatar);
+    console.log("userData", userData)
 
     return next({
       status: 1,
       message: "Profile Updated Successfully",
-      data: {
-        ...userData.toObject(),
-        avatar,
-      },
+      data: userData,
     });
   } catch (error) {
-    console.error("Error in imageUpdate:", error);  
+    console.error("Error in imageUpdate:", error);
     return next({ status: 0, message: error.message });
   }
 };

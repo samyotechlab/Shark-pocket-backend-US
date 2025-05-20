@@ -22,6 +22,13 @@ module.exports.list = async function (req, res, next) {
         : 10;
     const skip = (page - 1) * perPage;
 
+    const s_data =
+      req.body.status !== undefined && req.body.status == 0
+        ? { status: Number(req.body.status) }
+        : {};
+    const searchTerm = req.body.search;
+    if (searchTerm !== "") {
+      s_data.search = { name: { $regex: searchQuery, $options: "i" } };
     // Extract search and status parameters
     const searchTerm = req.body.search || "";
     const statusFilter =
@@ -135,7 +142,8 @@ module.exports.list = async function (req, res, next) {
         totalRecords: 0,
       });
     }
-  } catch (err) {
+  }
+ } catch (err) {
     console.error("Error in list:", err);
     return next({
       status: ConstantJs.failStatus,
@@ -145,6 +153,7 @@ module.exports.list = async function (req, res, next) {
     });
   }
 };
+
 module.exports.getById = function (_id, next) {
   var s_data = { _id: mongoose.Types.ObjectId(_id) };
   var project = {
@@ -241,11 +250,8 @@ module.exports.reject = async function (req, res, next) {
 
 module.exports.approve = async function (req, res, next) {
   const { rowData } = JSON.parse(req?.decryptedData);
-  console.log("Request Body:", rowData);
-
   try {
     const idempotencyKey = uuidv4().replace(/-/g, "").substring(0, 35);
-    console.log("idempotencyKey-->", idempotencyKey);
 
     const payoutPayload = {
       account_number: process.env.RAZORPAY_FUND_ACCOUNT_NUMBER,
@@ -293,7 +299,6 @@ module.exports.approve = async function (req, res, next) {
       payoutPayload,
       { headers: razorpayHeaders }
     );
-    console.log("Razorpay Payout Response:", razorpayResponse.data);
 
     const WalletRequestData = {
       _id: rowData._id,
@@ -351,7 +356,7 @@ module.exports.approve = async function (req, res, next) {
 
       await User.updateOne(
         { _id: mongoose.Types.ObjectId(WalletRequestData.user_id) },
-        { $inc: { total_earning: +Number(WalletRequestData.amount) } }
+        { $inc: { total_earning: -Number(WalletRequestData.amount) } }
       );
 
       return next(
