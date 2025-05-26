@@ -390,3 +390,48 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
     });
   }
 };
+
+module.exports.getAadharDetailsByUserId = async function (req, res, next) {
+  try {
+    const { user_id } = req.params;
+
+    const aadharDocument = await AadhaarDocument.findOne({
+      user_id: mongoose.Types.ObjectId(user_id),
+      status: 0
+    });
+
+    if (!aadharDocument) {
+      return res.status(200).json({
+        status: ConstantJs.failStatus,
+        message: "aadhar document not found",
+      });
+    }
+
+    let imageUrl = null;
+
+    if (aadharDocument.aadhar_front) {
+      const imageName = aadharDocument.aadhar_front;
+      const getObjectParams = {
+        Bucket: bucketName,
+        Key: `aadhar_card/${imageName}`,
+      };
+      const command = new GetObjectCommand(getObjectParams);
+      imageUrl = await getSignedUrl(s3, command, { expiresIn: 3600 });
+    }
+
+    return res.status(200).json({
+      status: ConstantJs.successStatus,
+      message: "Aadhar document fetched successfully",
+      data: {
+        ...aadharDocument.toObject(),
+        imageUrl,
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching Aadhar Document:", error.message);
+    return res.status(500).json({
+      status: ConstantJs.failStatus,
+      message: "Something went wrong",
+    });
+  }
+};

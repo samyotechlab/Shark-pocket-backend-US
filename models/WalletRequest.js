@@ -22,13 +22,6 @@ module.exports.list = async function (req, res, next) {
         : 10;
     const skip = (page - 1) * perPage;
 
-    const s_data =
-      req.body.status !== undefined && req.body.status == 0
-        ? { status: Number(req.body.status) }
-        : {};
-    const searchTerm = req.body.search;
-    if (searchTerm !== "") {
-      s_data.search = { name: { $regex: searchQuery, $options: "i" } };
     // Extract search and status parameters
     const searchTerm = req.body.search || "";
     const statusFilter =
@@ -59,7 +52,7 @@ module.exports.list = async function (req, res, next) {
     // Define lookup stages
     const lookupStages = [
       {
-        $lookup: {
+       	$lookup: {
           from: "users",
           localField: "user_id",
           foreignField: "_id",
@@ -67,7 +60,7 @@ module.exports.list = async function (req, res, next) {
         },
       },
       { $unwind: { path: "$_user", preserveNullAndEmptyArrays: false } },
-      {
+       {
         $lookup: {
           from: "bankaccount2",
           localField: "bank_id",
@@ -108,8 +101,6 @@ module.exports.list = async function (req, res, next) {
       { $limit: perPage },
       { $project: project },
     ]);
-
-    // Count total records
     const totalResult = await WalletRequest.aggregate([
       { $match: matchConditions },
       ...lookupStages,
@@ -120,14 +111,12 @@ module.exports.list = async function (req, res, next) {
     const total = totalResult.length > 0 ? totalResult[0].total : 0;
 
     if (data && data?.length > 0) {
-      // Format created_at dates
       const formattedData = await Promise.all(
         data.map(async (row) => {
           row.created_at = moment(row.created_at).format("DD-MM-YYYY hh:mm:ss");
           return row;
         })
       );
-
       return next({
         status: 1,
         message: "Data Loaded Successfully",
@@ -142,9 +131,7 @@ module.exports.list = async function (req, res, next) {
         totalRecords: 0,
       });
     }
-  }
- } catch (err) {
-    console.error("Error in list:", err);
+  } catch (err) {
     return next({
       status: ConstantJs.failStatus,
       message: "Something Went Wrong",

@@ -301,6 +301,7 @@ module.exports.list = async function (req, res, next) {
     account_number: "$_bank.account_no",
     reference_id: "$razorpay_payout_data.reference_id",
     paying_amount: "$paying_amount",
+    tdsData: { $arrayElemAt: ["$_winningWallet.tdsData", 0] },
     status: "$status",
     created_at: "$created_at",
     updated_at: "$updated_at",
@@ -315,6 +316,14 @@ module.exports.list = async function (req, res, next) {
           localField: "bank_id",
           foreignField: "_id",
           as: "_bank",
+        },
+      },
+      {
+        $lookup: {
+          from: "winningswallets",
+          localField: "_id",
+          foreignField: "wallet_request_id",
+          as: "_winningWallet",
         },
       },
       { $unwind: { path: "$_bank", preserveNullAndEmptyArrays: true } }, // Unwind the bank details
@@ -356,6 +365,7 @@ module.exports.list = async function (req, res, next) {
     }
   );
 };
+
 
 module.exports.tdsCalculation = async function (user_id, withdraw_request) {
   const user = await this.getById(user_id);
