@@ -4,23 +4,14 @@ const ConstantJs = require("../../helpers/Constant.js");
 const UtilJs = require("../../helpers/Util.js");
 const mongoose = require("mongoose");
 const moment = require("moment");
+const lambda = require("../../helpers/AwsLambdaConfig.js");
 
 module.exports.finalscore = async function (req, res, next) {
+  // const data = req?.body;
   const data = JSON.parse(req?.decryptedData);
+
   const { game_id, ticket_id, user_id, defaultNumberStringData, superNumber } =
     data;
-
-  if (
-    !defaultNumberStringData ||
-    !user_id ||
-    !ticket_id ||
-    !game_id ||
-    !superNumber
-  ) {
-    return res
-      .status(400)
-      .json({ error: "All required fields must be provided" });
-  }
 
   const numberSelection = await getListResults();
   const {
@@ -29,208 +20,288 @@ module.exports.finalscore = async function (req, res, next) {
     negativePoint,
     bonusPoint,
   } = numberSelection;
-  const digits = String(defaultNumberStringData)?.split(",")?.map(Number);
 
-  const counts = {
-    odd: { oneDigit: 0, twoDigit: 0, threeDigit: 0, fourDigit: 0 },
-    even: { oneDigit: 0, twoDigit: 0, threeDigit: 0, fourDigit: 0 },
-    superMatch: 0,
-    prime: 0,
+  const payload = {
+    game_id,
+    ticket_id,
+    user_id,
+    defaultNumberStringData,
+    superNumber,
+    oddSelection,
+    superNumberData,
+    negativePoint,
+    bonusPoint,
   };
 
-  const matchingSuperNumbers = [];
-  const primeNumbers = [];
+  const params = {
+    FunctionName: "calculatePlayerRankings",
+    InvocationType: "RequestResponse",
+    Payload: JSON.stringify({ body: JSON.stringify(payload) }),
+  };
 
-  const isPrime = (num) => {
-    if ([1, 3, 5, 7, 9]?.includes(num) || num <= 1) return false;
-    for (let i = 2; i <= Math.sqrt(num); i++) {
-      if (num % i === 0) return false;
+  lambda.invoke(params, (err, data) => {
+    if (err) {
+      console.error("Error invoking Lambda:", err);
+      return res
+        .status(500)
+        .json({ error: "Failed to invoke Lambda function" });
     }
-    return true;
-  };
 
-  digits.forEach((num) => {
-    const strNum = String(num);
-    const len = strNum?.length;
+    try {
+      const lambdaResponse = JSON.parse(data.Payload);
+      const lambdaBody = JSON.parse(lambdaResponse.body);
 
-    if (num % 2 !== 0) {
-      if (len === 1) counts.odd.oneDigit++;
-      else if (len === 2) counts.odd.twoDigit++;
-      else if (len === 3) counts.odd.threeDigit++;
-      else if (len === 4) counts.odd.fourDigit++;
+      const originalData = lambdaBody.data;
 
-      if (len > 1 && parseInt(strNum?.slice(-1)) === superNumber) {
-        counts.superMatch++;
-        matchingSuperNumbers.push(num);
-      }
+      const formattedResponse = {
+        status: lambdaBody.status.toString(),
+        message: "Game Score added Successfully",
+        data: {
+          ...originalData,
+          is_played: 0,
+          winning_amount: "0",
+          __v: 0,
+          created_at: new Date(originalData.created_at).getTime(),
+          updated_at: new Date(originalData.updated_at).getTime(),
+        },
+      };
 
-      if (isPrime(num)) {
-        counts.prime++;
-        primeNumbers.push(num);
-      }
-    } else {
-      if (len === 1) counts.even.oneDigit++;
-      else if (len === 2) counts.even.twoDigit++;
-      else if (len === 3) counts.even.threeDigit++;
-      else if (len === 4) counts.even.fourDigit++;
+      return res.status(200).json(formattedResponse);
+    } catch (parseError) {
+      console.error("Error parsing Lambda response:", parseError);
+      return res.status(500).json({ error: "Failed to parse Lambda response" });
     }
   });
-
-  const calculateBonusPoints = (count, thresholds) => {
-    if (count >= 100) return thresholds.oddMoreThan100;
-    if (count >= 70) return thresholds.oddMoreThan70;
-    if (count >= 30) return thresholds.oddMoreThan30;
-    if (count >= 10) return thresholds.oddMoreThan10;
-    return 0;
-  };
-
-  const calculateSuperPoints = (count, thresholds) => {
-    if (count >= 20) return thresholds.superMoreThan20;
-    if (count >= 10) return thresholds.superMoreThan10;
-    if (count >= 5) return thresholds.superMoreThan5;
-    return 0;
-  };
-
-  const totalOddCount = Object.values(counts.odd).reduce((a, b) => a + b, 0);
-  const bonusPoints = calculateBonusPoints(totalOddCount, bonusPoint);
-  const superPoints = calculateSuperPoints(counts.superMatch, bonusPoint);
-
-  const oddNumberScore =
-    counts.odd.twoDigit * oddSelection.twoDigit +
-    counts.odd.threeDigit * oddSelection.threeDigit +
-    counts.odd.fourDigit * oddSelection.fourDigit;
-
-  const negativeScore =
-    counts.even.twoDigit * negativePoint.negTwoDigit +
-    counts.even.threeDigit * negativePoint.negThreeDigit +
-    counts.even.fourDigit * negativePoint.negFourDigit;
-
-  const superNumberScore = counts.superMatch * superNumberData.points;
-  const primeScore = counts.prime * bonusPoint.primeNumberPoints;
-
-  const totalScore =
-    oddNumberScore - negativeScore + superNumberScore + primeScore;
-  const finalScore = totalScore + bonusPoints + superPoints + superNumberScore;
-
-  try {
-    const finalResult = new FinalScore({
-      user_id,
-      ticket_id,
-      game_id,
-      score: finalScore,
-      wrong_selection_score: negativeScore,
-      bonus_point_score: { bonusPoints, superPoints },
-      prime_number: {
-        selected: counts.prime,
-        assignedScore: bonusPoint.primeNumberPoints,
-        score: primeScore,
-      },
-      super_number: {
-        selected: counts.superMatch,
-        assignedScore: superNumberData.points,
-        score: superNumberScore,
-      },
-      double_digit: {
-        selected: counts.odd.twoDigit,
-        assignedScore: oddSelection.twoDigit,
-        score: counts.odd.twoDigit * oddSelection.twoDigit,
-      },
-      triple_digit: {
-        selected: counts.odd.threeDigit,
-        assignedScore: oddSelection.threeDigit,
-        score: counts.odd.threeDigit * oddSelection.threeDigit,
-      },
-      quadruple_digit: {
-        selected: counts.odd.fourDigit,
-        assignedScore: oddSelection.fourDigit,
-        score: counts.odd.fourDigit * oddSelection.fourDigit,
-      },
-      even_number: {
-        selected: Object.values(counts.even).reduce((a, b) => a + b, 0),
-      },
-      selected_number: defaultNumberStringData,
-      super_number_selected: superNumber,
-      game_played_at: new Date(),
-      created_at: moment.utc().valueOf(),
-      updated_at: moment.utc().valueOf(),
-    });
-
-    const result = await finalResult.save();
-
-    // RANKING LOGIC
-    const userHighestScores = {};
-    const allUserScores = await FinalScore.find({
-      game_id: mongoose.Types.ObjectId(game_id),
-    })
-      .sort({ score: -1 })
-      .lean();
-
-    allUserScores.forEach((score) => {
-      const uid = String(score.user_id);
-      if (
-        !userHighestScores[uid] ||
-        userHighestScores[uid].score < score.score
-      ) {
-        userHighestScores[uid] = score;
-      }
-    });
-
-    const uniqueScores = Object.values(userHighestScores);
-
-    uniqueScores.sort((a, b) => {
-      if (a.score !== b.score) return b.score - a.score;
-      if (a.super_number.score !== b.super_number.score)
-        return b.super_number.score - a.super_number.score;
-      if (a.super_number.selected !== b.super_number.selected)
-        return b.super_number.selected - a.super_number.selected;
-      if (a.prime_number.selected !== b.prime_number.selected)
-        return b.prime_number.selected - a.prime_number.selected;
-      return a.even_number.selected - b.even_number.selected;
-    });
-
-    let currentRank = 1;
-    for (let i = 0; i < uniqueScores.length; i++) {
-      if (
-        i > 0 &&
-        uniqueScores[i].score === uniqueScores[i - 1].score &&
-        uniqueScores[i].super_number.score ===
-          uniqueScores[i - 1].super_number.score &&
-        uniqueScores[i].super_number.selected ===
-          uniqueScores[i - 1].super_number.selected &&
-        uniqueScores[i].prime_number.selected ===
-          uniqueScores[i - 1].prime_number.selected &&
-        uniqueScores[i].even_number.selected ===
-          uniqueScores[i - 1].even_number.selected
-      ) {
-        uniqueScores[i].rank = uniqueScores[i - 1].rank;
-      } else {
-        uniqueScores[i].rank = currentRank;
-      }
-      currentRank++;
-
-      await FinalScore.updateOne(
-        { _id: mongoose.Types.ObjectId(uniqueScores[i]._id) },
-        { $set: { rank: uniqueScores[i].rank } }
-      );
-    }
-
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.status,
-        message: "Game Score added Successfully",
-        data: result,
-      })
-    );
-  } catch (error) {
-    console.error("Final Score Error: ", error);
-    return next(
-      UtilJs.generateNormalOutput({
-        status: ConstantJs.failStatus,
-        message: "Something Went Wrong",
-      })
-    );
-  }
 };
+
+// module.exports.finalscore = async function (req, res, next) {
+//   // const data = JSON.parse(req?.decryptedData);
+//   const data = req?.body;
+//   const { game_id, ticket_id, user_id, defaultNumberStringData, superNumber } =
+//     data;
+
+//   if (
+//     !defaultNumberStringData ||
+//     !user_id ||
+//     !ticket_id ||
+//     !game_id ||
+//     !superNumber
+//   ) {
+//     return res
+//       .status(400)
+//       .json({ error: "All required fields must be provided" });
+//   }
+
+//   const numberSelection = await getListResults();
+//   const {
+//     oddSelection,
+//     superNumber: superNumberData,
+//     negativePoint,
+//     bonusPoint,
+//   } = numberSelection;
+//   const digits = String(defaultNumberStringData)?.split(",")?.map(Number);
+
+//   const counts = {
+//     odd: { oneDigit: 0, twoDigit: 0, threeDigit: 0, fourDigit: 0 },
+//     even: { oneDigit: 0, twoDigit: 0, threeDigit: 0, fourDigit: 0 },
+//     superMatch: 0,
+//     prime: 0,
+//   };
+
+//   const matchingSuperNumbers = [];
+//   const primeNumbers = [];
+
+//   const isPrime = (num) => {
+//     if ([1, 3, 5, 7, 9]?.includes(num) || num <= 1) return false;
+//     for (let i = 2; i <= Math.sqrt(num); i++) {
+//       if (num % i === 0) return false;
+//     }
+//     return true;
+//   };
+
+//   digits.forEach((num) => {
+//     const strNum = String(num);
+//     const len = strNum?.length;
+
+//     if (num % 2 !== 0) {
+//       if (len === 1) counts.odd.oneDigit++;
+//       else if (len === 2) counts.odd.twoDigit++;
+//       else if (len === 3) counts.odd.threeDigit++;
+//       else if (len === 4) counts.odd.fourDigit++;
+
+//       if (len > 1 && parseInt(strNum?.slice(-1)) === superNumber) {
+//         counts.superMatch++;
+//         matchingSuperNumbers.push(num);
+//       }
+
+//       if (isPrime(num)) {
+//         counts.prime++;
+//         primeNumbers.push(num);
+//       }
+//     } else {
+//       if (len === 1) counts.even.oneDigit++;
+//       else if (len === 2) counts.even.twoDigit++;
+//       else if (len === 3) counts.even.threeDigit++;
+//       else if (len === 4) counts.even.fourDigit++;
+//     }
+//   });
+
+//   const calculateBonusPoints = (count, thresholds) => {
+//     if (count >= 100) return thresholds.oddMoreThan100;
+//     if (count >= 70) return thresholds.oddMoreThan70;
+//     if (count >= 30) return thresholds.oddMoreThan30;
+//     if (count >= 10) return thresholds.oddMoreThan10;
+//     return 0;
+//   };
+
+//   const calculateSuperPoints = (count, thresholds) => {
+//     if (count >= 20) return thresholds.superMoreThan20;
+//     if (count >= 10) return thresholds.superMoreThan10;
+//     if (count >= 5) return thresholds.superMoreThan5;
+//     return 0;
+//   };
+
+//   const totalOddCount = Object.values(counts.odd).reduce((a, b) => a + b, 0);
+//   const bonusPoints = calculateBonusPoints(totalOddCount, bonusPoint);
+//   const superPoints = calculateSuperPoints(counts.superMatch, bonusPoint);
+
+//   const oddNumberScore =
+//     counts.odd.twoDigit * oddSelection.twoDigit +
+//     counts.odd.threeDigit * oddSelection.threeDigit +
+//     counts.odd.fourDigit * oddSelection.fourDigit;
+
+//   const negativeScore =
+//     counts.even.twoDigit * negativePoint.negTwoDigit +
+//     counts.even.threeDigit * negativePoint.negThreeDigit +
+//     counts.even.fourDigit * negativePoint.negFourDigit;
+
+//   const superNumberScore = counts.superMatch * superNumberData.points;
+//   const primeScore = counts.prime * bonusPoint.primeNumberPoints;
+
+//   const totalScore =
+//     oddNumberScore - negativeScore + superNumberScore + primeScore;
+//   const finalScore = totalScore + bonusPoints + superPoints + superNumberScore;
+
+//   try {
+//     const finalResult = new FinalScore({
+//       user_id,
+//       ticket_id,
+//       game_id,
+//       score: finalScore,
+//       wrong_selection_score: negativeScore,
+//       bonus_point_score: { bonusPoints, superPoints },
+//       prime_number: {
+//         selected: counts.prime,
+//         assignedScore: bonusPoint.primeNumberPoints,
+//         score: primeScore,
+//       },
+//       super_number: {
+//         selected: counts.superMatch,
+//         assignedScore: superNumberData.points,
+//         score: superNumberScore,
+//       },
+//       double_digit: {
+//         selected: counts.odd.twoDigit,
+//         assignedScore: oddSelection.twoDigit,
+//         score: counts.odd.twoDigit * oddSelection.twoDigit,
+//       },
+//       triple_digit: {
+//         selected: counts.odd.threeDigit,
+//         assignedScore: oddSelection.threeDigit,
+//         score: counts.odd.threeDigit * oddSelection.threeDigit,
+//       },
+//       quadruple_digit: {
+//         selected: counts.odd.fourDigit,
+//         assignedScore: oddSelection.fourDigit,
+//         score: counts.odd.fourDigit * oddSelection.fourDigit,
+//       },
+//       even_number: {
+//         selected: Object.values(counts.even).reduce((a, b) => a + b, 0),
+//       },
+//       selected_number: defaultNumberStringData,
+//       super_number_selected: superNumber,
+//       game_played_at: new Date(),
+//       created_at: moment.utc().valueOf(),
+//       updated_at: moment.utc().valueOf(),
+//     });
+
+//     const result = await finalResult.save();
+
+//     // RANKING LOGIC
+//     const userHighestScores = {};
+//     const allUserScores = await FinalScore.find({
+//       game_id: mongoose.Types.ObjectId(game_id),
+//     })
+//       .sort({ score: -1 })
+//       .lean();
+
+//     allUserScores.forEach((score) => {
+//       const uid = String(score.user_id);
+//       if (
+//         !userHighestScores[uid] ||
+//         userHighestScores[uid].score < score.score
+//       ) {
+//         userHighestScores[uid] = score;
+//       }
+//     });
+
+//     const uniqueScores = Object.values(userHighestScores);
+
+//     uniqueScores.sort((a, b) => {
+//       if (a.score !== b.score) return b.score - a.score;
+//       if (a.super_number.score !== b.super_number.score)
+//         return b.super_number.score - a.super_number.score;
+//       if (a.super_number.selected !== b.super_number.selected)
+//         return b.super_number.selected - a.super_number.selected;
+//       if (a.prime_number.selected !== b.prime_number.selected)
+//         return b.prime_number.selected - a.prime_number.selected;
+//       return a.even_number.selected - b.even_number.selected;
+//     });
+
+//     let currentRank = 1;
+//     for (let i = 0; i < uniqueScores.length; i++) {
+//       if (
+//         i > 0 &&
+//         uniqueScores[i].score === uniqueScores[i - 1].score &&
+//         uniqueScores[i].super_number.score ===
+//           uniqueScores[i - 1].super_number.score &&
+//         uniqueScores[i].super_number.selected ===
+//           uniqueScores[i - 1].super_number.selected &&
+//         uniqueScores[i].prime_number.selected ===
+//           uniqueScores[i - 1].prime_number.selected &&
+//         uniqueScores[i].even_number.selected ===
+//           uniqueScores[i - 1].even_number.selected
+//       ) {
+//         uniqueScores[i].rank = uniqueScores[i - 1].rank;
+//       } else {
+//         uniqueScores[i].rank = currentRank;
+//       }
+//       currentRank++;
+
+//       await FinalScore.updateOne(
+//         { _id: mongoose.Types.ObjectId(uniqueScores[i]._id) },
+//         { $set: { rank: uniqueScores[i].rank } }
+//       );
+//     }
+
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.status,
+//         message: "Game Score added Successfully",
+//         data: result,
+//       })
+//     );
+//   } catch (error) {
+//     console.error("Final Score Error: ", error);
+//     return next(
+//       UtilJs.generateNormalOutput({
+//         status: ConstantJs.failStatus,
+//         message: "Something Went Wrong",
+//       })
+//     );
+//   }
+// };
+
 module.exports.updateRanksForAllGames = async () => {
   try {
     // 1. get all unique game IDs

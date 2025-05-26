@@ -244,7 +244,9 @@ router.get("/getGameRules/list", GameRuleController.list);
 
 /*Final Score */
 const FinalScoreController = require("../controllers/api/FinalScoreController");
-router.post("/finalScore", decryptMiddleware, FinalScoreController.finalscore);
+router.post("/finalScore",
+   decryptMiddleware,
+    FinalScoreController.finalscore);
 
 /* Tax Invoice*/
 const TaxInvoiceController = require("../controllers/api/TaxInvoice.js");
@@ -323,7 +325,7 @@ router.get(
 
 const UserWinningRangeController = require("../controllers/api/WinningRangeController.js");
 router.post("/userWinningRange/add", UserWinningRangeController.add);
-router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
+// router.put("/userWinningRange/edit/:game_id", UserWinningRangeController.edit);
 router.get("/userWinningRange/:game_id", UserWinningRangeController.get);
 
 // check versioning '

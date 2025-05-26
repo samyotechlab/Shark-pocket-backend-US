@@ -31,6 +31,7 @@ router.post(
   GamesController.abandonedGame
 );
 
+
 router.post("/addGameInfo", GamesController.addGameInfo);
 router.put("/updateGameInfo/:info_id", GamesController.updateGameInfo);
 router.get("/getGameInfo/:game_id", GamesController.getGameInfo);
@@ -187,6 +188,17 @@ router.post(
   Auth.adminLogin,
   BankAccountController.update
 );
+
+/*Refund  Route*/
+
+const RefundController=require('../controllers/admin/RefundController.js')
+router.post(
+  "/amount/refund",
+  Auth.adminLogin,
+  staticKeyDecryptionMiddleWare,
+  RefundController.refundAmount
+);
+
 
 /*Points Calculation*/
 const PointsCalculationController = require("../controllers/admin/PointsCalculationController.js");
