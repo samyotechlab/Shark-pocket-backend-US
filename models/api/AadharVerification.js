@@ -394,6 +394,7 @@ module.exports.AadharVerificationRejection = async function (req, res, next) {
 module.exports.getAadharDetailsByUserId = async function (req, res, next) {
   try {
     const { user_id } = req.params;
+    console.log("user_id", user_id)
 
     const aadharDocument = await AadhaarDocument.findOne({
       user_id: mongoose.Types.ObjectId(user_id),
