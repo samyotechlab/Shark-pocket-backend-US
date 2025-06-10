@@ -462,7 +462,7 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
   const hash = req.body.mobilHash;
   
   // Define OTP based on phone number
-  const specificNumber = '90048758585';
+  const specificNumber = '9004875858';
   const otp = req.body.phoneNumber === specificNumber ? 1234 : await CommonHelper.generateOTP();
 
   if (!isExistsUser) {
