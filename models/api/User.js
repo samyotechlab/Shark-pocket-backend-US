@@ -428,10 +428,10 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
       }
     });
   } else {
-    var otp = await CommonHelper.generateOTP();
+    // var otp = await CommonHelper.generateOTP();
+    var otp = 1234
     console.log("otp", otp);
-    await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
-
+    // await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
     return next(
       UtilJs.returnJson({
