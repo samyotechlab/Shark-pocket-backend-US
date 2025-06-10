@@ -375,6 +375,79 @@ module.exports.signUp = async function (req, res, next) {
   }
 };
 
+// module.exports.loginByPhoneNumber = async function (req, res, next) {
+//   const isValid = UserValidator.login(req.body);
+//   if (isValid.fails()) {
+//     return next({
+//       status: ConstantJs.errorStatus,
+//       message: CommonHelper.errorsAPIValidate(isValid.errors.errors),
+//       data: [],
+//     });
+//   }
+
+//   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
+//   const hash = req.body.mobilHash;
+//   if (!isExistsUser) {
+//     var otp = await CommonHelper.generateOTP();
+//     const mobile = String(req.body.phoneNumber);
+//     const userObjData = new User({
+//       mobile: mobile,
+//       otp: otp,
+//       created_at: moment.utc().valueOf(),
+//       updated_at: moment.utc().valueOf(),
+//       status: ConstantJs.successStatus,
+//       pin: ConstantJs.failStatus,
+//       is_mobile_verified: ConstantJs.failStatus,
+//       is_verified: ConstantJs.failStatus,
+//       total_balance: ConstantJs.failStatus,
+//       total_earning: ConstantJs.failStatus,
+//       wallet: ConstantJs.failStatus,
+//     });
+//     await userObjData.save(async function (error, respData) {
+//       if (error) {
+//         return next(
+//           UtilJs.returnJson({
+//             status: ConstantJs.failStatus,
+//             message: "Something Went Wrong",
+//             data: [],
+//           })
+//         );
+//       } else {
+//         await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
+//         return next(
+//           UtilJs.returnJson({
+//             status: ConstantJs.successStatus,
+//             message: "Data Loaded Successfully",
+//             data: {
+//               user_id: respData._id,
+//               mobile: respData.mobile,
+//               otp: respData.otp,
+//             },
+//           })
+//         );
+//       }
+//     });
+//   } else {
+//     // var otp = await CommonHelper.generateOTP();
+//     var otp = 1234
+//     console.log("otp", otp);
+//     // await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
+//     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
+//     return next(
+//       UtilJs.returnJson({
+//         status: ConstantJs.successStatus,
+//         message: "Data Loaded Successfully",
+//         data: {
+//           user_id: isExistsUser._id,
+//           mobile: isExistsUser.mobile,
+//           otp: otp,
+//         },
+//       })
+//     );
+//   }
+// };
+
+
 module.exports.loginByPhoneNumber = async function (req, res, next) {
   const isValid = UserValidator.login(req.body);
   if (isValid.fails()) {
@@ -387,8 +460,12 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
 
   const isExistsUser = await this.getByMobile(req.body.phoneNumber);
   const hash = req.body.mobilHash;
+  
+  // Define OTP based on phone number
+  const specificNumber = '90048758585';
+  const otp = req.body.phoneNumber === specificNumber ? 1234 : await CommonHelper.generateOTP();
+
   if (!isExistsUser) {
-    var otp = await CommonHelper.generateOTP();
     const mobile = String(req.body.phoneNumber);
     const userObjData = new User({
       mobile: mobile,
@@ -421,18 +498,16 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
             data: {
               user_id: respData._id,
               mobile: respData.mobile,
-              otp: respData.otp,
+              otp: otp,
             },
           })
         );
       }
     });
   } else {
-    // var otp = await CommonHelper.generateOTP();
-    var otp = 1234
     console.log("otp", otp);
-    // await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
     await User.updateOne({ _id: isExistsUser._id }, { $set: { otp: otp } });
+    await SmsHelper.sendSms(req.body.phoneNumber, otp, hash);
     return next(
       UtilJs.returnJson({
         status: ConstantJs.successStatus,
@@ -446,6 +521,8 @@ module.exports.loginByPhoneNumber = async function (req, res, next) {
     );
   }
 };
+
+
 
 module.exports.loginByPhoneNumberWithoutOtp = async function (req, res, next) {
   const isValid = UserValidator.login(req.body);
