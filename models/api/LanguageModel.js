@@ -1,6 +1,10 @@
 const LanguageSchema = require("../schemas/LanguageSchema");
 const mongoose = require("mongoose");
-module.exports.AddLanguage = async function (req, res) {
+const UtilJs = require("../../helpers/Util.js");
+const ConstantJs = require("../../helpers/Constant.js");
+
+
+module.exports.AddLanguage = async function (req, res,next) {
     const { language } = req.body;
     try {
         const Updatedlanguage = new LanguageSchema({ language: language });
@@ -18,9 +22,9 @@ module.exports.AddLanguage = async function (req, res) {
     }
 };
 
-module.exports.GetLanguage = async function (req, res) {
+module.exports.GetLanguage = async function (req, res,next) {
     try {
-        const languages = await LanguageSchema.find();
+        const languages = await LanguageSchema.find({});
         return next(UtilJs.generateNormalOutput({ 
             status: ConstantJs.successStatus, 
             message: "Data Loaded Successfully", data: languages 
@@ -34,7 +38,7 @@ module.exports.GetLanguage = async function (req, res) {
     }
 };
 
-module.exports.UpdateLanguage = async function (req, res) {
+module.exports.UpdateLanguage = async function (req, res,next) {
     const { id } = req.params;
     try {
         const language = await LanguageSchema.findByIdAndUpdate(
@@ -50,7 +54,7 @@ module.exports.UpdateLanguage = async function (req, res) {
     }
 };
 
-module.exports.DeleteLanguage = async function (req, res) {
+module.exports.DeleteLanguage = async function (req, res,next) {
     const { id } = req.params;
     try {
         const language = await LanguageSchema.findByIdAndDelete(mongoose.Types.ObjectId(id));
@@ -61,3 +65,4 @@ module.exports.DeleteLanguage = async function (req, res) {
         res.status(500).json({ message: error.message });
     }
 };
+
