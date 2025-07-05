@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const Admin = require("../models/schemas/Admin");
+const bcrypt = require("bcrypt");
+
 
 const connectDB = async () => {
   try {
@@ -14,7 +16,7 @@ const connectDB = async () => {
       const password = await bcrypt.hash("admin123", 10);
       const admin = new Admin({
         _id: new mongoose.Types.ObjectId("64d5bd3aca0be228afc9e267"),
-        mobile: 9876543210,
+        mobile: 7869999639,
         password,
       });
       await admin.save();

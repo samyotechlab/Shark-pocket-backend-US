@@ -26,7 +26,7 @@ module.exports.login = async function (req, res, next) {
             const is_correct = await bcrypt.compare(password, data.password)
             var token = jwt.sign({
                 admin_id: data._id,
-            }, "secret", { expiresIn: "365D" });
+            }, "secret", { expiresIn: "1D" });
             if (is_correct) {
                 var id = (data._id);
                 req.session.admin = data;
