@@ -6,19 +6,15 @@ const ConstantJs = require("../../helpers/Constant.js");
 
 module.exports.AddLanguage = async function (req, res,next) {
     const { language } = req.body;
+    console.log("Language:", language);
     try {
         const Updatedlanguage = new LanguageSchema({ language: language });
         await Updatedlanguage.save();
-        return next(UtilJs.generateNormalOutput({ 
-            status: ConstantJs.successStatus,
-            message: "Language Saved Successfully",
-            data:Updatedlanguage
-        }));
+        res.status(200).json({ data: Updatedlanguage, message: "Language Saved Successfully" });
+
     } catch (error) {
-        return next(UtilJs.generateNormalOutput({ 
-            status: ConstantJs.failStatus, 
-            message: "Something Went Wrong" 
-        }));
+        res.status(500).json({ message: error.message });
+
     }
 };
 
@@ -31,10 +27,8 @@ module.exports.GetLanguage = async function (req, res,next) {
         }))
     } catch (error) {
         console.error("Error fetching languages:", error);
-        return next(UtilJs.generateNormalOutput({ 
-            status: ConstantJs.failStatus, 
-            message: "Something Went Wrong" 
-        }));
+            res.status(500).json({ message: error.message });
+
     }
 };
 
