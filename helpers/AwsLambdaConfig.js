@@ -2,8 +2,8 @@ const AWS = require("aws-sdk");
 
 const lambda = new AWS.Lambda({
     region: "ap-south-1",
-    accessKeyId: "AKIAXDU7F4WD5YT4QTJ2",
-    secretAccessKey: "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",
+    accessKeyId: "AKIAXOSTIZ6OSHGVPBMF",
+    secretAccessKey: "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",
   });
 
   module.exports = lambda
