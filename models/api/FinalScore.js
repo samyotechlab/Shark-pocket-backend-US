@@ -7,13 +7,14 @@ const moment = require("moment");
 const lambda = require("../../helpers/AwsLambdaConfig.js");
 
 module.exports.finalscore = async function (req, res, next) {
-  // const data = req?.body;
-  const data = JSON.parse(req?.decryptedData);
+  const data = req?.body;
+  // const data = JSON.parse(req?.decryptedData);
 
   const { game_id, ticket_id, user_id, defaultNumberStringData, superNumber } =
     data;
 
   const numberSelection = await getListResults();
+  console.log("Number Selection Data:", numberSelection);
   const {
     oddSelection,
     superNumber: superNumberData,
@@ -52,6 +53,7 @@ module.exports.finalscore = async function (req, res, next) {
       const lambdaBody = JSON.parse(lambdaResponse.body);
 
       const originalData = lambdaBody.data;
+      console.log("Lambda Response:", lambdaBody);
 
       const formattedResponse = {
         status: lambdaBody.status.toString(),

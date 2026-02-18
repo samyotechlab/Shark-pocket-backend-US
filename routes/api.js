@@ -245,7 +245,7 @@ router.get("/getGameRules/list", GameRuleController.list);
 /*Final Score */
 const FinalScoreController = require("../controllers/api/FinalScoreController");
 router.post("/finalScore",
-   decryptMiddleware,
+  //  decryptMiddleware,
     FinalScoreController.finalscore);
 
 /* Tax Invoice*/
