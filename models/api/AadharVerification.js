@@ -11,6 +11,7 @@ const Notification = require("../schemas/Notification.js");
 const AadhaarDocument = require("../schemas/AadharDocument.js");
 const moment = require("moment");
 
+
 module.exports.AadharVerificationSendOtp = async function (req, res, next) {
   const aadhaar_number = req.body.aadhaar_number;
   console.log("aadhaar_number", aadhaar_number)
